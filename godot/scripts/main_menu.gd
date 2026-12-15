@@ -1,9 +1,9 @@
 extends Control
 
-@onready var start_button: Button = $CenterContainer/MenuButtons/StartButton
-@onready var meta_button: Button = $CenterContainer/MenuButtons/MetaUpgradeButton
-@onready var settings_button: Button = $CenterContainer/MenuButtons/SettingsButton
-@onready var exit_button: Button = $CenterContainer/MenuButtons/ExitButton
+@onready var start_button: Button = $CenterContainer/Content/MenuButtons/StartButton
+@onready var meta_button: Button = $CenterContainer/Content/MenuButtons/MetaUpgradeButton
+@onready var settings_button: Button = $CenterContainer/Content/MenuButtons/SettingsButton
+@onready var exit_button: Button = $CenterContainer/Content/MenuButtons/ExitButton
 
 
 func _ready() -> void:
