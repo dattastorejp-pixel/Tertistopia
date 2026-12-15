@@ -1200,6 +1200,7 @@ Line clears currently remove completed rows only; they do not cause combat damag
 
 - The main menu's content hierarchy was corrected so the title, subtitle, and menu buttons are children of one centered vertical content group.
 - The **TETRISTOPIA** title and menu group are now centered together in the screen instead of splitting the title content and buttons into separate children of the CenterContainer.
+- Updated the main-menu controller's button node paths to match the corrected scene hierarchy.
 - The Meta Upgrade button text remains exactly **Meta Upgrade**.
 
 ### 31.2 Active-piece landing ghost
