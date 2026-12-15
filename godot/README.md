@@ -21,9 +21,10 @@ This directory contains the native Godot project. The React/Vite application at 
 
 Implemented:
 - Native Godot project configuration.
-- Main menu and scene navigation.
+- Main menu and scene navigation, with the Tertistopia title and menu group centered on screen.
 - A first playable Tetris prototype: 10 × 24 board, seven tetrominoes, independent true-random draws, clockwise in-place rotation, movement, gravity, soft drop, hard drop, three-piece preview, and line clearing.
 - Touchscreen buttons for left, right, rotate, soft drop, and hard drop.
+- A live ghost/landing projection shows where the active tetromino will land if hard-dropped; it follows movement and rotation.
 - Tetromino tiles retain their approved element identity in board data.
 
 Not implemented:
