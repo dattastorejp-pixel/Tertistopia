@@ -906,3 +906,143 @@ The user defines the vision. ChatGPT directs the project. AI Studio implements a
 Nothing becomes a finalized feature simply because it sounds like a good idea. Every significant decision must be traceable to the user's approval.
 
 Conversation handoff updated
+
+---
+
+## 23. Combat feedback and enemy presentation — confirmed addendum (2026-12-15)
+
+### 23.1 Line-clear feedback
+
+* Single, Double, and Triple clears use the standard line-clear animation.
+* Tetris (four-line) clears receive a dramatic special visual effect beyond the standard animation.
+* Each clear size has its own sound effect: Single, Double, Triple, and Tetris.
+* Do not add escalating special visual effects to Single, Double, or Triple clears; the dramatic special treatment is reserved for Tetris.
+
+### 23.2 Floating combat numbers
+
+* All damage dealt to enemies displays floating damage numbers above the affected enemy, regardless of damage source.
+* Critical hits use larger, visually distinctive damage numbers.
+* Player healing displays green floating numbers above the player.
+* Damage taken by the player displays red floating numbers above the player.
+* Enemy healing displays green floating numbers above the healed enemy.
+* Enemy critical hits against the player use larger red damage numbers plus a distinct impact effect.
+* Ordinary enemy damage does not cause an enemy flash; damage numbers are the hit feedback.
+
+### 23.3 Enemy attack intent and counters
+
+* Enemy attacks are not telegraphed in advance. Do not add attack-warning icons, previews, or intent callouts.
+* Each enemy's attack counter remains visible and shows the number of settled tetrominoes remaining before its next attack.
+* The established intervals remain: Normal 5, Elite 4, Mini-boss 4, Boss 3 settled pieces.
+* After an attack, that enemy's counter resets to its normal interval.
+* Counters remain visible while an enemy is disabled.
+* A disabled enemy's counter pauses; settled pieces do not decrement it during the disabling effect.
+* If the counter reaches zero while disabled, it remains at zero and the enemy attacks immediately when the disabling effect ends.
+* A paused counter retains its normal appearance; do not recolor or animate it to indicate the pause.
+
+### 23.4 Disabling effects
+
+* Disabling effects do not stack additively. When a new disabling effect is applied to an already-disabled enemy, use the longer remaining duration; do not add durations together.
+* Main bosses are completely immune to disabling effects.
+* Normal, Elite, and Mini-boss enemies receive normal disabling durations; Mini-bosses have no special resistance.
+* Do not display status icons or duration counters above disabled enemies. Communicate the effect through animation and appearance only.
+* Distinct appearances are required: for example, frozen enemies have an icy coating/frost treatment, and stunned enemies have circling stars. Other disabling effects should have matching visual treatments.
+* Use one shared recovery animation for all disabling effects.
+* Do not show a separate expiration notification; the recovery animation communicates that the effect ended.
+
+### 23.5 Enemy defeat and introductions
+
+* Every enemy category has its own defeat animation: Normal, Elite, Mini-boss, and Boss.
+* Defeated enemies leave no corpse or lingering remains; they disappear after the defeat animation.
+* Bosses use the standard battle victory screen after their defeat animation; no additional cinematic victory sequence.
+* Boss encounters show a prominent introduction with the boss's name and title. The approved presentation also includes a dedicated boss arena and unique boss music.
+* Mini-bosses show only their name and HP bar; no title/cinematic introduction.
+* Elite enemies keep their normal enemy names and receive an Elite indicator; do not invent separate Elite names.
+* Elite enemies have enhanced armor, elemental effects, and a more imposing visual appearance.
+* Elite enemies gain additional abilities compared with their normal counterparts. Their additional ability combinations are randomized between encounters and are revealed during combat, not previewed before combat.
+
+## 24. Gold economy — confirmed addendum (2026-12-15)
+
+* Gold is the run currency; it is separate from permanent progression currency.
+* Normal enemy base gold rewards vary by enemy type.
+* Elite enemies award more gold than Normal enemies.
+* Mini-bosses award substantially more gold than Elite enemies.
+* Main bosses award guaranteed gold in addition to their boss-specific rewards.
+* Base gold rewards may scale with map depth and difficulty. Gold does not receive a consecutive-victory/streak bonus.
+* Certain Relics and Tetris Equipment can increase gold earned. Applicable gold bonuses stack multiplicatively, with no predefined maximum stacking cap. Example: +10% and +20% combine to +32%.
+* Gold bonuses apply to all gold reward sources, including enemy drops and Mini-boss/Boss rewards, as well as other eligible reward gold.
+* Gold bonuses do not affect proceeds from selling or dismantling equipment/items.
+* Reward presentation shows Base Gold, Bonus Gold, and Total Gold Earned. Do not show a per-Relic/per-Equipment source breakdown.
+* Gold balance changes use an animated counter. Gold bonus activation also gets a brief gold sparkle/bonus effect.
+* Use one consistent gold-reward animation regardless of reward size.
+* Show only the current gold balance; do not add a separate running total of gold earned during the current run.
+
+## 25. Permanent currency and Meta Upgrade system — confirmed addendum (2026-12-15)
+
+### 25.1 Currency separation and earning
+
+* Permanent currency is distinct from run Gold and survives death, run reset, and run abandonment.
+* Permanent currency is used for Meta Upgrades; it cannot be substituted with run Gold.
+* Permanent currency is earned from both enemy/Boss rewards and run milestones, including reaching progression milestones and completing runs.
+* Permanent currency acquisition can be improved through Meta Upgrades. Do not assume Relics or Tetris Equipment automatically modify permanent-currency rewards.
+
+### 25.2 Overall tree architecture
+
+* The Meta Upgrade system is a large, Path of Exile-inspired passive-skill-tree map/canvas, not a simple list.
+* The player unlocks a paid Central Hub first. The Central Hub unlock is a one-time purchase.
+* The Central Hub contains major upgrades. Every Central Hub upgrade is a one-time purchase with a substantial, major effect; there are no repeatable Central Hub levels.
+* The Central Hub has a limited, deliberately selected collection of major upgrades. All Central Hub major upgrades can eventually be purchased; they are not mutually exclusive.
+* The Central Hub includes four large Grand Keystone/final nodes. Each is a gateway into one of four independent upgrade branches.
+* The four Grand Keystone paths use sequential prerequisite progression: a player must unlock the previous node in a path before purchasing the next node and reaching that path's Grand Keystone. Do not require a separate cross-branch prerequisite path.
+* The Central Hub also contains smaller final nodes for medium-priority major upgrades that remain within the Central Hub and do not lead into an external branch.
+* The four external branches do not connect to one another. Each branch is a separate tree/section entered from its corresponding Grand Keystone. Branch prerequisites and paths are internal to that branch.
+* The Central Hub is the shared access/root area; it is not a network of links connecting the four independent branches to each other.
+
+### 25.3 Branch progression and specialization
+
+* Branch upgrades are smaller in scale and more specialized than Central Hub major upgrades.
+* Some branch upgrades are single-purchase; others are repeatable with increasing costs and diminishing returns. No universal maximum level is imposed unless a specific upgrade defines one.
+* Branches have meaningful exclusive specialization choices. A branch-defining milestone can lock out competing paths/upgrades within that branch; specialization does not become permanent before that milestone.
+* Ordinary upgrades and repeatable upgrades are non-refundable.
+* A branch-defining upgrade that closes/locks a competing branch/path is refundable for 100% of its purchase cost.
+* Refunding such a branch-defining upgrade automatically refunds all dependent upgrades in that locked path/branch, also at 100%, and restores access to the competing path. Independent upgrades are unaffected.
+* Do not add a specialization-consequence preview before the player commits; the player discovers the restriction after choosing the exclusive upgrade.
+
+### 25.4 Visual design and navigation
+
+* Present the Central Hub and four independent branches on one large navigable map/canvas. Support pinch-to-zoom and drag-to-pan.
+* Each branch has its own thematic name, unique color palette, dedicated emblem, distinct node artwork, and its own static themed background environment.
+* Branch backgrounds are static, not animated.
+* The Central Hub uses a distinctive magical core, but no dedicated emblem; use a generic core symbol/design.
+* Unlocked paths glow and animate as connections become available; locked paths remain dim.
+* Newly unlocked nodes receive an unlock animation that highlights the node and its connection.
+* Purchasing an upgrade has a separate purchase/activation animation. Exclusive branch purchases use the standard purchase animation, not an extra dramatic commitment animation.
+* Refunding a branch-defining upgrade has no special animation; currency and node states update immediately.
+
+### 25.5 Node information and purchasing UX
+
+* Do not add a tree search function; players navigate manually.
+* Keep node labels/details off the map unless a node is selected. Selecting a node opens a detailed information panel with its description, effects, current level, next-level cost, unlock requirements, and purchase action; show a refund action only when eligible.
+* The panel shows before-and-after stat comparisons. Improvements are green, decreases are red, and unchanged values are neutral.
+* The panel closes when the player navigates away from the selected node; selecting another node opens a fresh panel.
+* The purchase button remains clickable even when the player lacks sufficient permanent currency. Clicking it shows an Insufficient Currency warning only; do not show the shortfall amount.
+* Successful purchases immediately deduct currency without a confirmation prompt. Animate the permanent-currency balance decreasing.
+* Show only the current permanent-currency balance. Do not show lifetime currency spent.
+
+## 26. Updates to earlier handoff statements
+
+The decisions above supersede conflicting earlier statements in this document:
+
+* Enemy attacks are not telegraphed; remove the earlier Boss telegraph requirement in Section 6.5 and any telegraph/intent UI requirement in Section 9.
+* The permanent progression tree is no longer unresolved; use the approved Central Hub plus four independent branch structure in Section 25.
+* Permanent currency and Meta Upgrade earning/progression rules are specified in Section 25; retain exact costs, node names, numerical effects, and branch themes as design work still to be created and approved.
+* The next-session instruction in Section 22 referring to the shop-healing question is stale. Continue from the Meta Upgrade tree design instead; do not restart already answered questions.
+
+### 26.1 Next design question
+
+The most recent unanswered question is whether the four Grand Keystone paths should have the same number of prerequisite nodes or different lengths depending on the branch:
+
+1. Same number of prerequisite nodes for all four paths.
+2. Different path lengths depending on the branch.
+
+Do not assume an answer. Ask the user before finalizing this detail.
+
