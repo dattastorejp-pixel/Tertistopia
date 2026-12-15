@@ -41,6 +41,16 @@ func active_cells() -> Array[Vector2i]:
 	return PieceData.cells_for(active_piece_type, active_rotation)
 
 
+func ghost_origin() -> Vector2i:
+	if game_over or active_piece_type.is_empty():
+		return Vector2i(-1, -1)
+
+	var landing_origin := active_origin
+	while board.can_place(active_piece_type, landing_origin + Vector2i.DOWN, active_rotation):
+		landing_origin.y += 1
+	return landing_origin
+
+
 func spawn_next_piece() -> void:
 	if game_over:
 		return
