@@ -1,0 +1,6 @@
+{
+  "name": "Tetristopia Godot 4.x Starter Project",
+  "description": "An empty Godot 4.x starter project for Android in landscape mode with a glowing neon theme, complete with project.godot, scenes, GDScript controllers, and an interactive preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
