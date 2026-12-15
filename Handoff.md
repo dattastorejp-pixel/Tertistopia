@@ -1,6 +1,6 @@
 ### Tetris Roguelike Incremental — Project Handoff
 
-Project owner: You Project spearhead: ChatGPT Implementation assistant: Google AI Studio Repository: `dattastorejp-pixel/Titty` Project status: Concept and gameplay specification Document purpose: Preserve the decisions from this conversation so another ChatGPT session can continue without inventing or losing requirements.
+Project owner: You Project spearhead: ChatGPT Implementation assistant: Google AI Studio Repository: `dattastorejp-pixel/Tertistopia` Project status: Concept and gameplay specification Document purpose: Preserve the decisions from this conversation so another ChatGPT session can continue without inventing or losing requirements.
 
 ### 1\. Project vision
 
@@ -491,7 +491,7 @@ When an enemy dies:
 
 * The formation stays compact.
 
-The exact targeting behavior for every individual attack type is not yet defined.
+The confirmed default targeting priority is left to right. Normal enemies occupy the left-side positions; Elite enemies are positioned after Normal enemies; the Mini-boss occupies the final position. When an enemy dies, the remaining formation shifts left to close the gap. Boss encounters may summon Normal and Elite enemies into the formation. Targeting exceptions for individual attack types remain undefined.
 
 ### 6.4 Multiple enemies
 
@@ -738,17 +738,17 @@ No diminishing returns.
 
 ### 9.4 Approved buff categories
 
-| Category  | Status |
-| --------- | ------ |
-| Offense   |        |
-| Defense   |        |
-| Tetris    |        |
-| Elemental |        |
-| Economy   |        |
+| Category  | Status              |
+| --------- | ------------------- |
+| Offense   | Approved            |
+| Defense   | Approved            |
+| Tetris    | Excluded            |
+| Elemental | Approved            |
+| Economy   | Approved            |
 
-Tetris-specific buffs are excluded from the node-clear buff pool.
+The node-clear buff pool includes Offense, Defense, Elemental, and Economy. Tetris-specific buffs are explicitly excluded. The player receives three random buff choices after clearing a node and selects one. Buffs last until the run ends and duplicate buffs stack additively without diminishing returns.
 
-Whether a buff can have a drawback is the next unanswered question.
+Whether a buff can have a drawback remains unresolved and is the next unanswered question.
 
 ### 10\. Incremental progression
 
@@ -924,21 +924,17 @@ There is no verified new-project implementation to hand off.
 
 ### 14.1 GitHub status
 
-Repository: [dattastorejp-pixel/Titty](https://github.com/dattastorejp-pixel/Titty?utm_source=chatgpt.com)
+Repository: [dattastorejp-pixel/Tertistopia](https://github.com/dattastorejp-pixel/Tertistopia)
 
 Previously inspected:
 
 * Default branch: `main`.
 
-* Existing development branch: `feature/ignis-fire-wizard-spritesheet`.
+* This handoff document is maintained in the `dattastorejp-pixel/Tertistopia` repository.
 
-* Proposed new branch: `design/tetris-roguelike-foundation`.
+* The project remains at concept/specification stage; no implementation status is claimed here.
 
-The attempted branch creation was rejected with HTTP 403.
-
-No new handoff file was committed. No new project code was pushed. Existing repository work must be preserved.
-
-Do not treat the previous game's commits as implementation of this new specification.
+Do not import or treat code from the separate Titty repository as implementation of this project.
 
 ### 15\. Known limitations and restrictions
 
