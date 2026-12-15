@@ -1046,3 +1046,32 @@ The most recent unanswered question is whether the four Grand Keystone paths sho
 
 Do not assume an answer. Ask the user before finalizing this detail.
 
+
+
+## 27. Handoff integrity note — session review (2026-12-15)
+
+This session reviewed the current `Handoff.md` and confirmed that it is the authoritative source of truth for **Tertistopia: the Classic Tetris + Roguelike + Incremental RPG project**.
+
+### 27.1 Project-boundary correction
+
+A previous assistant response mistakenly mixed in gameplay details from a different project. Those details are **not Tertistopia requirements** and must not be copied into this document, implementation prompts, code, or future design discussions.
+
+In particular, do not import the unrelated game's:
+* 4×4 auto-combat board and perimeter enemy movement.
+* Backpack/deck shuffle-and-placement combat loop.
+* Automatic combat with no player-facing Spin action.
+* Three-card between-wave reward selection.
+* Card devour, sacrifice, merge, transformation, or rebirth mechanics.
+
+These are explicitly excluded from Tertistopia unless the user independently proposes and approves a specific mechanic for this project. Tertistopia's approved core is the Tetris-based design documented in Sections 1–26.
+
+### 27.2 What changed in this session
+
+* No new Tertistopia gameplay, balance, progression, or technical implementation decisions were approved.
+* No game source code, scenes, assets, or project configuration were changed.
+* This handoff-integrity note is the only intended repository change from this session.
+* The existing confirmed decisions and unresolved items in this document remain in force.
+
+### 27.3 Continuation point
+
+Continue from the latest valid design state in Section 26.1. The question about whether the four Grand Keystone paths should have equal or different prerequisite lengths remains unresolved; do not choose an answer on the user's behalf. Do not repeat questions already answered elsewhere in this handoff.
