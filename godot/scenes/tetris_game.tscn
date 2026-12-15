@@ -22,36 +22,36 @@ offset_bottom = 68.0
 text = "Back"
 
 [node name="LeftButton" type="Button" parent="."]
-offset_left = 350.0
+offset_left = 110.0
 offset_top = 650.0
-offset_right = 440.0
+offset_right = 205.0
 offset_bottom = 704.0
 text = "LEFT"
 
 [node name="RightButton" type="Button" parent="."]
-offset_left = 450.0
+offset_left = 220.0
 offset_top = 650.0
-offset_right = 540.0
+offset_right = 315.0
 offset_bottom = 704.0
 text = "RIGHT"
 
 [node name="RotateButton" type="Button" parent="."]
-offset_left = 550.0
+offset_left = 1040.0
 offset_top = 650.0
-offset_right = 650.0
+offset_right = 1160.0
 offset_bottom = 704.0
 text = "ROTATE"
 
 [node name="SoftDropButton" type="Button" parent="."]
-offset_left = 660.0
+offset_left = 500.0
 offset_top = 650.0
-offset_right = 770.0
+offset_right = 630.0
 offset_bottom = 704.0
 text = "SOFT DROP"
 
 [node name="HardDropButton" type="Button" parent="."]
-offset_left = 780.0
+offset_left = 645.0
 offset_top = 650.0
-offset_right = 900.0
+offset_right = 785.0
 offset_bottom = 704.0
 text = "HARD DROP"
