@@ -1075,3 +1075,42 @@ These are explicitly excluded from Tertistopia unless the user independently pro
 ### 27.3 Continuation point
 
 Continue from the latest valid design state in Section 26.1. The question about whether the four Grand Keystone paths should have equal or different prerequisite lengths remains unresolved; do not choose an answer on the user's behalf. Do not repeat questions already answered elsewhere in this handoff.
+
+
+## 28. Repository implementation audit and continuation state — 2026-12-15
+
+### 28.1 Repository baseline inspected
+
+The repository currently contains a React/Vite/TypeScript/Express web workbench. It is not yet a standalone, playable Godot project.
+
+- `src/App.tsx` implements a browser-based preview/simulator, embedded-file browser and downloader, AI GDScript prompt interface, and Android export guide. Its scene transitions and console messages are simulated in React; this is not the Godot runtime.
+- `src/godotProject.ts` stores nine Godot project files as strings for ZIP export: project configuration, a main-menu scene/controller, three placeholder scenes (game, Meta Upgrade, settings), a shared placeholder controller, audio bus resource, and icon.
+- The embedded main menu has Start, Meta Upgrade, Settings, and Exit actions. The game and Meta Upgrade scenes are placeholders, not implementations of their specified systems.
+- `server.ts` runs the Express/Vite web app and a Gemini-backed GDScript text-generation endpoint. It is not a game runtime or game backend.
+- The Android export guide is instructional only. No APK or successful Android export has been verified.
+
+No actual Tertistopia gameplay implementation was found in this baseline: no Tetris board/active-piece engine, collision or rotation logic, elemental reaction resolver, combat/damage engine, enemy state/AI, roguelike map, run economy, equipment/relic/buff systems, Meta Upgrade tree, or game save system.
+
+### 28.2 Git continuation state
+
+- A clean development branch, `feature/tertistopia-foundation`, was created directly from the current `main` commit `c91c9ad1196e9e95ee5cef441013e753e230908`.
+- At creation, this branch was identical to `main`; no existing commits were discarded or rewritten.
+- The older `feature/native-godot-meta-upgrade-foundation` branch was left untouched. It was previously confirmed to be five commits behind `main` with no unique commits.
+- `main` has not been modified by this work.
+
+### 28.3 Technical decision status
+
+The technical engine and architecture remain unresolved in the authoritative design record (see Sections 18–21). A previous discussion was understood to favor a native Godot Android game, but that choice is not recorded as an approved decision in this handoff. Treat native Godot as a candidate direction to reconcile with the user, not as silently finalized architecture. Do not begin an irreversible project restructuring or claim a verified Godot project until this is resolved.
+
+### 28.4 Work completed in this audit
+
+- Read the complete current handoff before continuing.
+- Inspected the actual repository source and embedded Godot starter files.
+- Created the clean development branch described in Section 28.2.
+- No gameplay, balance, or architecture decisions were added.
+- No game source, scenes, assets, or project configuration were changed.
+- No build, Godot editor validation, or Android export was run; these are not claimed as verified.
+
+### 28.5 Next implementation gate
+
+Resolve and record the engine/project-delivery direction before replacing the current web workbench or creating a new native project structure. Once approved, establish a real, importable project foundation and verify it with the chosen engine's tooling. Continue to preserve every unresolved gameplay decision, including the Grand Keystone prerequisite path lengths in Section 26.1.
