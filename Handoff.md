@@ -1192,3 +1192,27 @@ Line clears currently remove completed rows only; they do not cause combat damag
 - The headless GDScript test script is included, but it has **not** been executed in this environment because a Godot executable is unavailable.
 - No Godot editor import, runtime play test, Android export, APK build, or device test is claimed.
 - `main` remains untouched. All implementation changes are on `feature/tertistopia-foundation`.
+
+
+## 31. Main menu title alignment and hard-drop landing preview — 2026-12-15
+
+### 31.1 Main menu layout
+
+- The main menu's content hierarchy was corrected so the title, subtitle, and menu buttons are children of one centered vertical content group.
+- The **TETRISTOPIA** title and menu group are now centered together in the screen instead of splitting the title content and buttons into separate children of the CenterContainer.
+- The Meta Upgrade button text remains exactly **Meta Upgrade**.
+
+### 31.2 Active-piece landing ghost
+
+- Added a live landing-position calculation for the active tetromino. It projects the current piece straight down using the same board collision rules as hard drop.
+- The gameplay scene draws a translucent, outlined ghost piece at that landing position, behind the active piece.
+- The ghost position updates whenever the active piece moves, rotates, or descends because the session redraw signal is already used for those changes.
+- The ghost is only drawn separately when the projected landing position differs from the active piece's current position.
+- The projection does not move or lock the active piece; it is visual guidance only. Hard drop continues to use the existing movement/collision path.
+
+### 31.3 Tests and validation status
+
+- Extended `godot/tests/test_tetris_core.gd` to assert that the ghost landing position is valid and that the same piece cannot move one row farther down from the projected landing position. The check is repeated after a horizontal move.
+- Updated `godot/README.md` to describe the centered menu and ghost preview.
+- Source-level checks are performed after the edits. The Godot executable remains unavailable in the current environment, so the GDScript test, editor import, runtime rendering, and Android export have not been executed or verified.
+- All changes are on `feature/tertistopia-foundation`; `main` remains untouched.
