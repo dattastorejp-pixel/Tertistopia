@@ -816,15 +816,15 @@ The following table is the authoritative boundary for future development. New de
 | Incremental/offline mechanics | Unresolved |
 | Exact battle UI and art direction | Partially specified; details unresolved |
 | Exact combat turn/attack resolution sequence | Unresolved |
-| Technical engine and architecture | Unresolved |
+| Technical engine and architecture | Confirmed: native Godot 4.x; Android landscape target |
 
 ### 19\. Implementation status
 
-New game implementation: Not started.
+New game implementation: Foundation started; no gameplay systems implemented.
 
 | Area | Status |
 | --- | --- |
-| Game source code | Not started |
+| Native Godot project foundation | In progress (see Section 29) |
 | Battle scenes | Not started |
 | Tetris board | Not started |
 | Elemental engine | Not started |
@@ -1114,3 +1114,30 @@ The technical engine and architecture remain unresolved in the authoritative des
 ### 28.5 Next implementation gate
 
 Resolve and record the engine/project-delivery direction before replacing the current web workbench or creating a new native project structure. Once approved, establish a real, importable project foundation and verify it with the chosen engine's tooling. Continue to preserve every unresolved gameplay decision, including the Grand Keystone prerequisite path lengths in Section 26.1.
+
+
+## 29. Native Godot engine decision and foundation milestone — 2026-12-15
+
+### 29.1 Confirmed engine decision
+
+The user explicitly approved **Godot 4.x** as the engine for Tertistopia. The target remains Android mobile in landscape orientation. This resolves the technical-engine question previously marked unresolved in Sections 18, 20, and 21. It does not approve any new gameplay, balance, progression, or content decisions.
+
+### 29.2 Foundation implementation approach
+
+- Keep the native Godot project in a dedicated `godot/` directory at repository root. The existing React/Vite workbench is retained separately for now; it is not the game runtime.
+- Use Godot 4.3-compatible project files to align with the existing starter material. This is an implementation baseline, not a requirement to remain permanently pinned to 4.3.
+- Use a lightweight native scene structure with a main menu and navigable placeholder shells for Gameplay, Meta Upgrade, and Settings. Placeholder screens must clearly state that their systems are not implemented.
+- Use a shared placeholder-screen controller and basic scene navigation. Do not add combat, Tetris, economy, upgrade effects, save persistence, or other unapproved systems in this foundation milestone.
+- Use Godot's Compatibility renderer as a conservative Android-friendly initial renderer choice. Revisit only if a demonstrated feature or performance requirement needs another renderer.
+- Preserve the approved 1280×720 landscape composition baseline and use Control anchors/containers for responsive UI layout.
+
+### 29.3 Implementation boundary
+
+This milestone establishes an importable project structure and navigation shell only. It does not claim that the game is playable, that Android export is configured or verified, or that any gameplay system is implemented. The detailed battle scene layout and every gameplay rule in Sections 1–26 remain authoritative. Do not fabricate Meta Upgrade node names, branch themes, path lengths, costs, or effects.
+
+### 29.4 Repository status
+
+- Work is performed on `feature/tertistopia-foundation` only.
+- `main` remains untouched.
+- The native project files and verification status are tracked by subsequent commits on this branch.
+- The existing web workbench is retained; no destructive migration or deletion is authorized by this engine decision.
