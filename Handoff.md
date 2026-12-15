@@ -824,7 +824,7 @@ New game implementation: Foundation started; no gameplay systems implemented.
 
 | Area | Status |
 | --- | --- |
-| Native Godot project foundation | In progress (see Section 29) |
+| Native Godot project foundation | Created; runtime validation pending (see Section 29) |
 | Battle scenes | Not started |
 | Tetris board | Not started |
 | Elemental engine | Not started |
@@ -1139,5 +1139,7 @@ This milestone establishes an importable project structure and navigation shell 
 
 - Work is performed on `feature/tertistopia-foundation` only.
 - `main` remains untouched.
-- The native project files and verification status are tracked by subsequent commits on this branch.
-- The existing web workbench is retained; no destructive migration or deletion is authorized by this engine decision.
+- Created the `godot/` project directory with `project.godot`, a main menu, Gameplay/Meta Upgrade/Settings placeholder scenes, shared navigation scripts, icon, README, and Godot cache/export ignore rules.
+- The existing React/Vite workbench is retained; no destructive migration or deletion was performed.
+- Static source checks passed for the main-scene path, landscape/viewport configuration, renderer setting, scene script references, and controller node paths (14/14 checks).
+- A Godot executable is not available in the current environment. The project has not yet been opened/imported in the Godot editor or run; runtime and Android export validation remain pending.
