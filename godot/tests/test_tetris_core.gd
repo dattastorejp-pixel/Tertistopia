@@ -45,6 +45,13 @@ func _run() -> void:
 	assert(session.preview_types().size() == 3)
 	assert(not session.active_piece_type.is_empty())
 	assert(PieceData.PIECE_TYPES.has(session.active_piece_type))
+	var landing_origin: Vector2i = session.ghost_origin()
+	assert(session.board.can_place(session.active_piece_type, landing_origin, session.active_rotation))
+	assert(not session.board.can_place(session.active_piece_type, landing_origin + Vector2i.DOWN, session.active_rotation))
+	session.try_move(Vector2i.LEFT)
+	landing_origin = session.ghost_origin()
+	assert(session.board.can_place(session.active_piece_type, landing_origin, session.active_rotation))
+	assert(not session.board.can_place(session.active_piece_type, landing_origin + Vector2i.DOWN, session.active_rotation))
 	session.hard_drop()
 	assert(session.preview_types().size() == 3)
 
