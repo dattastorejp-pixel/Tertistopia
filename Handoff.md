@@ -298,7 +298,6 @@ Enemy elemental interactions support:
 * Immunity.
 * Absorption.
 * Special reactions.
-
 The exact elemental affinity chart is not yet designed.
 
 ### 6.3 Enemy formation and targeting
@@ -597,8 +596,7 @@ After clearing a node:
 | --- | --- |
 | Offense | Approved |
 | Defense | Approved |
-| Tetris | Excluded |
-| Elemental | Approved |
+| Tetris | Excluded || Elemental | Approved |
 | Economy | Approved |
 
 The node-clear buff pool includes Offense, Defense, Elemental, and Economy. Tetris-specific buffs are explicitly excluded.
@@ -898,7 +896,6 @@ Should shops sell healing?
 2. No — healing comes only from gameplay, rewards, or other non-shop sources.
 
 Do not immediately write code or create a generic AI Studio prompt. Continue the design process first.
-
 ### Final project principle
 
 The user defines the vision. ChatGPT directs the project. AI Studio implements approved instructions.
@@ -1197,7 +1194,6 @@ Line clears currently remove completed rows only; they do not cause combat damag
 ## 31. Main menu title alignment and hard-drop landing preview — 2026-12-15
 
 ### 31.1 Main menu layout
-
 - The main menu's content hierarchy was corrected so the title, subtitle, and menu buttons are children of one centered vertical content group.
 - The **TETRISTOPIA** title and menu group are now centered together in the screen instead of splitting the title content and buttons into separate children of the CenterContainer.
 - Updated the main-menu controller's button node paths to match the corrected scene hierarchy.
@@ -1217,3 +1213,21 @@ Line clears currently remove completed rows only; they do not cause combat damag
 - Updated `godot/README.md` to describe the centered menu and ghost preview.
 - Source-level checks are performed after the edits. The Godot executable remains unavailable in the current environment, so the GDScript test, editor import, runtime rendering, and Android export have not been executed or verified.
 - All changes are on `feature/tertistopia-foundation`; `main` remains untouched.
+## 32. Touchscreen control layout adjustment — 2026-12-15
+
+### 32.1 Implemented control placement
+
+The gameplay touchscreen buttons are arranged by function across the bottom of the landscape screen:
+
+- **Left** and **Right** are grouped on the far-left side.
+- **Soft Drop** and **Hard Drop** are grouped beneath the Tetris board in the center.
+- **Rotate** is placed on the far-right side.
+
+The button labels, input handlers, and gameplay behavior are unchanged. This is a layout-only adjustment; it does not alter any Tetris rules or controls.
+
+### 32.2 Validation status
+
+- Checked the scene's five button rectangles for the intended left/center/right grouping and non-overlapping horizontal positions.
+- Updated the Godot README and this handoff to record the layout.
+- Godot runtime/editor validation remains pending because a Godot executable is unavailable in the current environment.
+- All changes remain on `feature/tertistopia-foundation`; `main` remains untouched.
