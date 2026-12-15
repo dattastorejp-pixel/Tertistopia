@@ -47,27 +47,27 @@ theme_override_font_sizes/font_size = 18
 text = "TETRIS • ROGUELIKE • INCREMENTAL RPG"
 horizontal_alignment = 1
 
-[node name="MenuButtons" type="VBoxContainer" parent="CenterContainer"]
+[node name="MenuButtons" type="VBoxContainer" parent="CenterContainer/Content"]
 layout_mode = 2
 theme_override_constants/separation = 12
 size_flags_horizontal = 4
 
-[node name="StartButton" type="Button" parent="CenterContainer/MenuButtons"]
+[node name="StartButton" type="Button" parent="CenterContainer/Content/MenuButtons"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
 text = "Start"
 
-[node name="MetaUpgradeButton" type="Button" parent="CenterContainer/MenuButtons"]
+[node name="MetaUpgradeButton" type="Button" parent="CenterContainer/Content/MenuButtons"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
 text = "Meta Upgrade"
 
-[node name="SettingsButton" type="Button" parent="CenterContainer/MenuButtons"]
+[node name="SettingsButton" type="Button" parent="CenterContainer/Content/MenuButtons"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
 text = "Settings"
 
-[node name="ExitButton" type="Button" parent="CenterContainer/MenuButtons"]
+[node name="ExitButton" type="Button" parent="CenterContainer/Content/MenuButtons"]
 custom_minimum_size = Vector2(340, 54)
 layout_mode = 2
 text = "Exit"
