@@ -826,7 +826,7 @@ New game implementation: Foundation started; no gameplay systems implemented.
 | --- | --- |
 | Native Godot project foundation | Created; runtime validation pending (see Section 29) |
 | Battle scenes | Not started |
-| Tetris board | Not started |
+| Tetris board | First playable prototype implemented on feature branch; runtime validation pending |
 | Elemental engine | Not started |
 | Enemy system | Not started |
 | Map generator | Not started |
@@ -1143,3 +1143,52 @@ This milestone establishes an importable project structure and navigation shell 
 - The existing React/Vite workbench is retained; no destructive migration or deletion was performed.
 - Static source checks passed for the main-scene path, landscape/viewport configuration, renderer setting, scene script references, and controller node paths (14/14 checks).
 - A Godot executable is not available in the current environment. The project has not yet been opened/imported in the Godot editor or run; runtime and Android export validation remain pending.
+
+
+## 30. Core Tetris board and piece prototype — 2026-12-15
+
+### 30.1 Implemented on `feature/tertistopia-foundation`
+
+The first Tetris gameplay prototype is now present in the native Godot project:
+
+- A 10-column × 24-row board model.
+- All seven standard tetromino definitions (I, O, T, S, Z, J, L), each occupying four cells.
+- The approved permanent element identity is attached to each tetromino and stored on locked board tiles: I/Water, O/Earth, T/Chaos, S/Wind, Z/Fire, J/Electric, L/Heal.
+- Each upcoming piece is drawn independently and uniformly from the seven piece types. This is true random, not a 7-bag.
+- Three upcoming pieces are maintained in the preview queue.
+- Left/right movement, clockwise rotation, gravity stepping, soft drop, and hard drop.
+- Collision checks against board bounds and settled tiles.
+- Piece locking and completed-row removal.
+- Touchscreen UI buttons; no swipe controls or Hold function.
+- The Start menu now opens the Tetris prototype scene. The Meta Upgrade menu label remains exactly **Meta Upgrade**.
+- A headless GDScript test script was added at `godot/tests/test_tetris_core.gd`.
+
+### 30.2 Conservative prototype conventions — not final design approvals
+
+To make the first board prototype testable without silently settling open design questions, the following are implementation placeholders:
+
+- Pieces spawn at local origin `(3, 0)` in the 4×4 piece matrix.
+- Rotation uses a clockwise 4×4 matrix transform and is accepted only when the rotated piece fits at the same position. No SRS wall kicks or other wall-kick behavior are implemented.
+- The O piece does not visually rotate.
+- A blocked spawn ends the prototype session.
+- The initial element color palette is temporary visual styling.
+- Gravity defaults to 1.0 seconds and held soft drop to 0.08 seconds for this prototype only. These are not approved difficulty/balance values; difficulty selection and final falling-speed values remain unresolved.
+
+These conventions must be revisited if later design decisions specify different spawn, rotation, top-out, or speed behavior.
+
+### 30.3 Explicitly not implemented
+
+- Elemental reaction detection, sequential reaction resolution, permanent gray reacted tiles, and reaction damage.
+- Line-clear combat damage or the approved line-clear multipliers.
+- Player/enemy combat, enemy settlement counters, enemy attacks, HP, or battle layout.
+- Difficulty selection, class selection, roguelike maps, and run progression.
+- Meta Upgrade content, costs, effects, or persistence.
+
+Line clears currently remove completed rows only; they do not cause combat damage. The prototype is not yet the complete battle scene.
+
+### 30.4 Validation status
+
+- Source-level checks are being performed against the approved board dimensions, tetromino definitions, element mapping, queue length, control bindings, scene paths, and line-clear implementation.
+- The headless GDScript test script is included, but it has **not** been executed in this environment because a Godot executable is unavailable.
+- No Godot editor import, runtime play test, Android export, APK build, or device test is claimed.
+- `main` remains untouched. All implementation changes are on `feature/tertistopia-foundation`.
