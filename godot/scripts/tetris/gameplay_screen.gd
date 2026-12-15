@@ -75,6 +75,16 @@ func _draw() -> void:
 			draw_rect(tile_rect, Color(0.58, 0.64, 0.78, 0.28), false, 1.0)
 
 	if not session.active_piece_type.is_empty():
+		var landing_origin: Vector2i = session.ghost_origin()
+		if landing_origin != session.active_origin:
+			for local_cell: Vector2i in session.active_cells():
+				var ghost_cell: Vector2i = landing_origin + local_cell
+				var ghost_rect := Rect2(
+					BOARD_ORIGIN + Vector2(ghost_cell.x * CELL_SIZE, ghost_cell.y * CELL_SIZE),
+					Vector2(CELL_SIZE, CELL_SIZE)
+				)
+				_draw_ghost_tile(ghost_rect, PieceData.color_for(session.active_piece_type))
+
 		for local_cell: Vector2i in session.active_cells():
 			var board_cell: Vector2i = session.active_origin + local_cell
 			if board_cell.y >= 0:
@@ -110,6 +120,15 @@ func _draw() -> void:
 func _draw_tile(rect: Rect2, color: Color) -> void:
 	draw_rect(rect, color)
 	draw_rect(rect, color.lightened(0.28), false, 1.5)
+
+
+func _draw_ghost_tile(rect: Rect2, color: Color) -> void:
+	var fill_color := color
+	fill_color.a = 0.16
+	var outline_color := color.lightened(0.45)
+	outline_color.a = 0.9
+	draw_rect(rect, fill_color)
+	draw_rect(rect, outline_color, false, 2.0)
 
 
 func _on_left_pressed() -> void:
