@@ -11,17 +11,11 @@ The player plays traditional Tetris while fighting enemies. Tetrominoes have ele
 The game combines:
 
 * Traditional Tetris gameplay.
-
 * Elemental combat and reaction combinations.
-
 * Roguelike branching maps.
-
 * Enemies with unique abilities and elemental affinities.
-
 * Boss encounters with multiple phases.
-
-* Passive relics and temporary buffs.
-
+* Passive relics, Tetris equipment, and temporary buffs.
 * Permanent upgrades and unlockable content.
 
 The intended experience is a game where Tetris skill and combat build decisions work together.
@@ -33,27 +27,16 @@ Important: This is a new project direction. Do not automatically import the prev
 These rules are mandatory.
 
 * The user is the project owner and final decision-maker.
-
 * ChatGPT is the project spearhead and technical/design lead.
-
 * Google AI Studio is the implementation assistant.
-
 * ChatGPT must prepare detailed implementation prompts for AI Studio.
-
 * ChatGPT must review AI Studio's output against the approved specification.
-
 * Never invent missing requirements.
-
 * When something is unclear or has multiple interpretations, ask the user.
-
 * Major architecture and gameplay decisions require user approval.
-
 * Suggestions must be clearly separated from confirmed decisions.
-
 * Never silently modify approved mechanics.
-
 * Maintain one authoritative project specification.
-
 * Do not start implementation until the initial design and technical foundation are sufficiently established.
 
 ### 3\. Core Tetris gameplay
@@ -77,17 +60,11 @@ Rows
 Seven standard pieces:
 
 * I
-
 * O
-
 * T
-
 * S
-
 * Z
-
 * J
-
 * L
 
 ### 3.3 Piece generation
@@ -97,27 +74,20 @@ Confirmed
 Use true random generation.
 
 * Each piece is independently randomized.
-
 * All seven tetrominoes are eligible.
-
 * Repeated pieces are possible.
-
 * Long droughts without a particular piece are possible.
-
 * Do not use the 7-bag randomizer.
 
 ### 3.4 Rotation
 
 * Classic Tetris rotation.
-
 * No modern SRS wall-kick system was approved.
-
 * Clockwise rotation only.
 
 ### 3.5 Hold and preview
 
 * Hold function: disabled.
-
 * Upcoming preview: three pieces.
 
 ### 3.6 Mobile controls
@@ -126,22 +96,20 @@ Confirmed
 
 Touchscreen controls only.
 
-| Button    | Function               |
-| --------- | ---------------------- |
-| Left      | Move piece left        |
-| Right     | Move piece right       |
-| Rotate    | Rotate clockwise       |
+| Button | Function |
+| --- | --- |
+| Left | Move piece left |
+| Right | Move piece right |
+| Rotate | Rotate clockwise |
 | Soft Drop | Increase falling speed |
-| Hard Drop | Instantly drop piece   |
+| Hard Drop | Instantly drop piece |
 
 No swipe gestures.
 
 ### 3.7 Falling speed
 
 * Starting speed depends on selected difficulty.
-
 * Upgrades can modify falling speed during a run.
-
 * Automatic speed increases from map progression have not been approved.
 
 ### 4\. Elemental system
@@ -150,51 +118,17 @@ This is one of the most important systems in the game.
 
 ### 4.1 Seven elements and permanent assignments
 
-I piece
+| Tetromino | Element |
+| --- | --- |
+| I | 💧 Water |
+| O | 🌍 Earth |
+| T | ✦ Chaos |
+| S | 🌪️ Wind |
+| Z | 🔥 Fire |
+| J | ⚡ Electric |
+| L | ✚ Heal |
 
-### 💧
-
-Water
-
-O piece
-
-### 🌍
-
-Earth
-
-T piece
-
-### ✦
-
-Chaos
-
-S piece
-
-### 🌪️
-
-Wind
-
-Z piece
-
-### 🔥
-
-Fire
-
-J piece
-
-### ⚡
-
-Electric
-
-L piece
-
-### ✚
-
-Heal
-
-These assignments are explicitly approved.
-
-Every tetromino type always has its own element.
+These assignments are explicitly approved. Every tetromino type always has its own element.
 
 ### 4.2 Elemental reactions
 
@@ -203,40 +137,28 @@ Confirmed scope
 The reaction system supports:
 
 * One element across two pieces.
-
 * One element across three pieces.
-
 * Two elements across two pieces.
-
 * Two elements across three pieces.
-
 * Three different elements across three pieces.
 
 Maximum reaction group:
 
 * Three participating pieces.
-
 * Three distinct elements.
+* Repeated elements count as separate pieces.
 
-Repeated elements count as separate pieces.
-
-Example:
+Examples:
 
 * Water + Water
-
 * Water + Water + Water
-
 * Water + Fire
-
 * Water + Water + Fire
-
 * Water + Fire + Wind
 
 The user approved giving the reactions creative names, visual effects, damage values, and special effects.
 
-One confirmed example:
-
-Water + Fire = Vapor
+One confirmed example: Water + Fire = Vapor.
 
 The complete reaction catalogue has not yet been approved or created.
 
@@ -249,83 +171,39 @@ Use shape-aware adjacency searching.
 When a tetromino settles:
 
 * Inspect its actual occupied cells.
-
 * Begin with the lowest occupied cells.
-
 * Check neighboring settled tiles below.
-
 * If no eligible reaction is found there, check left.
-
 * Then check right.
-
 * Continue searching for additional valid reactions.
 
-The search must account for the actual shape and orientation of the tetromino.
-
-Do not use a simple bounding-box search.
-
-The user specifically selected shape-aware searching rather than a universal fixed search order.
+The search must account for the actual shape and orientation of the tetromino. Do not use a simple bounding-box search.
 
 ### 4.4 Reaction persistence
 
 Confirmed
 
-This rule is extremely important.
-
 When a tile participates in a reaction:
 
 * It turns gray.
-
 * It remains on the board.
-
 * It cannot participate in another reaction.
-
 * It stays gray permanently.
-
 * Falling to a new position does not reactivate it.
-
 * Clearing a line removes it normally.
-
 * A line clear does not reactivate surviving gray tiles.
-
-Example:
-
-Before reaction
-
-### Water
-
-### Fire
-
-After reaction
-
-### Water
-
-Reacted
-
-### Fire
-
-Reacted
-
-Illustrative representation of the permanent gray state.
 
 ### 4.5 Multiple reactions
 
 Confirmed
 
-A newly settled piece can trigger multiple valid reactions.
-
-Reaction resolution must be sequential:
+A newly settled piece can trigger multiple valid reactions. Reaction resolution must be sequential:
 
 * Find the first valid reaction.
-
 * Calculate its damage.
-
 * Deal damage immediately.
-
 * Turn participating tiles gray.
-
 * Search again.
-
 * Continue until no eligible reactions remain.
 
 Gray tiles are excluded from subsequent searches.
@@ -339,34 +217,15 @@ The user selected a hybrid damage model.
 Each reaction has:
 
 * Its own base damage.
-
 * Player attack-stat scaling.
-
 * Participating tetromino power scaling.
-
 * Reaction-specific damage multiplier.
 
 The exact mathematical formula remains unresolved.
 
 ### 4.7 Reaction catalogue creative direction
 
-ChatGPT has permission to propose:
-
-* Unique reaction names.
-
-* Special effects.
-
-* Visual animations.
-
-* Damage multipliers.
-
-* Special combat effects.
-
-* Rare and powerful combinations.
-
-However, the entire catalogue must be presented for approval before implementation.
-
-Do not assume a proposed reaction is finalized merely because creative freedom was granted.
+ChatGPT has permission to propose unique reaction names, special effects, visual animations, damage multipliers, special combat effects, and rare/powerful combinations. However, the entire catalogue must be presented for approval before implementation. Do not assume a proposed reaction is finalized merely because creative freedom was granted.
 
 ### 5\. Combat system
 
@@ -374,35 +233,24 @@ Do not assume a proposed reaction is finalized merely because creative freedom w
 
 The game has two distinct damage systems.
 
-Elemental reaction damage
+Elemental reaction damage:
 
 * Triggered immediately when pieces settle and form valid reactions.
-
 * Uses the hybrid reaction damage formula.
-
 * Participating tiles become permanently gray.
 
-Line-clear damage
+Line-clear damage:
 
 Line clears produce large attacks.
 
-Confirmed line-clear multipliers
+Confirmed line-clear multipliers:
 
-Single
-
-### ×1.5
-
-Double
-
-### ×3
-
-Triple
-
-### ×5
-
-Tetris
-
-### ×10
+| Clear | Multiplier |
+| --- | ---: |
+| Single | ×1.5 |
+| Double | ×3 |
+| Triple | ×5 |
+| Tetris | ×10 |
 
 The base damage to which these multipliers apply has not been decided.
 
@@ -411,15 +259,10 @@ The base damage to which these multipliers apply has not been decided.
 Confirmed
 
 * Player has an independent HP pool.
-
 * Enemies can damage player HP.
-
 * Special enemy attacks can also affect the Tetris board.
-
 * Player death ends the current run.
-
 * Temporary run progression is lost.
-
 * Permanent progression is retained.
 
 Starting HP, healing formulas, and revival mechanics remain undecided.
@@ -433,73 +276,52 @@ Confirmed
 Enemies count the number of newly settled tetrominoes.
 
 | Enemy type | Pieces before attack |
-| ---------- | -------------------- |
-| Normal     | 5                    |
-| Elite      | 4                    |
-| Mini-boss  | 4                    |
-| Boss       | 3                    |
+| --- | ---: |
+| Normal | 5 |
+| Elite | 4 |
+| Mini-boss | 4 |
+| Boss | 3 |
 
-Each enemy has its own independent counter.
-
-For example, a Normal enemy and a Boss can track progress simultaneously. The Boss attacks after its own third settlement while the Normal enemy continues toward its fifth.
-
-Counters reset individually after their respective attacks.
+Each enemy has its own independent counter. For example, a Normal enemy and a Boss can track progress simultaneously. The Boss attacks after its own third settlement while the Normal enemy continues toward its fifth. Counters reset individually after their respective attacks.
 
 ### 6.2 Enemy attributes
 
 Enemies have both:
 
 * Elemental affinities.
-
 * Unique species abilities.
 
 Enemy elemental interactions support:
 
 * Resistance.
-
 * Weakness.
-
 * Immunity.
-
 * Absorption.
-
 * Special reactions.
 
 The exact elemental affinity chart is not yet designed.
 
-### 6.3 Enemy formation
+### 6.3 Enemy formation and targeting
 
 Confirmed
 
-The user wants a Slay the Spire-style battle presentation.
-
-Enemy positioning:
+The user wants a Slay the Spire-style enemy presentation and left-to-right targeting.
 
 * Normal enemies occupy the left-side positions.
-
-* Elite enemies occupy positions toward the right.
-
-* Mini-bosses occupy the last position.
-
-Attacks target enemies from left to right.
-
-When an enemy dies:
-
-* Remaining enemies shift left.
-
-* The formation closes the gap.
-
+* Elite enemies are positioned toward the right, after Normal enemies.
+* Mini-bosses occupy the final position.
+* Attacks target enemies from left to right.
+* When an enemy dies, remaining enemies shift left to close the gap.
 * The formation stays compact.
+* Boss encounters may summon Normal and Elite enemies into the formation.
 
-The confirmed default targeting priority is left to right. Normal enemies occupy the left-side positions; Elite enemies are positioned after Normal enemies; the Mini-boss occupies the final position. When an enemy dies, the remaining formation shifts left to close the gap. Boss encounters may summon Normal and Elite enemies into the formation. Targeting exceptions for individual attack types remain undefined.
+Targeting exceptions for individual attack types remain undefined. Do not infer manual target selection; the confirmed default is left-to-right targeting.
 
-### 6.4 Multiple enemies
+### 6.4 Multiple enemies and victory
 
-Battle encounters can contain different numbers of enemies depending on encounter type.
+Battle encounters can contain different numbers of enemies depending on encounter type. Exact enemy counts and formations for Normal, Elite, Mini-boss, and Boss encounters are still pending design.
 
-The exact enemy counts and formations for Normal, Elite, Mini-boss, and Boss encounters are still pending design.
-
-Victory requires defeating every enemy in the encounter.
+Victory requires defeating every enemy in the encounter. A node is not cleared while any encounter enemy remains alive.
 
 ### 6.5 Bosses
 
@@ -508,65 +330,36 @@ Confirmed
 Bosses have:
 
 * Higher HP.
-
 * Stronger attacks.
-
 * Unique attack patterns.
-
 * Special abilities.
-
 * Telegraphed attacks.
-
 * Ability to summon Normal enemies.
-
 * Ability to summon Elite enemies.
-
 * Multiple HP-based phases.
 
-Proposed phase thresholds, previously accepted:
+Approved proposed phase thresholds:
 
-| HP range  | Phase       |
-| --------- | ----------- |
-| 100%–70%  | Phase 1     |
-| Below 70% | Phase 2     |
-| Below 40% | Phase 3     |
+| HP range | Phase |
+| --- | --- |
+| 100%–70% | Phase 1 |
+| Below 70% | Phase 2 |
+| Below 40% | Phase 3 |
 | Below 15% | Final phase |
 
-The phase-specific attacks and abilities remain to be designed.
-
-Bosses can summon Normal and Elite enemies, but summon limits, timing, and cooldowns are undecided.
+The phase-specific attacks and abilities remain to be designed. Boss summon limits, timing, and cooldowns are undecided.
 
 ### 7\. Roguelike map and progression
 
 ### 7.1 Map structure
 
-Confirmed
-
-The game uses a branching map.
+Confirmed: the game uses a branching map.
 
 * Every run generates a new random map.
-
 * The player chooses paths through the map.
-
 * Encounters and destinations are represented as nodes.
 
-Potential node types discussed:
-
-* Normal battle.
-
-* Elite battle.
-
-* Mini-boss.
-
-* Boss.
-
-* Treasure.
-
-* Shop.
-
-* Special event.
-
-These node types were suggestions, not individually approved.
+Potential node types discussed include Normal battle, Elite battle, Mini-boss, Boss, Treasure, Shop, and Special event. These node types were suggestions, not individually approved as a complete node catalogue.
 
 Map dimensions, node probabilities, guaranteed encounters, and generation constraints are unresolved.
 
@@ -574,262 +367,343 @@ Map dimensions, node probabilities, guaranteed encounters, and generation constr
 
 Four starting difficulties were approved:
 
-* Easy.
+* Easy
+* Normal
+* Hard
+* Nightmare
 
-* Normal.
-
-* Hard.
-
-* Nightmare.
-
-Difficulty affects initial conditions, including starting falling speed.
-
-Enemy strength scales according to both:
-
-* Selected difficulty.
-
-* Map depth.
-
-The exact numerical modifiers have not been approved.
+Difficulty affects initial conditions, including starting falling speed. Enemy strength scales according to both selected difficulty and map depth. Exact numerical modifiers have not been approved.
 
 ### 7.3 Permanent progression
 
+Confirmed:
+
+* Permanent currency earned through runs.
+* Permanent upgrades purchased outside runs.
+* Unlockable content, including additional character classes.
+
+Exact currency, costs, rewards, and unlock conditions remain unresolved. Permanent upgrades are not sold in run shops.
+
+### 8\. Player character and classes
+
+Confirmed platform and presentation:
+
+* Target platform: Android mobile.
+* Orientation: Landscape.
+* The player is represented by a visible customizable character on the left side of the battle scene.
+* Player classes are selectable.
+* The player starts with several available classes; additional classes unlock through permanent progression.
+* Classes have both different passive bonuses and unique gameplay mechanics.
+* Class mechanics may change interactions with Tetris, elemental reactions, or combat.
+* All classes can use every weapon; however, conventional weapons have been removed from the design. Tetris itself is the core combat weapon. Do not reintroduce conventional weapons.
+
+The starting class count, class names, visuals, passives, unique mechanics, and unlock requirements remain to be designed and approved.
+
+### 9\. Battle-scene visual direction
+
+Confirmed visual layout:
+
+* Full-screen battle-scene background.
+* Player character on the left.
+* Tetris board in the middle.
+* Enemies on the right.
+* Tetris board is semi-transparent, with a target opacity of approximately 50–60%.
+* The background remains visible through the board, while the grid and colored blocks remain readable.
+* The battle scene is a unified composition, not separate left/right gameplay panels.
+
+The scene must accommodate the 10 × 24 board, active tetromino, three upcoming previews, touchscreen controls, player HP, multiple enemies, individual enemy HP, enemy affinities, enemy attack counters, enemy intent, boss telegraphs, reaction/line-clear feedback, relics, Tetris Equipment, and buffs.
+
+Exact UI dimensions, art direction, camera arrangement, and animation timing remain unresolved.
+
+### 10\. Relic system
+
+### 10.1 Relic behavior
+
 Confirmed
 
-Two permanent progression systems:
-
-Permanent currency
-
-* Earned through runs.
-
-* Used for permanent upgrades.
-
-Unlockable content
-
-* New abilities.
-
-* Characters.
-
-* Elements.
-
-* Equipment.
-
-Exact currency, costs, rewards, and unlock conditions remain unresolved.
-
-### 8\. Relic system
-
-### 8.1 Relic behavior
-
-Confirmed
-
-Relics are passive.
+Relics are passive:
 
 * No manual activation.
-
 * Relics automatically provide bonuses.
-
 * Relics can affect combat, elemental reactions, Tetris mechanics, and player stats.
 
-### 8.2 Inventory capacity
+### 10.2 Equipped capacity and backpack
 
-Maximum relic capacity
+There are 5 equipped Relic slots.
 
-### 5 slots
+Relics also have their own separate limited-capacity backpack. Backpack capacity starts limited and can be expanded through permanent progression. Relic storage and Tetris Equipment storage do not share a capacity.
 
-1
+Equipped items do not consume backpack capacity. Equipment can be swapped at any time outside combat, but never during combat.
 
-2
+If backpack storage is full when a new item is received, the player must make room by discarding/replacing an item. Temporary overflow is permitted during post-combat reward processing only; it must be resolved before reward processing is finished.
 
-3
-
-4
-
-5
-
-When collecting a sixth relic:
-
-* Display existing relics.
-
-* Player chooses which relic to replace.
-
-* New relic takes that slot.
-
-* Cancelling preserves the existing inventory.
-
-### 8.3 Rarity
+### 10.3 Rarity
 
 Five approved tiers:
 
-* Common.
+* Common
+* Uncommon
+* Rare
+* Epic
+* Legendary
 
-* Uncommon.
+### 10.4 Duplicate Relics and star upgrades
 
-* Rare.
+Identical Relics combine into a stronger version. The same star-upgrade rules apply to Relics and Tetris Equipment:
 
-* Epic.
+* 0★ + 0★ = 1★
+* 1★ + 1★ = 2★
+* 2★ + 2★ = 3★
+* 3★ + 3★ = 4★
+* Continue by combining two copies at the same star level.
 
-* Legendary.
+Star upgrades only scale the numerical value of the item's existing buff. They do not add new abilities or effects and do not change rarity.
 
-### 8.4 Duplicate relics
+Example numerical scaling for an existing buff:
 
-Confirmed
+| Star | Example value |
+| --- | ---: |
+| 0★ | 5 |
+| 1★ | 10 |
+| 2★ | 20 |
+| 3★ | 40 |
+| 4★ | 80 |
+| 5★ | 160 |
 
-Duplicates combine into a stronger upgraded version.
+Each star doubles the previous numerical value. This is an example scaling sequence; individual equipment values and balance still require design.
 
-* The existing relic becomes stronger.
+Combination eligibility:
 
-* The duplicate does not consume an additional slot.
+* Same item name.
+* Same equipment type.
+* Same star level.
 
-* Upgrade levels and scaling remain undecided.
+No gold is required. Rarity is independent of star level; the user specified same name and type as the identity rule, not a rarity-upgrade rule.
 
-### 8.5 Persistence
+### 10.5 Persistence
 
-Relics are temporary run equipment.
+Relics are temporary run equipment. When the run ends, all Relics are lost and every new run begins with an empty Relic inventory. They do not become permanent collection items.
 
-When the run ends:
+Boss victories grant a powerful unique Relic and permanent progression currency, plus ordinary run rewards. The exact boss Relic catalogue remains unapproved.
 
-* All relics are lost.
+### 11\. Tetris Equipment system
 
-* They do not carry over to the next run.
+Conventional weapons are removed. Tetris itself is the player's core weapon. Tetris Equipment is a separate passive equipment category that modifies existing Tetris combat behavior, such as piece attacks, elemental reactions, and line-clear damage. It is not a conventional weapon.
 
-* Every new run begins with an empty relic inventory.
+### 11.1 Equipped capacity and backpack
 
-Boss victories grant a powerful unique relic and permanent progression currency, plus ordinary run rewards.
+* 5 equipped Tetris Equipment slots.
+* Separate limited-capacity Tetris Equipment backpack.
+* Backpack capacity can be expanded through permanent progression.
+* Relic and Tetris Equipment storage capacities are independent.
+* Equipment can be swapped at any time outside combat, never during combat.
+* Equipped items must be unequipped before selling or dismantling.
 
-The exact boss relic catalogue remains unapproved.
+### 11.2 Rarity and star upgrades
 
-### 9\. Node-clear buffs
+Tetris Equipment uses the same five rarity tiers as Relics: Common, Uncommon, Rare, Epic, Legendary.
 
-### 9.1 Reward selection
+It uses the same duplicate-combination and star-scaling rules described in Section 10.4. Star upgrades only scale the numerical value of existing buffs. No new effects or abilities are added by star level.
 
-Confirmed
+### 11.3 Acquisition
+
+Tetris Equipment can be obtained through:
+
+* Enemy drops/rewards.
+* Shops.
+* Node-clear equipment rewards.
+
+### 11.4 Duplicate processing and timing
+
+Duplicates automatically combine, including when the existing item is equipped, but combining never happens during combat.
+
+Immediately after combat ends, process each equipment reward individually:
+
+1. Receive the next item.
+2. Check equipped items and backpack for eligible duplicates.
+3. Automatically combine matching items; repeat until no more eligible combinations exist.
+4. Check the relevant backpack capacity.
+5. If capacity is exceeded, require the player to discard or replace an item.
+6. Convert discarded items into gold.
+7. Continue to the next reward.
+
+Temporary backpack overflow is allowed while rewards are being processed. It must be resolved after duplicate combining and before reward processing is completed.
+
+### 11.5 Discarding and dismantling
+
+* Discarded Relics and Tetris Equipment convert into gold.
+* Players can voluntarily dismantle items in their backpack for gold, even when storage is not full.
+* Equipped items cannot be dismantled or sold directly; they must first be unequipped.
+* Gold value depends on rarity and star level; exact conversion values remain to be balanced.
+
+### 12\. Equipment reward rules
+
+Relic and Tetris Equipment reward pools are always separate. Never mix the two categories in a single three-item selection.
+
+When a category reward is offered:
+
+* Present 3 different item names.
+* The player chooses 1.
+* The three choices must not contain duplicate item names.
+* Already-owned equipment may appear; duplicates are useful for star upgrades.
+* Each category has an independent Skip button.
+* Skipping converts that category's reward into gold compensation.
+* The player may accept one category and skip the other.
+
+### 12.1 Skip compensation
+
+Skipped reward compensation is the arithmetic average of the current shop prices of all three offered items:
+
+`Compensation = ceil((Price1 + Price2 + Price3) / 3)`
+
+Always round up to the next whole gold. Calculate Relic and Tetris Equipment compensation independently.
+
+### 12.2 Encounter reward rules
+
+| Encounter | Relic reward | Tetris Equipment reward |
+| --- | --- | --- |
+| Normal | Random chance; if awarded, choose 1 of 3 | Random chance; if awarded, choose 1 of 3 |
+| Elite | Random chance; if awarded, choose 1 of 3 | Random chance; if awarded, choose 1 of 3 |
+| Mini-boss | Guaranteed 1 of 3, at least one Epic+ | Guaranteed 1 of 3, at least one Epic+ |
+| Boss | Guaranteed 1 of 3, at least one Legendary | Guaranteed 1 of 3, at least one Legendary |
+
+For Normal and Elite encounters, if equipment is awarded, the game randomly selects exactly one category (Relic OR Tetris Equipment) for that reward event. Do not let the player choose the category. Normal and Elite encounters do not guarantee equipment.
+
+Mini-bosses and Bosses each award both categories independently: one Relic selection and one Tetris Equipment selection. The player chooses one item from each selection or independently skips either category.
+
+Equipment rarity generally improves with map depth. Rarity must never be randomly downgraded. Exact drop probabilities and depth curves remain unresolved.
+
+### 13\. Node-clear buffs
+
+### 13.1 Reward selection
 
 After clearing a node:
 
 * Generate three random buff options.
-
-* Display them.
-
+* Display all three.
 * Player chooses one.
-
 * Apply the selected buff.
 
-### 9.2 Duration
+### 13.2 Duration and stacking
 
 * Buffs last until the current run ends.
-
 * Buffs do not carry over into new runs.
+* Duplicate buffs stack additively, with no diminishing returns.
+* Example: +10% attack selected twice = +20% attack.
 
-### 9.3 Stacking
+### 13.3 Approved buff categories
 
-Confirmed
+| Category | Status |
+| --- | --- |
+| Offense | Approved |
+| Defense | Approved |
+| Tetris | Excluded |
+| Elemental | Approved |
+| Economy | Approved |
 
-Buffs stack additively.
+The node-clear buff pool includes Offense, Defense, Elemental, and Economy. Tetris-specific buffs are explicitly excluded.
 
-Example:
+### 13.4 Buff drawbacks
 
-* First selection: +10% attack.
+Confirmed: buffs may include trade-offs/drawbacks. Both the benefit and drawback remain for the entire run and disappear when the run ends.
 
-* Second selection: +10% attack.
+Examples discussed as illustrative only:
 
-* Total: +20% attack.
+* +30% attack damage, −10% maximum HP.
+* +25% elemental reaction damage, −15% healing received.
+* +20% gold rewards, enemies deal +10% damage.
 
-No diminishing returns.
+These examples are not finalized buff definitions.
 
-### 9.4 Approved buff categories
+### 13.5 Buff rerolls
 
-| Category  | Status              |
-| --------- | ------------------- |
-| Offense   | Approved            |
-| Defense   | Approved            |
-| Tetris    | Excluded            |
-| Elemental | Approved            |
-| Economy   | Approved            |
+* Player may spend gold to reroll.
+* A reroll replaces all three buff choices, not just one.
+* Rerolls can be repeated if the player can afford them.
+* Reroll cost increases after each reroll on the same node.
+* The exact starting cost and increase formula remain unresolved.
 
-The node-clear buff pool includes Offense, Defense, Elemental, and Economy. Tetris-specific buffs are explicitly excluded. The player receives three random buff choices after clearing a node and selects one. Buffs last until the run ends and duplicate buffs stack additively without diminishing returns.
+### 14\. Gold and run economy
 
-Whether a buff can have a drawback remains unresolved and is the next unanswered question.
+Gold is earned from both enemy victories and node-clear rewards.
 
-### 10\. Incremental progression
+Gold is used for:
+
+* Buff rerolls.
+* Run shop purchases.
+* Other approved run-economy uses.
+
+Permanent progression upgrades are handled outside runs and are not sold in run shops.
+
+### 15\. Shops
+
+### 15.1 Shop node and shop type
+
+There is one generic Shop node type. When generated/visited, it randomly becomes either:
+
+* Relic Shop, or
+* Tetris Equipment Shop.
+
+A single visit never sells both categories. Shop probability stays consistent throughout the map; it does not increase with map depth.
+
+### 15.2 Inventory
+
+* Each shop displays 5 unique item names.
+* Relic Shops display Relics only.
+* Tetris Equipment Shops display Tetris Equipment only.
+* No duplicate item names in the displayed inventory.
+* Inventory is newly randomized every time the player enters a shop.
+* Shop nodes cannot be revisited after the player leaves.
+* No permanent progression upgrades are sold in shops.
+
+### 15.3 Purchasing
+
+* Unlimited purchases are allowed as long as the player can afford them and has room in the relevant backpack (or resolves overflow as required).
+* An item can be purchased repeatedly while it remains available in the shop; there is no per-item purchase limit.
+* A shop visit is one-time; leaving permanently closes that shop node.
+* Shop prices depend on item rarity, star level, and map depth.
+* Exact pricing formula remains unresolved.
+
+### 15.4 Selling
+
+Both shop types buy both equipment categories:
+
+* Relic Shop sells Relics, but buys Relics and Tetris Equipment.
+* Tetris Equipment Shop sells Tetris Equipment, but buys Relics and Tetris Equipment.
+* Equipped items must be unequipped before selling.
+* Shop sale price is 50% of the item's current shop purchase price.
+* Current purchase price is based on rarity, star level, and map depth.
+
+### 16\. Incremental progression
 
 The incremental aspect is part of the project's core identity, but its detailed design has not yet been established.
 
 Confirmed:
 
 * Permanent currency.
-
 * Permanent upgrades.
-
-* Unlockable content.
-
+* Unlockable content, including additional classes.
 * Run-specific buffs.
-
-* Temporary relics.
+* Temporary Relics and Tetris Equipment.
 
 Still unresolved:
 
 * Permanent upgrade tree structure.
-
 * Currency names and types.
-
 * Upgrade costs.
-
 * Whether upgrades have levels or branching paths.
-
 * Whether there are idle or offline progression mechanics.
-
 * Whether resource production continues outside battles.
 
 Do not assume this is an idle game simply because it is incremental.
 
-### 11\. Battle-scene design direction
+### 17\. Game loop
 
-The user approved a Slay the Spire-inspired enemy presentation.
-
-The intended battle scene must accommodate:
-
-* Tetris board (10 × 24).
-
-* Active tetromino.
-
-* Three upcoming tetromino previews.
-
-* Mobile controls.
-
-* Player HP.
-
-* Multiple enemies in formation.
-
-* Individual enemy HP.
-
-* Enemy elemental affinities.
-
-* Enemy attack counters.
-
-* Enemy intent and telegraphed boss attacks.
-
-* Elemental reaction feedback.
-
-* Line-clear attack feedback.
-
-* Relic inventory (five slots).
-
-* Player buffs and combat information.
-
-These are requirements derived from the approved gameplay systems.
-
-However, the exact battle-screen layout, UI dimensions, animation timing, camera arrangement, and visual art direction have not been decided.
-
-No card-based combat system has been approved. Slay the Spire is a reference for enemy presentation and map style, not permission to introduce cards.
-
-### 12\. Game loop
-
-The following is a conceptual summary of the confirmed systems, not a finalized implementation sequence.
+The following is a conceptual summary, not a finalized implementation sequence.
 
 ```mermaid
-
 flowchart TD
-    A[Start New Run] --> B[Select Difficulty]
+    A[Start New Run] --> B[Select Difficulty and Class]
     B --> C[Generate Random Branching Map]
     C --> D[Choose Node]
     D --> E[Enter Battle]
@@ -843,191 +717,192 @@ flowchart TD
     L --> M{All Enemies Defeated?}
     M -->|No| F
     M -->|Yes| N[Clear Node]
-    N --> O[Choose 1 of 3 Buffs]
-    O --> P[Continue Map]
-    P --> D
-    E --> Q{Player HP Zero?}
-    Q -->|Yes| R[End Run]
-    R --> S[Retain Permanent Progress]
-    S --> A
+    N --> O[Resolve Rewards and Equipment]
+    O --> P[Choose 1 of 3 Node Buffs]
+    P --> Q[Continue Map]
+    Q --> D
+    E --> R{Player HP Zero?}
+    R -->|Yes| S[End Run]
+    S --> T[Retain Permanent Progress]
+    T --> A
 ```
 
 Important unresolved sequencing detail: We have not explicitly finalized exactly when enemy attacks resolve relative to line-clear damage, reaction animations, and rewards. This must be clarified before implementing the combat controller.
 
-### 13\. Confirmed versus unresolved decisions
+### 18\. Confirmed versus unresolved decisions
 
-The following table is the authoritative boundary for future development.
+The following table is the authoritative boundary for future development. New decisions in this handoff supersede any conflicting earlier notes in this file.
 
-| System                                 | Current state                |
-| -------------------------------------- | ---------------------------- |
-| Game concept                           | Confirmed                    |
-| 10 × 24 board                          | Confirmed                    |
-| Seven tetromino types                  | Confirmed                    |
-| Seven elemental assignments            | Confirmed                    |
-| True random pieces                     | Confirmed                    |
-| Classic rotation                       | Confirmed                    |
-| No Hold                                | Confirmed                    |
-| Three-piece preview                    | Confirmed                    |
-| Touchscreen controls                   | Confirmed                    |
-| Elemental reactions up to three pieces | Confirmed                    |
-| Shape-aware reaction search            | Confirmed                    |
-| Permanent gray reacted tiles           | Confirmed                    |
-| Immediate reaction damage              | Confirmed                    |
-| Sequential reaction resolution         | Confirmed                    |
-| Hybrid reaction damage                 | Confirmed                    |
-| Line-clear multipliers                 | Confirmed                    |
-| Player HP and death                    | Confirmed                    |
-| Independent enemy counters             | Confirmed                    |
-| Enemy elemental affinities             | Confirmed                    |
-| Boss phases                            | Confirmed                    |
-| Random branching map                   | Confirmed                    |
-| Four difficulty levels                 | Confirmed                    |
-| Permanent progression                  | Confirmed                    |
-| Five passive relic slots               | Confirmed                    |
-| Duplicate relic upgrades               | Confirmed                    |
-| Three-choice node buffs                | Confirmed                    |
-| Additive buff stacking                 | Confirmed                    |
-| Buff drawbacks                         | Unresolved                   |
-| Reaction catalogue                     | Awaiting design and approval |
-| Exact reaction formula                 | Unresolved                   |
-| Enemy affinity chart                   | Unresolved                   |
-| Enemy roster                           | Unresolved                   |
-| Map generation rules                   | Unresolved                   |
-| Boss attack patterns                   | Unresolved                   |
-| Relic catalogue                        | Unresolved                   |
-| Permanent upgrade tree                 | Unresolved                   |
-| Incremental/offline mechanics          | Unresolved                   |
-| Exact battle UI                        | Unresolved                   |
-| Technical engine and architecture      | Unresolved                   |
+| System | Current state |
+| --- | --- |
+| Game concept | Confirmed |
+| Android mobile target | Confirmed |
+| Landscape orientation | Confirmed |
+| Battle scene: player left, board center, enemies right | Confirmed |
+| Semi-transparent board, target 50–60% opacity | Confirmed |
+| Customizable player character | Confirmed |
+| Several starting classes, others unlocked permanently | Confirmed |
+| Class passive bonuses and unique mechanics | Confirmed |
+| All classes can use all weapons; conventional weapons removed | Confirmed |
+| 10 × 24 board | Confirmed |
+| Seven tetromino types and element assignments | Confirmed |
+| True random pieces | Confirmed |
+| Classic rotation | Confirmed |
+| No Hold | Confirmed |
+| Three-piece preview | Confirmed |
+| Touchscreen controls | Confirmed |
+| Elemental reactions up to three pieces | Confirmed |
+| Shape-aware reaction search | Confirmed |
+| Permanent gray reacted tiles | Confirmed |
+| Immediate reaction damage | Confirmed |
+| Sequential reaction resolution | Confirmed |
+| Hybrid reaction damage | Confirmed |
+| Line-clear multipliers | Confirmed |
+| Player HP and death | Confirmed |
+| Independent enemy counters | Confirmed |
+| Enemy elemental affinities and species abilities | Confirmed |
+| Full enemy elemental interactions | Confirmed |
+| Left-to-right enemy formation and targeting | Confirmed |
+| Enemy formation shifts left after a death | Confirmed |
+| Boss summons Normal and Elite enemies | Confirmed |
+| Boss phases and proposed thresholds | Confirmed |
+| Four difficulty levels | Confirmed |
+| Enemy scaling by difficulty and map depth | Confirmed |
+| Five passive Relic slots | Confirmed |
+| Five Tetris Equipment slots | Confirmed |
+| Separate limited expandable backpacks | Confirmed |
+| Equipment swapping outside combat only | Confirmed |
+| Five rarity tiers for both equipment categories | Confirmed |
+| Duplicate combination by name/type/star | Confirmed |
+| Star upgrades double existing buff numbers | Confirmed |
+| No gold cost for star upgrades | Confirmed |
+| Auto-combine after combat, before capacity check | Confirmed |
+| Temporary reward-processing overflow, then resolve | Confirmed |
+| Discard/dismantle for gold | Confirmed |
+| Three-choice equipment reward selections | Confirmed |
+| Separate Relic and Tetris Equipment reward pools | Confirmed |
+| Normal/Elite random chance of one equipment category | Confirmed |
+| Mini-boss guarantees both categories, Epic+ | Confirmed |
+| Boss guarantees both categories, Legendary | Confirmed |
+| Independent reward skip buttons | Confirmed |
+| Skip compensation = average of 3 item prices, rounded up | Confirmed |
+| Map-depth rarity progression, no random downgrade | Confirmed |
+| Four node-buff categories (Offense/Defense/Elemental/Economy) | Confirmed |
+| Tetris excluded from node-clear buff categories | Confirmed |
+| Buffs can have full-run drawbacks | Confirmed |
+| Additive buff stacking | Confirmed |
+| Reroll all three buff choices for increasing gold cost | Confirmed |
+| Gold from enemy victories and node clears | Confirmed |
+| Generic Shop node randomly becomes one shop category | Confirmed |
+| Five unique items per shop inventory | Confirmed |
+| Shop refreshes each entry; shops cannot be revisited | Confirmed |
+| Unlimited purchases/repeated purchases while available | Confirmed |
+| Both shop types buy both equipment categories | Confirmed |
+| Shop selling price = 50% current purchase price | Confirmed |
+| Permanent upgrades outside run shops | Confirmed |
+| Reaction catalogue | Awaiting design and approval |
+| Exact reaction formula | Unresolved |
+| Enemy affinity chart | Unresolved |
+| Enemy roster and encounter counts | Unresolved |
+| Boss attack patterns and summon limits | Unresolved |
+| Exact buff catalogue and trade-off values | Unresolved |
+| Buff reroll starting cost and scaling | Unresolved |
+| Equipment catalogues | Unresolved |
+| Backpack starting capacities and expansion costs | Unresolved |
+| Equipment star buff values per item | Unresolved |
+| Equipment shop pricing formula and gold conversion values | Unresolved |
+| Equipment drop probabilities and map-depth curves | Unresolved |
+| Permanent upgrade tree | Unresolved |
+| Incremental/offline mechanics | Unresolved |
+| Exact battle UI and art direction | Partially specified; details unresolved |
+| Exact combat turn/attack resolution sequence | Unresolved |
+| Technical engine and architecture | Unresolved |
 
-### 14\. Implementation status
+### 19\. Implementation status
 
-New game implementation
+New game implementation: Not started.
 
-Not started
-
-| Area                        | Status      |
-| --------------------------- | ----------- |
-| Game source code            | Not started |
-| Battle scenes               | Not started |
-| Tetris board                | Not started |
-| Elemental engine            | Not started |
-| Enemy system                | Not started |
-| Map generator               | Not started |
-| Relic system                | Not started |
-| Buff system                 | Not started |
-| Save system                 | Not started |
-| Android build               | Not started |
+| Area | Status |
+| --- | --- |
+| Game source code | Not started |
+| Battle scenes | Not started |
+| Tetris board | Not started |
+| Elemental engine | Not started |
+| Enemy system | Not started |
+| Map generator | Not started |
+| Relic system | Not started |
+| Tetris Equipment system | Not started |
+| Buff system | Not started |
+| Shop and economy systems | Not started |
+| Save system | Not started |
+| Android build | Not started |
 | AI Studio foundation prompt | Not created |
 
 There is no verified new-project implementation to hand off.
 
-### 14.1 GitHub status
+### 19.1 GitHub status
 
 Repository: [dattastorejp-pixel/Tertistopia](https://github.com/dattastorejp-pixel/Tertistopia)
 
-Previously inspected:
-
-* Default branch: `main`.
-
-* This handoff document is maintained in the `dattastorejp-pixel/Tertistopia` repository.
-
+* Default branch previously inspected: `main`.
+* This handoff document is maintained in this repository.
 * The project remains at concept/specification stage; no implementation status is claimed here.
+* Do not import or treat code from the separate Titty repository as implementation of this project.
 
-Do not import or treat code from the separate Titty repository as implementation of this project.
-
-### 15\. Known limitations and restrictions
+### 20\. Known limitations and restrictions
 
 Future ChatGPT sessions must observe these rules:
 
 * Never overwrite or reset `main`.
-
 * Never delete the previous game's assets or source code.
-
 * Never assume the old game's battle system is suitable for the new design.
-
 * Never invent missing elemental reactions.
-
 * Never change the approved piece-element mapping.
-
 * Never reactivate gray tiles.
-
 * Never allow already-reacted tiles to participate in additional reactions.
-
 * Never silently change line-clear multipliers.
-
 * Never change enemy settlement counters without approval.
-
 * Never introduce cards simply because Slay the Spire is a reference.
-
+* Never reintroduce conventional weapons; Tetris itself is the core weapon.
 * Never introduce unapproved mechanics to fill design gaps.
-
 * Never claim that AI Studio code is correct without reviewing and testing it.
 
-### 16\. Recommended next tasks
+### 21\. Recommended next tasks
 
 These are recommendations, not approved changes.
 
-* Finish buff design
+* Create the Elemental Reaction Codex: design all eligible combinations, names, effects, and damage scaling. Present them for approval.
+* Define the combat damage formula: establish base damage, player scaling, tetromino power, reaction multipliers, and line-clear damage.
+* Complete enemy design: design elemental affinities, species, abilities, encounter counts, and enemy attack patterns.
+* Complete buff design: propose the individual buff catalogue, numerical values, and trade-offs.
+* Complete equipment design: define Relic and Tetris Equipment catalogues, individual buff values, star scaling, and rarity distribution.
+* Define the run economy: establish gold values, reroll pricing, equipment pricing, sell/dismantle conversion, and permanent progression.
+* Finalize backpack capacities and permanent expansion costs.
+* Finalize battle UI and combat sequence.
+* Choose the technical foundation: decide engine, rendering approach, project architecture, and Android build requirements.
+* Prepare the AI Studio foundation prompt only after the necessary design questions are resolved.
 
-    Answer whether buffs can have drawbacks.
-
-* Create the Elemental Reaction Codex
-
-    Design all eligible combinations, names, effects, and damage scaling. Present them for approval.
-
-* Define the combat damage formula
-
-    Establish base damage, player scaling, tetromino power, reaction multipliers, and line-clear damage.
-
-* Complete enemy design
-
-    Design elemental affinities, species, abilities, and enemy attack patterns.
-
-* Complete the run economy
-
-    Define currency, permanent upgrades, incremental progression, and unlocks.
-
-* Finalize battle UI and game loop
-
-    Establish the exact combat sequence and interface.
-
-* Choose the technical foundation
-
-    Decide engine, rendering approach, project architecture, and mobile build requirements.
-
-* Prepare the AI Studio foundation prompt
-
-    Generate the approved specification and architecture instructions only after the necessary design questions are resolved.
-
-### 17\. Instructions for the next ChatGPT session
+### 22\. Instructions for the next ChatGPT session
 
 The next session should begin by reading this handoff and treating it as the project's current specification.
 
 Do not restart the questioning process for decisions already recorded here.
 
-The next unanswered question is:
+The most recent conversation completed the shop/equipment design and then moved to the next unresolved question: whether shops should sell healing items. The user has not answered that question yet.
 
-Should buffs have drawbacks?
+The next session should ask:
 
-The user's last pending choice was:
+Should shops sell healing?
 
-* Yes, buffs may have trade-offs.
+1. Yes — shops can sell HP recovery items.
+2. No — healing comes only from gameplay, rewards, or other non-shop sources.
 
-* No, buffs must always be beneficial.
-
-After resolving that question, continue with the reaction catalogue.
-
-The next session should not immediately write code or create a generic AI Studio prompt. Continue the design process first.
+Do not immediately write code or create a generic AI Studio prompt. Continue the design process first.
 
 ### Final project principle
 
 The user defines the vision. ChatGPT directs the project. AI Studio implements approved instructions.
 
-Nothing becomes a finalized feature simply because it sounds like a good idea.
+Nothing becomes a finalized feature simply because it sounds like a good idea. Every significant decision must be traceable to the user's approval.
 
-Every significant decision must be traceable to the user's approval.
-
-Conversation handoff complete
-
-This handoff is preserved in this conversation only. It has not yet been committed to GitHub as WHAT_WE_DID.md.
+Conversation handoff updated
