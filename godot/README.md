@@ -22,14 +22,26 @@ This directory contains the native Godot project. The React/Vite application at 
 Implemented:
 - Native Godot project configuration.
 - Main menu and scene navigation.
-- Placeholder Gameplay, Meta Upgrade, and Settings screens.
-- Shared placeholder-screen controller.
+- A first playable Tetris prototype: 10 × 24 board, seven tetrominoes, independent true-random draws, clockwise in-place rotation, movement, gravity, soft drop, hard drop, three-piece preview, and line clearing.
+- Touchscreen buttons for left, right, rotate, soft drop, and hard drop.
+- Tetromino tiles retain their approved element identity in board data.
 
 Not implemented:
-- Tetris board, falling-piece logic, rotation/collision, or touchscreen gameplay controls.
-- Elemental reactions, combat, enemies, or boss logic.
+- Elemental reaction resolution and gray reacted-tile behavior.
+- Combat, enemies, enemy counters, or boss logic.
 - Roguelike map, classes, rewards, equipment, shops, or economy.
+- Difficulty selection and approved difficulty-specific gravity values. The current gravity/soft-drop timings are prototype defaults only, not balance decisions.
+- Final rotation/wall-kick behavior, spawn/top-out rules, and final art palette.
 - Meta Upgrade nodes, costs, effects, or save persistence.
 - Android export preset, signing configuration, APK, or device validation.
+
+## Core test
+
+A headless GDScript check is available at `tests/test_tetris_core.gd`. Run it with:
+
+```sh
+godot --headless --path godot --script res://tests/test_tetris_core.gd
+```
+
 
 The detailed design specification is in the repository's root `Handoff.md`. Do not invent unresolved mechanics or balance values while implementing the next milestones.
