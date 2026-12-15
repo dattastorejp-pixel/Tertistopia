@@ -1231,3 +1231,78 @@ The button labels, input handlers, and gameplay behavior are unchanged. This is 
 - Updated the Godot README and this handoff to record the layout.
 - Godot runtime/editor validation remains pending because a Godot executable is unavailable in the current environment.
 - All changes remain on `feature/tertistopia-foundation`; `main` remains untouched.
+
+
+## 33. Session handoff and current continuation point — 2026-12-15
+
+### 33.1 Latest confirmed UI implementation
+
+The latest requested UI changes are implemented on `feature/tertistopia-foundation`:
+
+- Main menu: the TETRISTOPIA title, subtitle, and menu buttons share one vertically and horizontally centered content group. The main-menu controller node paths were updated to match the new scene hierarchy.
+- Gameplay touchscreen layout: LEFT and RIGHT are on the far-left; SOFT DROP and HARD DROP are grouped beneath the board in the center; ROTATE is on the far-right. The five controls retain their existing labels, signals, and gameplay behavior.
+- Hard-drop landing ghost: the active tetromino's projected landing position is calculated with board collision checks and drawn as a translucent outlined ghost behind the active piece. It updates with the active piece and does not itself move or lock the piece.
+- The main menu still uses the exact label **Meta Upgrade**.
+- `godot/README.md` describes the current implemented and unimplemented scope.
+
+The latest inspected scene coordinates are:
+- LEFT: x=110–205
+- RIGHT: x=220–315
+- SOFT DROP: x=500–630
+- HARD DROP: x=645–785
+- ROTATE: x=1040–1160
+All five controls use y=650–704 in the 1280×720 reference layout.
+
+### 33.2 Actual project status
+
+The native Godot project is a first playable Tetris board prototype, not the complete Tertistopia game.
+
+Implemented in the development branch:
+- Native Godot 4.x project foundation under `godot/`; the root React/Vite app remains a separate workbench, not the game runtime.
+- Main-menu navigation into the Tetris gameplay scene.
+- 10×24 board, seven standard tetrominoes, approved permanent element identity mapping, independent true-random piece draws (not 7-bag), three-piece preview, movement, clockwise in-place rotation, gravity, soft/hard drop, collision, locking, and line clearing.
+- Five touchscreen controls in the latest requested left/center/right arrangement.
+- Live ghost landing preview.
+- Headless GDScript test source at `godot/tests/test_tetris_core.gd`.
+
+Not implemented:
+- Elemental reaction detection/catalogue/resolution, gray reacted tiles, reaction damage, and visual reaction effects.
+- Line-clear combat damage and the approved ×1.5/×3/×5/×10 multipliers.
+- Player HP, enemies, independent settlement counters, enemy attacks/affinities, boss phases/summons, and the complete battle composition.
+- Difficulty selection and final difficulty-specific falling speeds.
+- Classes, branching roguelike map, node rewards, buffs, shops, gold/economy, relics, Tetris Equipment, and run progression.
+- Meta Upgrade tree content, costs, effects, saving, and persistence.
+- Android export/signing/APK/device validation.
+
+### 33.3 Validation and repository state
+
+- Static/source-level checks were performed for the board, pieces, menu hierarchy, ghost projection, test assertions, and touchscreen layout. These checks are not a substitute for running Godot.
+- The Godot executable was unavailable in the previous implementation environment. The headless test, Godot editor import, actual runtime UI, and Android export have **not** been executed or verified.
+- The latest development-branch versions of `Handoff.md`, `godot/scenes/tetris_game.tscn`, and `godot/README.md` were fetched from GitHub after the UI changes to verify their contents.
+- All implementation work remains on `feature/tertistopia-foundation`. Do not merge into or casually modify `main`.
+- Do not assume a commit/push is verified unless the GitHub result and a subsequent fetch/compare confirm it.
+
+### 33.4 Immediate next task — runtime validation before expanding gameplay
+
+Do not immediately start implementing another gameplay system. First validate the existing native project in a real Godot 4.x environment:
+
+1. Fetch/pull the latest `feature/tertistopia-foundation` branch.
+2. Import `godot/project.godot` in Godot 4.x and resolve any import/parser errors.
+3. Run the headless core test using the README command: `godot --headless --path godot --script res://tests/test_tetris_core.gd`.
+4. Run the game and inspect the centered main menu, Start navigation, 10×24 board, all seven pieces, movement/rotation/drop, three-piece preview, line clears, ghost landing projection, and five touchscreen buttons.
+5. Check the touchscreen positions at the intended 1280×720 landscape reference size and on a narrower Android aspect ratio. Fix responsive clipping/overlap if found without changing the requested left/center/right grouping.
+6. Report exact errors and test results. Update this handoff with any verified fixes. Do not claim runtime validation until it has actually been performed.
+
+After runtime validation, the next substantial gameplay design/implementation milestone should be the elemental reaction system. Before implementing it, reconcile the approved reaction scope and shape-aware/sequential reaction rules in Sections 4.2–4.7 with the still-unapproved full reaction catalogue, damage formula, reaction-specific effects, and visual feedback. Present any proposed catalogue/formula for user approval before treating it as confirmed or implementing it. Keep reaction work separate from enemy combat integration until its contracts are clear.
+
+### 33.5 Unresolved design decisions that remain open
+
+- Section 26.1: whether the four Grand Keystone paths use equal or different prerequisite lengths remains unanswered. Do not guess.
+- The complete elemental reaction catalogue, names/effects/multipliers, and exact hybrid damage formula remain unapproved.
+- Final rotation/wall-kick and spawn/top-out behavior remain unconfirmed; current in-place rotation and spawn convention are prototype implementation choices only.
+- Difficulty-specific starting gravity and final speed progression values remain unresolved.
+- All other unresolved gameplay, balance, content, economy, and Meta Upgrade details remain governed by their original sections. Do not silently convert proposals into confirmed requirements.
+
+### 33.6 Instructions to the next ChatGPT session
+
+Treat this entire `Handoff.md` as the authoritative Tertistopia specification and read it before making changes. Inspect the actual current branch source; do not assume documentation means a feature works. Continue from `feature/tertistopia-foundation`, preserve the current implementation and all confirmed decisions, keep proposals/unresolved items clearly labelled, and update this handoff after significant changes. Do not import mechanics or progression from any other game project. The user authorizes routine technical decisions but must approve major design/architecture decisions. Do not start a rewrite or merge to `main`.
