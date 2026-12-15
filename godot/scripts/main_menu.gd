@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func _on_start_pressed() -> void:
-	_change_scene("res://scenes/game_shell.tscn")
+	_change_scene("res://scenes/tetris_game.tscn")
 
 
 func _on_meta_upgrade_pressed() -> void:
