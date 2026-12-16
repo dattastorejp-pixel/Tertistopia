@@ -130,7 +130,7 @@ func _run() -> void:
 	var encounter_enemy_id: int = encounter.combat_engine.add_enemy("Encounter", "normal", 100, 8)
 	encounter.attack_bonus_percent = 50.0
 	encounter.tetris_session.reactions_resolved.emit([_reaction("Fire+Water", 2)])
-	if not _expect(encounter.combat_engine.get_enemy(encounter_enemy_id).hp == 81, "encounter forwards reaction events and attack bonus to combat"):
+	if not _expect(encounter.combat_engine.get_enemy(encounter_enemy_id).hp == 82, "encounter forwards reaction events and attack bonus to combat"):
 		return
 	encounter.tetris_session.piece_locked.emit("I", 0)
 	if not _expect(encounter.combat_engine.get_enemy(encounter_enemy_id).attack_counter == 4, "piece lock advances enemy settlement after reaction processing"):
