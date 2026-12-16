@@ -1,0 +1,2833 @@
+Tertistopia — Elemental Reaction & Combat System (Design Proposal)
+
+Status: Proposal for review. Nothing here is approved.
+Author: Design assistant · Final authority: User + ChatGPT spearhead
+Basis: Handoff.md (authoritative), The Weave (§27.5), RUN_PROGRESSION_DESIGN.md.
+
+Status labels used throughout:
+
+
+
+
+
+[CONFIRMED] — established in Handoff.md.
+
+
+
+[PROPOSED] — new recommendation from this document.
+
+
+
+[UNRESOLVED] — needs discussion/approval.
+
+
+
+[IMPLEMENTED] — verified in actual source. (None: nothing is implemented.)
+
+
+
+PART 1 — Study of the Existing Design
+
+1.1 Extracted confirmed elemental rules
+
+
+
+
+
+Seven elements are permanently bound to tetromino types: I=Water, O=Earth, T=Chaos, S=Wind, Z=Fire, J=Electric, L=Heal. No effect may change this mapping. [CONFIRMED]
+
+
+
+Reactions involve whole pieces (tetrominoes), not individual cells. A group is 2 or 3 distinct pieces; "repeated elements count as separate pieces." Max group: 3 pieces, 3 distinct elements. [CONFIRMED]
+
+
+
+Supported scopes: 1 element × 2 pieces, 1 × 3, 2 × 2, 2 × 3, 3 × 3. [CONFIRMED]
+
+
+
+Shape-aware adjacency search on settle: inspect the settled piece's actual occupied cells; start at the lowest occupied cell; check below, then left, then right; continue searching for further valid reactions. No bounding-box search. [CONFIRMED]
+
+
+
+Reaction persistence: participating tiles turn gray permanently, remain on the board, never react again, do not reactivate on falling or line clearing. A line clear does not reactivate surviving gray tiles. [CONFIRMED]
+
+
+
+Sequential resolution: find first valid reaction → deal damage → gray its tiles → search again → repeat until none remain. Gray tiles excluded from later searches. [CONFIRMED]
+
+
+
+Hybrid damage model: per-reaction base + player attack scaling + participating tetromino power scaling + reaction multiplier. Exact formula unresolved. [CONFIRMED scope / UNRESOLVED formula]
+
+
+
+Line-clear multipliers: Single ×1.5, Double ×3, Triple ×5, Tetris ×10. [CONFIRMED]
+
+
+
+The full reaction catalogue (names, effects, damage values, special effects) is not approved and must be presented for approval. Creative freedom was granted, but nothing is final. [CONFIRMED]
+
+
+
+Two damage sources are distinct: reaction damage (immediate, grays tiles) and line-clear damage (large attacks). [CONFIRMED]
+
+1.2 Existing proposed (not confirmed) material I must not mislabel
+
+
+
+
+
+§27.6 reaction codex and §27.18 triple table are [PROPOSED] from an earlier session. This document revises/reorganizes them; they remain unapproved.
+
+
+
+§27.7 damage formula (Base=10, LBase=12, etc.) is [PROPOSED], not fact. Part 5 treats it as one candidate among several.
+
+
+
+Element-affinity chart (§27.8) is [PROPOSED].
+
+1.3 Contradictions, ambiguities, and missing definitions found
+
+
+
+
+
+
+
+#
+
+
+
+Issue
+
+
+
+Type
+
+
+
+Resolution needed
+
+
+
+
+
+1
+
+
+
+What counts as "adjacent"? Edge-only or also diagonal?
+
+
+
+[UNRESOLVED]
+
+
+
+[PROPOSED] edge-adjacency only (deterministic; diagonal creates ambiguity)
+
+
+
+
+
+2
+
+
+
+Does participant order matter (Water+Fire vs Fire+Water)?
+
+
+
+[UNRESOLVED]
+
+
+
+[PROPOSED] commutative for detection; a fixed canonical order is used for lookup
+
+
+
+
+
+3
+
+
+
+How to resolve when one piece is simultaneously adjacent to two groups?
+
+
+
+[UNRESOLVED]
+
+
+
+[PROPOSED] lowest-first, then below→left→right; greedy first-match, then re-search
+
+
+
+
+
+4
+
+
+
+Does a reaction group require the settled piece itself, or can it form between pre-existing pieces?
+
+
+
+[UNRESOLVED]
+
+
+
+[PROPOSED] a reaction is only evaluated when a new piece settles; the new piece must be a participant
+
+
+
+
+
+5
+
+
+
+Gray tiles and line clears mid-chain
+
+
+
+Ambiguous
+
+
+
+[PROPOSED] reactions fully resolve before any line clear; §27.16 sequence
+
+
+
+
+
+6
+
+
+
+Interaction of Chaos wildcard with sequential resolution
+
+
+
+[UNRESOLVED]
+
+
+
+[PROPOSED] wildcard resolves immediately, then search continues
+
+
+
+
+
+7
+
+
+
+Whether order matters for effects (e.g., does the "settled piece" element anchor the effect)
+
+
+
+[UNRESOLVED]
+
+
+
+[PROPOSED] no anchoring; effect depends only on the element set, not which piece settled
+
+
+
+
+
+8
+
+
+
+Platform (Godot vs Bun/Vite/TS)
+
+
+
+[UNRESOLVED]
+
+
+
+flagged in cover note
+
+1.4 Design constraints inherited from the run layer
+
+
+
+
+
+Enemy counters (Normal 5 / Elite 4 / Miniboss 4 / Boss 3) decrement only after reaction and line-clear resolution (RUN_PROGRESSION §13 / Handoff §27.16). [CONFIRMED]
+
+
+
+Reaction and line-clear damage are separate sources; each shows its own floating numbers. [CONFIRMED]
+
+
+
+Crits, when present, use larger floating numbers. [CONFIRMED for presentation]
+
+
+
+PART 2 — Complete Elemental Reaction Catalogue
+
+2.1 Global rules
+
+
+
+
+
+Commutation: detection ignores order; the catalogue is keyed by the canonical sorted element set (by element order: Water, Earth, Chaos, Wind, Fire, Electric, Heal). [PROPOSED]
+
+
+
+Group detection requires the newly settled piece to be a member. [PROPOSED]
+
+
+
+No same-piece self-reaction: a single tetromino's own tiles cannot react with each other (no "Water+Water" from one I-piece). Repeated-element reactions require two distinct pieces. [PROPOSED — clarifies §4.2]
+
+
+
+Heal-only rule: Heal-containing reactions deal damage and heal; pure-Heal (Heal+Heal, Heal×3) deals no damage, heals only. [PROPOSED]
+
+
+
+Chaos wildcard: any reaction whose effect says "wildcard" draws from a fixed weighted table (§2.6). [PROPOSED]
+
+2.2 Same-element, two pieces
+
+
+
+
+
+
+
+Elements
+
+
+
+Name
+
+
+
+Multiplier
+
+
+
+Effect
+
+
+
+Order matters?
+
+
+
+
+
+Water+Water
+
+
+
+Deep Current
+
+
+
+×1.6
+
+
+
+Damage all enemies (splash)
+
+
+
+No
+
+
+
+
+
+Earth+Earth
+
+
+
+Stone Shell
+
+
+
+×1.8
+
+
+
+Damage + reduce that enemy's next attack damage 30%
+
+
+
+No
+
+
+
+
+
+Chaos+Chaos
+
+
+
+Entropy Surge
+
+
+
+×2.2
+
+
+
+Damage + wildcard
+
+
+
+No
+
+
+
+
+
+Wind+Wind
+
+
+
+Twin Gale
+
+
+
+×1.4
+
+
+
+Damage + that enemy's counter does not decrement this settlement
+
+
+
+No
+
+
+
+
+
+Fire+Fire
+
+
+
+Blaze
+
+
+
+×2.0
+
+
+
+Damage + burn (3 ticks over next 3 settlements)
+
+
+
+No
+
+
+
+
+
+Electric+Electric
+
+
+
+Static Charge
+
+
+
+×1.5
+
+
+
+Damage + chain 50% to next enemy right
+
+
+
+No
+
+
+
+
+
+Heal+Heal
+
+
+
+Renewal
+
+
+
+×0.0
+
+
+
+Heal 12% max HP (no damage)
+
+
+
+No
+
+2.3 Same-element, three pieces
+
+
+
+
+
+
+
+Elements
+
+
+
+Name
+
+
+
+Multiplier
+
+
+
+Effect
+
+
+
+
+
+Water×3
+
+
+
+Deluge
+
+
+
+×2.8
+
+
+
+Huge AoE (all enemies)
+
+
+
+
+
+Earth×3
+
+
+
+Avalanche
+
+
+
+×3.0
+
+
+
+Damage + stun that enemy 1 settlement
+
+
+
+
+
+Chaos×3
+
+
+
+Singularity
+
+
+
+×4.0
+
+
+
+Massive damage + wildcard
+
+
+
+
+
+Wind×3
+
+
+
+Tempest
+
+
+
+×2.2
+
+
+
+Damage + skip all enemy counters for 1 settlement
+
+
+
+
+
+Fire×3
+
+
+
+Inferno
+
+
+
+×3.4
+
+
+
+Damage + heavy burn (5 ticks)
+
+
+
+
+
+Electric×3
+
+
+
+Storm Lord
+
+
+
+×2.6
+
+
+
+Chain to all enemies 50%
+
+
+
+
+
+Heal×3
+
+
+
+Grand Blessing
+
+
+
+×0.0
+
+
+
+Heal 30% + cleanse one burn
+
+2.4 Two distinct elements, two pieces (pairs)
+
+
+
+
+
+
+
+Pair
+
+
+
+Name
+
+
+
+Multiplier
+
+
+
+Effect
+
+
+
+
+
+Water+Fire
+
+
+
+Vapor
+
+
+
+×2.4
+
+
+
+Damage + reduce that enemy's counter by 1
+
+
+
+
+
+Water+Earth
+
+
+
+Mire
+
+
+
+×2.2
+
+
+
+Damage + slow (counter +1)
+
+
+
+
+
+Water+Wind
+
+
+
+Rainstorm
+
+
+
+×2.0
+
+
+
+Damage all
+
+
+
+
+
+Water+Electric
+
+
+
+Storm Cell
+
+
+
+×2.6
+
+
+
+Damage + chain 50%
+
+
+
+
+
+Water+Chaos
+
+
+
+Rift
+
+
+
+×3.0
+
+
+
+Damage + wildcard
+
+
+
+
+
+Water+Heal
+
+
+
+Tidal Blessing
+
+
+
+×1.2
+
+
+
+Damage + heal 8%
+
+
+
+
+
+Fire+Earth
+
+
+
+Magma
+
+
+
+×2.8
+
+
+
+Damage + burn
+
+
+
+
+
+Fire+Wind
+
+
+
+Firestorm
+
+
+
+×2.6
+
+
+
+Damage all + burn
+
+
+
+
+
+Fire+Electric
+
+
+
+Plasma
+
+
+
+×3.2
+
+
+
+Damage + chain 50%
+
+
+
+
+
+Fire+Chaos
+
+
+
+Pyroclasm
+
+
+
+×3.4
+
+
+
+Damage + wildcard
+
+
+
+
+
+Fire+Heal
+
+
+
+Ember Mend
+
+
+
+×1.4
+
+
+
+Damage + heal 6%
+
+
+
+
+
+Earth+Wind
+
+
+
+Dust Devil
+
+
+
+×2.0
+
+
+
+Damage + skip counter
+
+
+
+
+
+Earth+Electric
+
+
+
+Seismic Charge
+
+
+
+×2.4
+
+
+
+Damage + stun 1 settlement
+
+
+
+
+
+Earth+Chaos
+
+
+
+Tectonic Rift
+
+
+
+×2.8
+
+
+
+Damage + wildcard
+
+
+
+
+
+Earth+Heal
+
+
+
+Verdant Ward
+
+
+
+×1.4
+
+
+
+Damage + shield next attack
+
+
+
+
+
+Wind+Electric
+
+
+
+Ion Storm
+
+
+
+×2.4
+
+
+
+Damage + chain 50%
+
+
+
+
+
+Wind+Chaos
+
+
+
+Vortex
+
+
+
+×2.8
+
+
+
+Damage + wildcard
+
+
+
+
+
+Wind+Heal
+
+
+
+Zephyr
+
+
+
+×1.2
+
+
+
+Damage + heal 6%
+
+
+
+
+
+Electric+Chaos
+
+
+
+Overclock
+
+
+
+×3.0
+
+
+
+Damage + wildcard
+
+
+
+
+
+Electric+Heal
+
+
+
+Pulse Mend
+
+
+
+×1.2
+
+
+
+Damage + heal 6%
+
+
+
+
+
+Chaos+Heal
+
+
+
+Paradox
+
+
+
+×2.6
+
+
+
+Random good effect OR heal
+
+2.5 Two distinct elements, three pieces (X+X+Y)
+
+Resolves as the pair name for (X,Y) at ×1.5 the pair multiplier, same effect. Example: Water+Water+Fire = Scalding Vapor ×3.6, same counter-reduction. [PROPOSED]
+
+2.6 Chaos wildcard table [PROPOSED]
+
+
+
+
+
+
+
+Roll
+
+
+
+Effect
+
+
+
+
+
+40%
+
+
+
++100% damage on this reaction (×2.0)
+
+
+
+
+
+25%
+
+
+
+enemy attack counter +1 (delay)
+
+
+
+
+
+20%
+
+
+
+your next reaction is ×1.5
+
+
+
+
+
+15%
+
+
+
+heal player 10% max HP
+
+2.7 Three distinct elements (X+Y+Z)
+
+Full named 35-triple table is provided in Appendix A. A representative subset:
+
+
+
+
+
+
+
+Triple
+
+
+
+Name
+
+
+
+Multiplier
+
+
+
+Effect
+
+
+
+
+
+Water+Fire+Wind
+
+
+
+Superstorm
+
+
+
+×4.5
+
+
+
+Massive AoE + burn
+
+
+
+
+
+Water+Fire+Earth
+
+
+
+Terraforge
+
+
+
+×4.2
+
+
+
+AoE + stun
+
+
+
+
+
+Fire+Electric+Chaos
+
+
+
+Cataclysm
+
+
+
+×5.0
+
+
+
+Massive damage all + wildcard
+
+
+
+
+
+Water+Heal+Wind
+
+
+
+Blessed Gale
+
+
+
+×3.0
+
+
+
+Damage all + heal 10%
+
+
+
+
+
+(all other triples)
+
+
+
+see Appendix A
+
+
+
+×3.0–×5.0
+
+
+
+unique effects
+
+[PROPOSED] — the full table must be reviewed as a group; nothing is final.
+
+2.8 Edge cases and exploit prevention
+
+
+
+
+
+Repeated same-reaction in one settle: prevented by gray-tile persistence — once a tile is used, it can't be used again. [CONFIRMED]
+
+
+
+Infinite chains: bounded because each reaction grays ≥2 tiles, board is finite (240 cells), and gray tiles never re-react. Max reactions per settle ≤ floor(participating fresh tiles/2). [PROPOSED — provable bound]
+
+
+
+Overlap of two candidate groups sharing a tile: the tile is claimed by the first resolved reaction (greedy), grays immediately, so the second group is invalidated. No double-counting. [PROPOSED]
+
+
+
+Burn on a dying enemy: burn has no target if the enemy dies; it fizzles (no redirect). [PROPOSED]
+
+
+
+PART 3 — Shape-Aware Reaction Detection
+
+3.1 Definitions
+
+
+
+
+
+Adjacent: two occupied cells are adjacent if they share a full edge (up/down/left/right). Diagonals do not count. [PROPOSED]
+
+
+
+Piece-adjacent: two settled pieces are connected if any tile of one is edge-adjacent to any tile of the other.
+
+
+
+Reaction group: a set of 2–3 distinct pieces, each pair-connected (directly or transitively) via piece-adjacency, forming a connected tile cluster, satisfying the element-set rule.
+
+3.2 Detection procedure (when a piece settles)
+
+
+
+
+
+Lock the settled piece's tiles.
+
+
+
+Build a set of candidate neighbor pieces: every settled piece (other than the just-settled one) that is piece-adjacent to the settled piece.
+
+
+
+From the settled piece's lowest occupied cell, scan neighbor tiles in order below → left → right.
+
+
+
+At each neighbor tile, attempt to assemble a group of ≤3 pieces (the settled piece + up to 2 neighbors) that:
+
+
+
+
+
+contains the settled piece,
+
+
+
+is connected,
+
+
+
+matches a catalogue entry by its canonical element set.
+
+
+
+Take the first valid group found; resolve it (§4); gray its tiles; re-run the search (now excluding gray) until no valid group is found.
+
+
+
+The search always restarts from the settled piece's position but gray tiles and the settled piece's own grayed tiles are skipped.
+
+3.3 Worked ASCII examples
+
+Example A — pair forming (bottom check):
+
+Board (W=Water, settled piece = left W):
+. . . . .
+. W F . .     ← F is a settled Fire piece below/left of the new W
+. W . . .
+
+The new W (lowest cell) checks below: an adjacent Fire tile → candidate group {W, F} = Vapor. Resolves; both gray.
+
+Example B — three-piece triple:
+
+. . . . .
+. W F . .
+. W . E .     ← settled W lowest cell sees F (right), F sees E (right) → {W,F,E}
+
+Group {Water, Fire, Earth} = Terraforge. Resolves; W,F,E tiles gray.
+
+Example C — priority (below beats left):
+
+. F . . .
+. W . . .
+. . . . .
+
+New W's lowest cell checks below: no tile below. Then left: F → group {W,F}. So left takes priority only after below is empty — matching confirmed "check below, then left, then right."
+
+Example D — shared-tile conflict:
+
+. W . .
+. F F .     ← settled new W; below sees F1; the two F pieces also touch
+
+W+F1 forms Vapor first (below priority), F1 grays. The F1–F2 pair is then broken (F1 gray) → no Fire+Fire. Greedy first-match, deterministic.
+
+3.4 Gray tiles and line clears
+
+
+
+
+
+Gray tiles remain and are skipped in all future searches. [CONFIRMED]
+
+
+
+If a line clear later removes gray tiles, they are removed normally; surviving gray tiles stay gray. [CONFIRMED]
+
+
+
+PART 4 — Reaction Resolution Engine
+
+4.1 Pipeline (deterministic)
+
+Settle piece → LOCK
+→ DETECT (Part 3) → [no group] → go to line-clear
+→ [group found] → RESOLVE:
+    apply wildcard roll (if any) [seeded RNG]
+    compute damage (Formula — Part 5)
+    apply effect (damage/heal/status)
+    GRAY participant tiles
+    append combat event(s)
+    → re-DETECT (loop)
+→ after no more groups → LINE-CLEAR check
+→ enemy counters → attacks → death/victory
+
+[PROPOSED] — extends the confirmed sequential rule into a concrete loop.
+
+4.2 Rules that guarantee termination
+
+
+
+
+
+Each RESOLVE grays ≥2 tiles (or ≥1 in a 3-piece same-single-element group — actually ≥2 always since 2 distinct pieces). Gray tiles are permanently excluded. [CONFIRMED]
+
+
+
+Therefore total reactions per settle ≤ total fresh tiles / 2 ≤ 240/2. Finite and bounded. [PROPOSED]
+
+
+
+No reaction triggers another reaction directly. A reaction only changes tile state (grays) and enemy state; it never "re-detects" on its own. The re-scan is triggered by the settle routine, not by a reaction. This is the single rule that prevents cascade loops. [PROPOSED]
+
+4.3 Concurrency and ordering
+
+
+
+
+
+No simultaneity: reactions resolve strictly one at a time in discovery order (bottom→left→right). [CONFIRMED]
+
+
+
+Line clear vs reaction: reactions always finish before any line-clear is processed (Handoff §27.16). If a reaction grays tiles that complete a line, that line clears afterward normally. [PROPOSED, consistent with CONFIRMED sequence]
+
+
+
+Enemy death mid-chain: damage continues to the next target left→right; a chain does not abort on enemy death. [PROPOSED]
+
+4.4 Seeded randomness
+
+
+
+
+
+The Chaos wildcard and any random effect use a run-seeded RNG, so identical inputs reproduce identical outcomes (critical for deterministic testing and to avoid save-scumming exploit). [PROPOSED]
+
+
+
+PART 5 — Combat Damage Formula (candidate models)
+
+I present three candidate formulas (plus the line-clear model). None is confirmed. All use these terms:
+
+
+
+
+
+Base = flat reaction base (tuning constant, default proposed 10)
+
+
+
+R_m = reaction multiplier (catalogue)
+
+
+
+A_s = player attack stat (decimal; baseline 0.10)
+
+
+
+P_p = participating-piece power contribution (proposed 0.05/tile, default 0.15 for 3-piece)
+
+
+
+E_m = enemy affinity modifier (weakness 1.5, resist 0.5, immune 0, absorb negative — chart in §27.8, [PROPOSED])
+
+
+
+Crit = crit multiplier (×1.5) if a crit roll succeeds
+
+Formula C1 — Multiplicative stacking [PROPOSED]
+
+$$\text{Dmg} = \text{Base} \times R_m \times (1+A_s) \times (1+P_p) \times E_m \times (\text{Crit} ? 1.5 : 1)$$
+
+Worked example: Base 10, Vapor R_m 2.4, A_s 0.10, P_p 0.15 (3-piece? no—pair→0.10), E_m 1.5 (weakness), no crit.
+Pair P_p = 0.10 → 10 × 2.4 × 1.1 × 1.1 × 1.5 = 43.6.
+Strengths: transparent, matches "hybrid" scope, easy to balance. Weaknesses: numbers can inflate fast with many multipliers; requires care to cap E_m at 0 for immunities (0 × anything = 0).
+
+Formula C2 — Additive-then-multiplied [PROPOSED]
+
+$$\text{Dmg} = \text{Base} \times R_m \times (1 + A_s + P_p + \text{Bonus}_\text{sum}) \times E_m \times (\text{Crit}?1.5:1)$$
+
+Worked example: Base 10, R_m 2.4, A_s 0.10 + P_p 0.10 + bonus sum 0.20 = 0.40, E_m 1.5 → 10×2.4×1.4×1.5 = 50.4.
+Strengths: gentler growth; stackable bonuses less explosive. Weaknesses: high multipliers dominate; less expressive per-bonus.
+
+Formula C3 — Diminishing product [PROPOSED]
+
+$$\text{Dmg} = \text{Base} \times R_m \times \left(1 + \ln(1 + \text{allBonus})\right) \times E_m \times (\text{Crit}?1.5:1)$$
+
+Worked example: allBonus 0.40 → ln(1.4)=0.336 → 10×2.4×1.336×1.5 = 48.1.
+Strengths: naturally anti-inflation; near-multiplicative at small values. Weaknesses: less intuitive; logarithmic scaling is harder to reason about.
+
+Recommendation (not decision): C2 as the default for readability with a documented anti-inflation cap, or C1 if the team wants max expressiveness and is willing to cap E_m and DR. Present all three for user+ChatGPT approval.
+
+5.1 Line-clear damage model [PROPOSED]
+
+$$\text{LCD} = \text{LBase} \times M \times (1 + A_s + \text{LineBonus}_\text{sum}) \times E_m \times (\text{Crit}?1.5:1)$$
+
+M = confirmed multipliers (1.5/3/5/10). LBase proposed 12. Worked: LBase 12, Tetris M=10, A_s 0.10, LineBonus 0.15, E_m 1.0 → 12×10×1.25 = 150 per enemy. [PROPOSED numbers]
+
+
+
+PART 6 — Line-Clear Combat
+
+
+
+
+
+Single/Double/Triple: standard clear animation; damage per §5.1 to all living enemies, each with its own E_m. [CONFIRMED multipliers; PROPOSED distribution]
+
+
+
+Tetris (4-line): special dramatic effect + distinct SFX. [CONFIRMED]
+
+
+
+Simultaneous reaction + line clear: reactions resolve first (§4.3), then the line clear. Both deal damage; player sees reaction numbers then line-clear numbers. [PROPOSED]
+
+
+
+Critical hits: apply to either source independently; shown as larger floating numbers. [CONFIRMED presentation]
+
+
+
+Excess/overkill damage: excess damage is lost (no splash to other enemies from overkill), except where a reaction explicitly chains/AoEs. [PROPOSED]
+
+
+
+Presentation: reaction damage pops above the target; line-clear damage pops above each living enemy; board shake reserved for Tetris only. [PROPOSED]
+
+
+
+PART 7 — Enemy Interactions
+
+7.1 Affinity framework [PROPOSED]
+
+
+
+
+
+Enemies have an affinity (element). E_m applies per attack element.
+
+
+
+Weakness 1.5 / resistance 0.5 / immunity 0 / absorption (negative, heals) — absorption reserved for elites/bosses only. Chart in §27.8 (recycle rule Water>Fire>Wind>Earth>Electric>Water; Chaos immune to Chaos; Heal never resisted).
+
+
+
+Line clears are elementless (E_m=1.0) unless a relic/equipment gives them an element. [PROPOSED]
+
+7.2 Status effects (from reactions) [PROPOSED]
+
+
+
+
+
+
+
+Status
+
+
+
+Effect
+
+
+
+Duration
+
+
+
+Notes
+
+
+
+
+
+Burn
+
+
+
+tick damage per settlement
+
+
+
+3 or 5 ticks
+
+
+
+stacks replaced not added
+
+
+
+
+
+Stun
+
+
+
+skip 1 attack
+
+
+
+1 settlement
+
+
+
+boss-immune per §23.4
+
+
+
+
+
+Slow
+
+
+
+counter +1
+
+
+
+1 settlement
+
+
+
+
+
+
+
+
+
+Shield
+
+
+
+absorb next enemy attack
+
+
+
+until used
+
+
+
+
+
+
+
+
+
+Disabling effects follow §23.4 (no additive stacking; boss-immune; longer duration wins). [CONFIRMED]
+
+7.3 Boss phases and telegraphs
+
+
+
+
+
+Boss super-attacks (Quake, Hunger, etc.) are telegraphed; normal enemy attacks are not telegraphed (§23.3). [CONFIRMED]
+
+
+
+Reaction/line-clear damage must interact with boss phase triggers (HP thresholds) — phase transitions interrupt current status effects and reset internal summon timers. [PROPOSED]
+
+
+
+PART 8 — Visual and Audio Design
+
+[All PROPOSED] — must stay readable on mobile landscape, board semi-transparent at 50–60% opacity.
+
+
+
+
+
+Reaction flash: brief elemental-colored flash on participant tiles, then they gray.
+
+
+
+Tile → gray: lerp from element color to gray over ~150 ms.
+
+
+
+Damage numbers: reaction dmg in element color above target; line-clear dmg larger; crits larger + outlined.
+
+
+
+Heal: green numbers above player.
+
+
+
+Chain indicator: a counter showing "Reaction 2/3…" for multi-reaction settles.
+
+
+
+Screen effects: subtle vignette for Tetris clears; boss super-attack telegraph uses an edge-glow, never obscuring the board.
+
+
+
+Audio: per-reaction element sting, distinct per line-clear size (Single/Double/Triple/Tetris) per §23.1, crit ping, heal chime.
+
+
+
+PART 9 — System Integration
+
+
+
+
+
+
+
+System
+
+
+
+Interaction
+
+
+
+Dependency
+
+
+
+
+
+Tetris board
+
+
+
+reactions operate on locked tiles
+
+
+
+core (exists conceptually)
+
+
+
+
+
+7 tetrominoes
+
+
+
+fixed element mapping drives all element logic
+
+
+
+none (fixed)
+
+
+
+
+
+Ghost preview
+
+
+
+visual only; no effect on reactions
+
+
+
+none
+
+
+
+
+
+Locking/gravity
+
+
+
+reactions trigger on lock
+
+
+
+core
+
+
+
+
+
+Line clearing
+
+
+
+after reaction resolution
+
+
+
+reactions finish first
+
+
+
+
+
+Player HP
+
+
+
+heal reactions/effects
+
+
+
+damage pipeline
+
+
+
+
+
+Enemy HP
+
+
+
+target of reaction/line-clear damage
+
+
+
+damage pipeline
+
+
+
+
+
+Classes
+
+
+
+passive/unique modify A_s, reaction dmg, targeting
+
+
+
+damage pipeline
+
+
+
+
+
+Relics
+
+
+
+feed Bonus terms
+
+
+
+damage pipeline
+
+
+
+
+
+Equipment
+
+
+
+feed reaction/line-clear Bonus
+
+
+
+damage pipeline
+
+
+
+
+
+Difficulty
+
+
+
+scales enemy HP/dmg, E_m unchanged
+
+
+
+enemy scaling
+
+
+
+
+
+The Weave
+
+
+
+permanent bonuses feed same Bonus terms
+
+
+
+meta layer (separate)
+
+
+
+
+
+Run progression
+
+
+
+rewards/perm currency not affected by reactions
+
+
+
+none (separate currency)
+
+
+
+
+
+Save
+
+
+
+run-scoped enemy status must persist
+
+
+
+save layer
+
+No circular dependencies: damage pipeline is a leaf consumed by combat, which is consumed by run flow.
+
+
+
+PART 10 — Exploit & Balance Audit
+
+
+
+
+
+
+
+Risk
+
+
+
+Analysis
+
+
+
+Solution [PROPOSED]
+
+
+
+
+
+Infinite reaction chain
+
+
+
+impossible: graying is monotonic, board finite
+
+
+
+provable bound (§4.2)
+
+
+
+
+
+Infinite healing
+
+
+
+Heal reactions finite per settle; healing capped at max HP
+
+
+
+no over-heal
+
+
+
+
+
+Unbounded crit
+
+
+
+crit multipliers stack multiplicatively
+
+
+
+cap effective crit multiplier at 2.0
+
+
+
+
+
+Excessive reaction multiplier
+
+
+
+Chaos wildcard +0% can snowball
+
+
+
+wildcard table weighted, seeded, non-refundable on already-resolved
+
+
+
+
+
+Permanent damage stacking
+
+
+
+Weave + relics + equipment all feed Bonus
+
+
+
+choose C2 additive to damp growth; document cap
+
+
+
+
+
+Repeated same reaction
+
+
+
+prevented by gray persistence
+
+
+
+confirmed
+
+
+
+
+
+Boss trivialization
+
+
+
+burn/stun on bosses
+
+
+
+bosses immune to disabling (§23.4); burn capped ticks
+
+
+
+
+
+Excessive defensive stacking
+
+
+
+DR + heal loops
+
+
+
+cap effective DR at 60% (proposed)
+
+
+
+
+
+Equipment × Weave overlap
+
+
+
+double-dipping on same stat
+
+
+
+keep sources additive within C2 model; audit per node
+
+
+
+PART 11 — Implementation Blueprint (renderer-agnostic)
+
+
+
+Godot vs Bun/Vite/TS is [UNRESOLVED] (see cover note). Blueprint below is engine-agnostic and maps to either.
+
+
+
+
+
+ReactionData (data-driven): elementSet, name, multiplier, effectType, params. Loaded from JSON/typed data files — no hardcoded catalogue in code.
+
+
+
+BoardModule: owns grid, locking, gravity, line clear; exposes tile query API.
+
+
+
+ReactionDetector: shape-aware search per Part 3; pure function of (board, settledPieceId) → list of group candidates.
+
+
+
+ResolutionPipeline: deterministic loop per Part 4; calls Detector, Damage, EffectApplier; returns event log.
+
+
+
+DamageService: implements the chosen formula (C1/C2/C3); pure, unit-testable.
+
+
+
+CombatController: orchestrates settle → reactions → line clear → counters → attacks; consumes DamageService + enemy state.
+
+
+
+FX/AV interface: onReaction(evt), onLineClear(evt), onDamageNumber(evt) — decoupled so the renderer (Canvas or Godot) implements it.
+
+
+
+EventLog: immutable sequence of combat events (for replay, testing, and the combat-number UI).
+
+
+
+Testing strategy: property-based tests for detection (random boards → no double-count, termination), golden-master tests for the pipeline, seeded RNG tests for wildcards.
+
+
+
+PART 12 — Output Summary
+
+12.1 Reaction catalogue
+
+§2.2–2.7 + Appendix A (full 35 triples). All [PROPOSED].
+
+12.2 Recommended resolution pipeline
+
+Part 4 (settle → detect → resolve loop → line clear → counters). [PROPOSED]
+
+12.3 Candidate damage formulas
+
+C1, C2, C3 (Part 5) + line-clear model. [PROPOSED]
+
+12.4 Worked combat examples
+
+§5 examples (43.6 / 50.4 / 48.1 reaction; 150 line-clear). [PROPOSED]
+
+12.5 Edge-case analysis
+
+§2.8, §3.4, §4.2–4.4.
+
+12.6 Integration dependency graph
+
+Part 9.
+
+12.7 Testing scenarios
+
+Detection property tests; termination; seeded wildcards; line-clear/reaction ordering; gray persistence; boss immunity.
+
+12.8 Conflicts with existing documentation
+
+
+
+
+
+Platform (Godot vs §27.17 Bun/Vite/TS) — [UNRESOLVED].
+
+
+
+§27.6/27.7 prior proposal numbers are superseded-in-place only after approval; not changed by this document.
+
+
+
+No confirmed rule is contradicted by this proposal.
+
+12.9 Questions requiring user approval
+
+
+
+
+
+Edge-adjacency only, or include diagonals?
+
+
+
+Commutative detection (order irrelevant) — OK?
+
+
+
+Must the settled piece always be a participant?
+
+
+
+Which damage formula (C1/C2/C3)?
+
+
+
+Effective crit cap (2.0) and DR cap (60%)?
+
+
+
+Chaos wildcard table weights?
+
+
+
+Godot 4.x vs Bun/Vite/TS foundation?
+
+
+
+Approve Appendix A triple table as a group?
+
+12.10 Recommended implementation order
+
+
+
+
+
+Board + locking + gray-tile model
+
+
+
+ReactionDetector (shape-aware) + property tests
+
+
+
+ResolutionPipeline (termination, ordering)
+
+
+
+DamageService (formula per approved choice) + unit tests
+
+
+
+CombatController (settle→line-clear→counters)
+
+
+
+FX/AV interface + mobile-landscape readability pass
+
+
+
+Boss/status integration
+
+
+
+Balance pass with seeded simulation
+
+
+
+Appendix A — Full 35-triple reaction table [PROPOSED]
+
+
+
+
+
+
+
+Triple
+
+
+
+Name
+
+
+
+×
+
+
+
+Effect
+
+
+
+
+
+Water+Fire+Wind
+
+
+
+Superstorm
+
+
+
+4.5
+
+
+
+Massive AoE + burn
+
+
+
+
+
+Water+Fire+Earth
+
+
+
+Terraforge
+
+
+
+4.2
+
+
+
+AoE + stun
+
+
+
+
+
+Water+Fire+Electric
+
+
+
+Voltaic Steam
+
+
+
+4.6
+
+
+
+Damage + chain all
+
+
+
+
+
+Water+Fire+Chaos
+
+
+
+Cataclysm Surge
+
+
+
+5.0
+
+
+
+Massive damage all + wildcard
+
+
+
+
+
+Water+Fire+Heal
+
+
+
+Healing Steam
+
+
+
+3.0
+
+
+
+Damage + heal 12%
+
+
+
+
+
+Water+Wind+Earth
+
+
+
+Mudslide
+
+
+
+3.8
+
+
+
+Damage + slow
+
+
+
+
+
+Water+Wind+Electric
+
+
+
+Thunderstorm
+
+
+
+4.4
+
+
+
+Damage all + chain
+
+
+
+
+
+Water+Wind+Chaos
+
+
+
+Hurricane Rift
+
+
+
+4.8
+
+
+
+Massive AoE + wildcard
+
+
+
+
+
+Water+Wind+Heal
+
+
+
+Blessed Gale
+
+
+
+3.0
+
+
+
+Damage all + heal 10%
+
+
+
+
+
+Water+Earth+Electric
+
+
+
+Mud Battery
+
+
+
+4.0
+
+
+
+Damage + stun
+
+
+
+
+
+Water+Earth+Chaos
+
+
+
+Tectonic Deluge
+
+
+
+4.6
+
+
+
+Damage + wildcard
+
+
+
+
+
+Water+Earth+Heal
+
+
+
+Verdant Spring
+
+
+
+3.2
+
+
+
+Damage + heal 12%
+
+
+
+
+
+Water+Electric+Chaos
+
+
+
+Storm Paradox
+
+
+
+4.8
+
+
+
+Massive damage + wildcard
+
+
+
+
+
+Water+Electric+Heal
+
+
+
+Conductive Mend
+
+
+
+3.2
+
+
+
+Damage + heal 8% + chain
+
+
+
+
+
+Water+Chaos+Heal
+
+
+
+Paradox Tides
+
+
+
+4.2
+
+
+
+Damage + wildcard + heal
+
+
+
+
+
+Fire+Wind+Earth
+
+
+
+Firestorm Dust
+
+
+
+4.2
+
+
+
+AoE + burn
+
+
+
+
+
+Fire+Wind+Electric
+
+
+
+Pyro Ion
+
+
+
+4.6
+
+
+
+Damage all + chain
+
+
+
+
+
+Fire+Wind+Chaos
+
+
+
+Infernal Vortex
+
+
+
+4.8
+
+
+
+Massive AoE + wildcard
+
+
+
+
+
+Fire+Wind+Heal
+
+
+
+Zephyr Inferno
+
+
+
+3.4
+
+
+
+Damage all + heal 8%
+
+
+
+
+
+Fire+Earth+Electric
+
+
+
+Magma Circuit
+
+
+
+4.4
+
+
+
+Damage + burn + stun
+
+
+
+
+
+Fire+Earth+Chaos
+
+
+
+Tectonic Inferno
+
+
+
+4.8
+
+
+
+Massive damage + wildcard
+
+
+
+
+
+Fire+Earth+Heal
+
+
+
+Ember Ward
+
+
+
+3.4
+
+
+
+Damage + heal 10% + shield
+
+
+
+
+
+Fire+Electric+Chaos
+
+
+
+Cataclysm
+
+
+
+5.0
+
+
+
+Massive damage all + wildcard
+
+
+
+
+
+Fire+Electric+Heal
+
+
+
+Pulsefire
+
+
+
+3.4
+
+
+
+Damage + chain + heal 8%
+
+
+
+
+
+Fire+Chaos+Heal
+
+
+
+Paradox Flame
+
+
+
+4.4
+
+
+
+Damage + wildcard + heal
+
+
+
+
+
+Wind+Earth+Electric
+
+
+
+Dust Charge
+
+
+
+4.0
+
+
+
+Damage + slow + chain
+
+
+
+
+
+Wind+Earth+Chaos
+
+
+
+Rift Storm
+
+
+
+4.4
+
+
+
+Massive AoE + wildcard
+
+
+
+
+
+Wind+Earth+Heal
+
+
+
+Zephyr Ward
+
+
+
+3.0
+
+
+
+Damage + shield
+
+
+
+
+
+Wind+Electric+Chaos
+
+
+
+Vortex Overload
+
+
+
+4.6
+
+
+
+Massive damage + wildcard
+
+
+
+
+
+Wind+Electric+Heal
+
+
+
+Storm Mend
+
+
+
+3.2
+
+
+
+Damage all + heal 8%
+
+
+
+
+
+Wind+Chaos+Heal
+
+
+
+Paradox Gale
+
+
+
+4.0
+
+
+
+Damage + wildcard + heal
+
+
+
+
+
+Earth+Electric+Chaos
+
+
+
+Seismic Overclock
+
+
+
+4.4
+
+
+
+Massive damage + wildcard
+
+
+
+
+
+Earth+Electric+Heal
+
+
+
+Verdant Circuit
+
+
+
+3.2
+
+
+
+Damage + heal 8%
+
+
+
+
+
+Earth+Chaos+Heal
+
+
+
+Genesis Rift
+
+
+
+4.2
+
+
+
+Damage + wildcard + heal
+
+
+
+
+
+Electric+Chaos+Heal
+
+
+
+Overclock Mend
+
+
+
+4.0
+
+
+
+Damage + wildcard + heal
