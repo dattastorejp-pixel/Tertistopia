@@ -116,5 +116,28 @@ func _run() -> void:
 	assert(board.cells[10][7]["reacted"])
 	assert(board.cells[10][6] == null)
 
+
+	# Reaction resolution occurs before line clearing; reacted tiles in a
+	# completed row are removed by that clear.
+	board.reset()
+	for x in range(4, BoardScript.WIDTH):
+		_put(board, x, 23, 20, "Earth")
+	assert(board.place_piece("I", Vector2i(0, 22), 0, 100) == 100)
+	events = engine.resolve(board, 100)
+	assert(events.size() == 1)
+	assert(events[0]["reaction_key"] == "Earth+Water")
+	assert(board.clear_full_lines() == 1)
+	for x in range(BoardScript.WIDTH):
+		assert(board.cells[23][x] == null)
+
+	# Gray state persists when a surviving row falls during line compaction.
+	board.reset()
+	for x in range(BoardScript.WIDTH):
+		_put(board, x, 23, 200 + x, "Earth")
+	_put(board, 2, 22, 300, "Water", true)
+	assert(board.clear_full_lines() == 1)
+	assert(board.cells[23][2] != null)
+	assert(board.cells[23][2]["reacted"])
+
 	print("Tertistopia elemental reaction engine checks passed.")
 	quit()
