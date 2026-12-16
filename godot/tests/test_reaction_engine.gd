@@ -99,7 +99,7 @@ func _run() -> void:
 	_put(board, 1, 7, 20, "Earth")
 	_put(board, 2, 5, 30, "Fire")
 	events = engine.resolve(board, 100)
-	if not _expect(events.size() == 1, "shape-aware pair resolves"):
+	if not _expect(events.size() == 2, "both independent shape-aware pairs resolve sequentially"):
 		return
 	if not _expect(events[0]["cells"][0] == Vector2i(1, 6), "bottommost anchor cell is selected first"):
 		return
