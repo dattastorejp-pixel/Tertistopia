@@ -133,6 +133,10 @@ func _run() -> void:
 		return
 	if not _expect(combat.player_shield == 0, "shield expires after one attack action"):
 		return
+	combat.apply_shield(20.0)
+	var small_hit: Dictionary = combat.apply_enemy_attack_action(1, [5])
+	if not _expect(small_hit["shield_absorbed"] == 5 and combat.player_shield == 0, "unused shield capacity also expires after the attack"):
+		return
 
 	# Attack Weaken affects only the next attack, not its counter.
 	combat = CombatScript.new(100)
