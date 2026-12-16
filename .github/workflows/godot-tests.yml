@@ -43,9 +43,8 @@ jobs:
         run: godot --headless --editor --path godot --quit
       - name: Export Android debug APK
         run: |
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          test -f /root/debug.keystore
+          test -f /root/.config/godot/editor_settings-4.3.tres
           mkdir -p godot/build
           godot --headless --path godot --export-debug "Android" build/Tertistopia-debug.apk
           test -s godot/build/Tertistopia-debug.apk
