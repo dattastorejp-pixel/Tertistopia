@@ -1,4 +1,4 @@
-name: Godot Core Tests
+name: Godot Core Tests and Android APK
 
 on:
   push:
@@ -24,9 +24,37 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Import Godot project
         run: godot --headless --editor --path godot --quit
-
       - name: Run Tetris core tests
         run: godot --headless --path godot --script res://tests/test_tetris_core.gd
+
+  android-debug-apk:
+    name: Export Android ARM64 debug APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Create temporary Android debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Import Godot project
+        run: godot --headless --editor --path godot --quit
+      - name: Export Android debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ '$' }}HOME/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p build
+          godot --headless --path godot --export-debug "Android" build/Tertistopia-debug.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tertistopia-Android-debug
+          path: build/Tertistopia-debug.apk
+          if-no-files-found: error
+          retention-days: 14
