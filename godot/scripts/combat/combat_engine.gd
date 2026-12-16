@@ -191,6 +191,7 @@ func apply_enemy_attack_action(enemy_id: int, damage_parts: Array) -> Dictionary
 	player_updated.emit(player_hp, player_max_hp, player_shield)
 	if player_hp <= 0:
 		_finish_run(false)
+		event["shield_remaining"] = player_shield
 	return event
 
 
@@ -233,4 +234,6 @@ func _finish_run(won: bool) -> void:
 		return
 	run_over = true
 	victory = won
+	player_shield = 0
+	player_updated.emit(player_hp, player_max_hp, player_shield)
 	run_ended.emit(won)
