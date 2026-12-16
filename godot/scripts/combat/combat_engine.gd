@@ -19,6 +19,7 @@ var next_enemy_id := 1
 var next_spawn_order := 0
 var run_over := false
 var victory := false
+var auto_finish_when_all_enemies_defeated := true
 
 
 func _init(maximum_player_hp: int = 100) -> void:
@@ -78,7 +79,7 @@ func damage_enemy(enemy_id: int, amount: int) -> int:
 	if not enemy.is_alive():
 		enemies.remove_at(enemy_index)
 		enemy_defeated.emit(enemy_id)
-		if enemies.is_empty():
+		if enemies.is_empty() and auto_finish_when_all_enemies_defeated:
 			_finish_run(true)
 	return applied
 
