@@ -41,7 +41,7 @@ func _run() -> void:
 	_put(board, 4, 5, 100, "Water")
 	_put(board, 4, 6, 20, "Earth")
 	_put(board, 3, 6, 30, "Fire")
-	_put(board, 8, 10, 40, "Chaos")
+	_put(board, 8, 12, 40, "Chaos")
 	_put(board, 8, 11, 100, "Water")
 	events = engine.resolve(board, 100)
 	assert(events.size() >= 1)
