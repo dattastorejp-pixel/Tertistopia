@@ -253,7 +253,7 @@ func _draw_enemy_formation() -> void:
 		if enemy.attack_weakened:
 			statuses.append("WEAKEN")
 		if not statuses.is_empty():
-			draw_string(font, card_position + Vector2(10, 324), ", ".join(statuses), HORIZONTAL_ALIGNMENT_LEFT, 130, 10, Color("#F0B978"))
+			draw_string(font, card_position + Vector2(10, 324), ", ".join(PackedStringArray(statuses)), HORIZONTAL_ALIGNMENT_LEFT, 130, 10, Color("#F0B978"))
 
 
 func _draw_enemy_avatar(center: Vector2, enemy_type: String) -> void:
