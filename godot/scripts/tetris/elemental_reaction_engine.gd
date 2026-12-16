@@ -1,0 +1,120 @@
+extends RefCounted
+class_name ElementalReactionEngine
+
+const NEIGHBOR_OFFSETS: Array[Vector2i] = [
+	Vector2i.DOWN,
+	Vector2i.LEFT,
+	Vector2i.RIGHT,
+]
+
+
+# Resolves every reaction involving cells of the newly settled piece.
+# Each event contains the participating cells and piece IDs. Only those cells
+# turn gray, allowing other cells from the same tetromino to trigger later
+# reactions as the complete search restarts.
+func resolve(board: Object, newly_locked_piece_id: int) -> Array[Dictionary]:
+	var resolved: Array[Dictionary] = []
+
+	while true:
+		var candidate := _find_candidate(board, newly_locked_piece_id, 3)
+		if candidate.is_empty():
+			candidate = _find_candidate(board, newly_locked_piece_id, 2)
+		if candidate.is_empty():
+			break
+
+		for cell_position: Vector2i in candidate["cells"]:
+			var cell: Dictionary = board.cells[cell_position.y][cell_position.x]
+			cell["reacted"] = true
+			board.cells[cell_position.y][cell_position.x] = cell
+
+		resolved.append(candidate)
+
+	return resolved
+
+
+func _find_candidate(board: Object, new_piece_id: int, required_size: int) -> Dictionary:
+	var anchor_cells := _piece_cells(board, new_piece_id)
+	for anchor_position: Vector2i in anchor_cells:
+		for offset: Vector2i in NEIGHBOR_OFFSETS:
+			var first_position: Vector2i = anchor_position + offset
+			var first_cell := _cell_at(board, first_position)
+			if first_cell.is_empty():
+				continue
+			var first_piece_id: int = int(first_cell.get("piece_id", -1))
+			if first_piece_id < 0 or first_piece_id == new_piece_id:
+				continue
+
+			if required_size == 2:
+				return _make_candidate(board, [anchor_position, first_position])
+
+			# A three-piece group is a connected chain or triangle. Search from
+			# the first neighboring piece, then from the anchor cell, preserving
+			# bottommost/leftmost cell order and below/left/right neighbor order.
+			var bridge_cells := _piece_cells(board, first_piece_id)
+			for bridge_position: Vector2i in bridge_cells:
+				for bridge_offset: Vector2i in NEIGHBOR_OFFSETS:
+					var third_position: Vector2i = bridge_position + bridge_offset
+					var third_cell := _cell_at(board, third_position)
+					if _is_third_piece(third_cell, new_piece_id, first_piece_id):
+						return _make_candidate(board, [anchor_position, first_position, third_position])
+
+			for anchor_offset: Vector2i in NEIGHBOR_OFFSETS:
+				var third_position: Vector2i = anchor_position + anchor_offset
+				var third_cell := _cell_at(board, third_position)
+				if _is_third_piece(third_cell, new_piece_id, first_piece_id):
+					return _make_candidate(board, [anchor_position, first_position, third_position])
+
+	return {}
+
+
+func _is_third_piece(cell: Dictionary, new_piece_id: int, first_piece_id: int) -> bool:
+	if cell.is_empty() or bool(cell.get("reacted", false)):
+		return false
+	var piece_id := int(cell.get("piece_id", -1))
+	return piece_id >= 0 and piece_id != new_piece_id and piece_id != first_piece_id
+
+
+func _make_candidate(board: Object, positions: Array[Vector2i]) -> Dictionary:
+	var piece_ids: Array[int] = []
+	var elements: Array[String] = []
+	for position: Vector2i in positions:
+		var cell: Dictionary = board.cells[position.y][position.x]
+		var piece_id := int(cell.get("piece_id", -1))
+		var element := str(cell.get("element", ""))
+		if not piece_ids.has(piece_id):
+			piece_ids.append(piece_id)
+		if not elements.has(element):
+			elements.append(element)
+
+	var sorted_elements := elements.duplicate()
+	sorted_elements.sort()
+	return {
+		"piece_count": piece_ids.size(),
+		"piece_ids": piece_ids,
+		"cells": positions,
+		"elements": sorted_elements,
+		"reaction_key": "+".join(sorted_elements),
+	}
+
+
+func _piece_cells(board: Object, piece_id: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if piece_id < 0:
+		return result
+	for y in range(board.HEIGHT - 1, -1, -1):
+		for x in range(board.WIDTH):
+			var cell = board.cells[y][x]
+			if cell != null and int(cell.get("piece_id", -1)) == piece_id and not bool(cell.get("reacted", false)):
+				result.append(Vector2i(x, y))
+	return result
+
+
+func _cell_at(board: Object, position: Vector2i) -> Dictionary:
+	if position.x < 0 or position.x >= board.WIDTH:
+		return {}
+	if position.y < 0 or position.y >= board.HEIGHT:
+		return {}
+	var cell = board.cells[position.y][position.x]
+	if cell == null or bool(cell.get("reacted", false)):
+		return {}
+	return cell
