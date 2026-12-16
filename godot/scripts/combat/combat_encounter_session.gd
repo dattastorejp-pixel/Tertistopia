@@ -23,7 +23,8 @@ func _init(maximum_player_hp: int = 100, p_campaign_id: String = "") -> void:
 	tetris_session = TetrisSessionScript.new()
 	combat_engine = CombatEngineScript.new(maximum_player_hp)
 	campaign_id = p_campaign_id
-	campaign = EncounterCatalogue.get_campaign(campaign_id) if not campaign_id.is_empty() else []
+	if not campaign_id.is_empty():
+		campaign = EncounterCatalogue.get_campaign(campaign_id)
 
 	combat_engine.enemy_defeated.connect(_on_enemy_defeated)
 	combat_engine.run_ended.connect(_on_run_ended)
