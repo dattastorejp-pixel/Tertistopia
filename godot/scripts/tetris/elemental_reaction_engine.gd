@@ -15,7 +15,9 @@ const NEIGHBOR_OFFSETS: Array[Vector2i] = [
 func resolve(board: Object, newly_locked_piece_id: int) -> Array[Dictionary]:
 	var resolved: Array[Dictionary] = []
 
-	while true:
+	# A tetromino has four cells and every reaction consumes at least one of
+	# its unreacted cells, so four is a strict safety bound against bad state.
+	while resolved.size() < 4:
 		var candidate := _find_candidate(board, newly_locked_piece_id, 3)
 		if candidate.is_empty():
 			candidate = _find_candidate(board, newly_locked_piece_id, 2)
