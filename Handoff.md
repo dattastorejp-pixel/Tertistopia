@@ -1584,6 +1584,6 @@ Implemented on `feature/tertistopia-foundation`:
 
 - Added `godot/tests/test_reaction_combat.gd` and added it to `.github/workflows/godot-tests.yml`.
 - Coverage includes pair/triple formula, attack bonus and floor rounding, single-target selection, AoE damage, retargeting after enemy death, status only on surviving targets, Burn timing and refresh, healing, Shield, AoE status targeting exceptions, and Tetris-session-to-combat signal orchestration.
-- GitHub Actions validation for the latest integration commit is pending at the time of this handoff update. Do not mark this milestone CI-validated until the run for the latest source commit completes successfully.
+- GitHub Actions run [49760666378](https://github.com/dattastorejp-pixel/Tertistopia/actions/runs/49760666378) completed successfully on source commit `edd1dd05e975fec57ea8db49ae70ff9b60c22536`: project import, Tetris core tests, elemental reaction engine tests, combat foundation tests, reaction-to-combat integration tests, Android ARM64 debug APK export, and APK artifact upload all passed.
 - This is CI validation only; no reaction/combat Android device test has been performed.
 - Keep `main` untouched.
