@@ -30,6 +30,8 @@ jobs:
         run: godot --headless --path godot --script res://tests/test_tetris_core.gd
       - name: Run elemental reaction engine tests
         run: godot --headless --path godot --script res://tests/test_reaction_engine.gd
+      - name: Run combat foundation tests
+        run: godot --headless --path godot --script res://tests/test_combat_foundation.gd
 
   android-debug-apk:
     name: Export Android ARM64 debug APK
