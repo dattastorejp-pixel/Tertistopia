@@ -177,7 +177,8 @@ func apply_enemy_attack_action(enemy_id: int, damage_parts: Array) -> Dictionary
 	for part in damage_parts:
 		total_damage += maxi(0, part)
 	var absorbed := mini(player_shield, total_damage)
-	player_shield -= absorbed
+	# Shield is a one-attack barrier: unused capacity expires after this action.
+	player_shield = 0
 	var hp_damage := mini(player_hp, total_damage - absorbed)
 	player_hp -= hp_damage
 	var event := {
