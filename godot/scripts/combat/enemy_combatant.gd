@@ -20,6 +20,9 @@ var attack_counter: int
 var disabled_remaining_settlements := 0
 var counter_suppression_tokens := 0
 var attack_weakened := false
+var burn_damage := 0
+var burn_remaining_settlements := 0
+var burn_fresh := false
 
 
 func _init(
@@ -63,7 +66,6 @@ func apply_disabling_effect(duration_settlements: int) -> bool:
 func apply_counter_suppression() -> bool:
 	if enemy_type == "boss" or not is_alive():
 		return false
-	# Slow and Skip share one pending token; reapplication refreshes, not stacks.
 	counter_suppression_tokens = 1
 	return true
 
