@@ -1389,3 +1389,13 @@ The statements in Sections 27.3, 26.1, and 33.5 that the Grand Keystone prerequi
 - The next implementation task remains the runtime-validation procedure in Section 33.4. Once that is complete, continue reaction-system design from the approved rulings above, presenting unresolved mechanics and proposed catalogue content for approval before implementation.
 - Keep `main` untouched unless the user separately authorizes a merge or change there. Continue development on `feature/tertistopia-foundation`.
 
+## 34.8 Reaction adjacency, deterministic resolution, and target selection — 2026-12-16
+
+The user explicitly approved the following additional elemental-reaction rules. These rulings supplement Section 34.3 and supersede conflicting unresolved statements in Section 34.4.
+
+1. **Edge-only adjacency:** Reaction pieces connect only through orthogonal edge adjacency. Diagonal contact does not count as adjacency.
+2. **Deterministic candidate selection:** Apply the approved three-piece-over-two-piece priority and the established bottommost-first, then leftmost scan order. Resolve the first valid reaction group found; after resolving it, restart the complete reaction search from the beginning. Do not add a separate element-order tie-break.
+3. **Single-target reaction targeting:** A reaction that is not defined as area-of-effect (AoE) affects one living enemy at a time. Select the leftmost living enemy first, proceeding left to right for subsequent single-target effects/target selections.
+4. **AoE reaction targeting:** A reaction explicitly defined as AoE may affect multiple enemies. Its exact area, damage distribution, and individual effects remain subject to the approved reaction catalogue and balance rules.
+
+These rules establish target order and the distinction between single-target and AoE reactions; they do not approve individual reaction names, effects, damage values, or multipliers. The previous Section 34.4 statements that the reaction default target and secondary candidate tie-breaks are unresolved are superseded by this section.
