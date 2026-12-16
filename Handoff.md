@@ -297,8 +297,7 @@ Enemy elemental interactions support:
 * Weakness.
 * Immunity.
 * Absorption.
-* Special reactions.
-The exact elemental affinity chart is not yet designed.
+* Special reactions.The exact elemental affinity chart is not yet designed.
 
 ### 6.3 Enemy formation and targeting
 
@@ -598,7 +597,6 @@ After clearing a node:
 | Defense | Approved |
 | Tetris | Excluded || Elemental | Approved |
 | Economy | Approved |
-
 The node-clear buff pool includes Offense, Defense, Elemental, and Economy. Tetris-specific buffs are explicitly excluded.
 
 ### 13.4 Buff drawbacks
@@ -897,7 +895,6 @@ Should shops sell healing?
 
 Do not immediately write code or create a generic AI Studio prompt. Continue the design process first.
 ### Final project principle
-
 The user defines the vision. ChatGPT directs the project. AI Studio implements approved instructions.
 
 Nothing becomes a finalized feature simply because it sounds like a good idea. Every significant decision must be traceable to the user's approval.
@@ -1198,7 +1195,6 @@ Line clears currently remove completed rows only; they do not cause combat damag
 - The **TETRISTOPIA** title and menu group are now centered together in the screen instead of splitting the title content and buttons into separate children of the CenterContainer.
 - Updated the main-menu controller's button node paths to match the corrected scene hierarchy.
 - The Meta Upgrade button text remains exactly **Meta Upgrade**.
-
 ### 31.2 Active-piece landing ghost
 
 - Added a live landing-position calculation for the active tetromino. It projects the current piece straight down using the same board collision rules as hard drop.
@@ -1306,3 +1302,90 @@ After runtime validation, the next substantial gameplay design/implementation mi
 ### 33.6 Instructions to the next ChatGPT session
 
 Treat this entire `Handoff.md` as the authoritative Tertistopia specification and read it before making changes. Inspect the actual current branch source; do not assume documentation means a feature works. Continue from `feature/tertistopia-foundation`, preserve the current implementation and all confirmed decisions, keep proposals/unresolved items clearly labelled, and update this handoff after significant changes. Do not import mechanics or progression from any other game project. The user authorizes routine technical decisions but must approve major design/architecture decisions. Do not start a rewrite or merge to `main`.
+
+## 34. Authority and design reconciliation update — 2026-12-16
+
+This section records later user-confirmed rulings and supersedes conflicting or stale statements in earlier sections. Earlier material is retained as project history; where it conflicts with this section, this section controls.
+
+### 34.1 Project authority and AI collaboration
+
+- The user and ChatGPT are the final decision-makers and maintainers of the authoritative Tertistopia project files.
+- The user owns the project vision and approves major design decisions. ChatGPT is the technical/design collaborator responsible for auditing consistency, maintaining the handoff, and preparing implementation guidance.
+- Other AI tools, including DeepSeek, may research, audit, brainstorm, and draft proposals. Their output is not authoritative and does not become an approved project decision until reviewed and approved by the user and ChatGPT.
+- No other AI tool is authorized to edit project files, commit changes, or make final design decisions on the user's behalf.
+- Keep confirmed decisions, implemented behavior, proposals, and unresolved questions clearly distinguished. Never describe a proposal as implemented or approved merely because it appears in an AI-generated document.
+- The user normally copies approved content into GitHub. ChatGPT may publish a change directly only when the user explicitly asks it to do so.
+
+### 34.2 Engine and current implementation status
+
+- Godot 4.x is the approved engine for the native Android landscape game, as recorded in Section 29.1.
+- The native Godot project under `godot/` is the game project. The root React/Vite application remains a separate workbench and is not the game runtime.
+- Sections 28.1, 28.3, and 28.5 describe an earlier audit state from before the Godot decision and foundation work. Their statements that the project is not yet a Godot project or that the engine remains unresolved are superseded by Sections 29–33.
+- The current implementation remains a Tetris board prototype, not the complete game. Preserve the implementation and continue with the runtime-validation gate in Section 33.4 before adding another gameplay system.
+- No Godot runtime test, editor import, Android export, APK build, or device test is verified by this reconciliation update.
+
+### 34.3 Approved elemental-reaction rulings
+
+The following rulings were explicitly approved by the user and now supplement Sections 4.2–4.7:
+
+1. **Repeated-element triples:** A valid three-piece reaction may contain either X+X+Y or X+Y+Y. The doubled element does not change which two-element pair reaction is selected. For example, Water+Water+Fire and Water+Fire+Fire both represent the same Water/Fire pair reaction. This rule does not itself approve a reaction name, effect, or multiplier.
+2. **Scan order:** Search actual occupied cells of the newly settled tetromino, not its bounding box. Scan bottommost occupied cells first; within the same row, scan leftmost first. Godot grid row indices increase downward, so bottommost means the greatest row index, and leftmost means the smallest column index.
+3. **Candidate size priority:** Prefer a valid three-piece group over a two-piece group. The user has not approved additional candidate tie-break rules beyond the scan order and this group-size priority.
+4. **Participating-piece power:** The participating-piece contribution is 0.05 per participating piece: 0.10 for a pair and 0.15 for a triple. This approves the per-piece contribution only; the complete hybrid damage equation and its interaction with attack stats and reaction multipliers remain unresolved.
+5. **Slow and Skip:** Each effect suppresses one relevant enemy settlement-counter decrement. Apply the suppression before the decrement/zero check so the protected settlement does not cause an attack. Do not implement this as an increment after the counter has already reached zero or reset. Stacking multiple instances remains unresolved.
+6. **Damage and status order:** Resolve reaction damage first. Apply the reaction's status effect only if the target survives that damage.
+7. **Shield:** Shield protects the player from the next enemy attack. Exact consumption behavior for multi-hit attacks or attacks composed of multiple damage events remains to be specified if needed.
+8. **Sequential search:** After each reaction is resolved and its participating tiles are marked gray, restart the complete reaction search from the beginning. Gray tiles are excluded from later reactions and remain gray as specified in Section 4.4.
+9. **Triple catalogue scope:** There are 35 possible three-element selections from the seven-element set (the complete three-element combination list). This approves the catalogue's combination coverage only; it does not approve proposed names, damage values, multipliers, status effects, or enemy interactions.
+
+The existing neighbor-check order in Section 4.3 remains below, then left, then right for each scanned cell. Reaction resolution remains sequential, with participating tiles grayed before the next full search.
+
+### 34.4 Reaction decisions that remain unresolved
+
+Do not silently finalize any of the following:
+
+- The complete reaction damage equation, including the exact roles and order of base damage, player attack stat, participating-piece contribution, and reaction multiplier.
+- Reaction names, individual catalogue effects, damage multipliers, status durations, status stacking, and visual effects.
+- The default target for reaction damage. Section 6.3's left-to-right enemy attack targeting does not by itself establish a reaction-targeting rule.
+- Secondary tie-breaks when multiple candidates remain after applying group-size priority and the approved scan order.
+- Exact interaction of reaction resolution with line-clear processing. Do not cite nonexistent Sections 27.16 or 27.17 as authority; those section references are not present in the inspected development-branch handoff.
+- Whether and how Shield is consumed by multi-hit or compound enemy attacks.
+- Stacking behavior for multiple Slow or Skip effects.
+
+### 34.5 Enemy attack presentation correction
+
+- Section 23.3 is the controlling rule: ordinary enemy attacks are not telegraphed. Do not add attack-warning icons, attack previews, intent indicators, or boss telegraphs.
+- The conflicting references to telegraphed attacks in Section 6.5 and to enemy intent/boss telegraphs in Section 9 are superseded. Bosses may still have multiple HP-based phases, unique attack patterns, and summons, but those attacks are not presented through telegraph UI.
+- Keep enemy settlement counters visible and follow the counter timing, pause, and disabled-state rules in Section 23.3.
+- Section 6.2 establishes that enemies may have elemental affinities and species abilities, but the exact affinity chart and individual enemy interactions remain unresolved. Do not present a proposed affinity chart as confirmed.
+
+### 34.6 The Weave / Meta Upgrade path-length decision
+
+The user supplied the following Meta Upgrade structure in the later design material. This resolves the earlier question in Sections 27.3 and 33.5 about equal versus different Grand Keystone prerequisite lengths:
+
+| Branch | Theme | Grand Keystone prerequisite length |
+| --- | --- | ---: |
+| Tides | Water / Earth; survival | 2 |
+| Tempest | Wind / Electric; speed and loop | 2 |
+| Ember | Fire / Chaos; offense and reactions | 3 |
+| Verdant | Heal / Economy; growth and meta | 4 |
+
+Additional supplied structure:
+
+- The central Aether Core hub contains approximately 44 nodes.
+- The four branches are independent, with no cross-branch connections.
+- Approximate post-keystone branch sizes are Tides 54 nodes, Tempest 54, Ember 60, and Verdant 64.
+- The Grand Keystone nodes are Tidal Core, Storm Heart, Ember Soul, and Verdant Bloom respectively.
+- Existing Section 25 rules for the tree presentation, independent branches, refundable exclusive forks, dependent-node refunds, and diminishing returns remain in force unless later revised.
+- These structural details do not finalize exact node costs, unlock prices, every node effect, or balance values; those remain subject to review.
+
+The statements in Sections 27.3, 26.1, and 33.5 that the Grand Keystone prerequisite lengths are unanswered are superseded by this section.
+
+### 34.7 Document reconciliation and continuation rules
+
+- Preserve the historical implementation record in Sections 28–33. Do not rewrite history or imply that later design approvals were implemented in the Godot prototype.
+- When an older section conflicts with this update, use the later confirmed ruling here and retain the older wording only as historical context.
+- Do not treat the separate progression or reaction drafts as approved in their entirety. Only the specific rulings recorded above are approved; all other proposed material remains subject to review.
+- The next implementation task remains the runtime-validation procedure in Section 33.4. Once that is complete, continue reaction-system design from the approved rulings above, presenting unresolved mechanics and proposed catalogue content for approval before implementation.
+- Keep `main` untouched unless the user separately authorizes a merge or change there. Continue development on `feature/tertistopia-foundation`.
+
