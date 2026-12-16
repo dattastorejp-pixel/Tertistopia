@@ -1609,3 +1609,29 @@ Implemented on `feature/tertistopia-foundation`:
 - GitHub Actions run [49761467084](https://github.com/dattastorejp-pixel/Tertistopia/actions/runs/49761467084) completed successfully on commit `aa12faf80bcddb33d9d6494359b904e6417003fe`: project import, Tetris core, elemental reaction engine, combat foundation, reaction-to-combat integration, battle-screen integration tests, Android ARM64 debug APK export, and artifact upload all passed.
 - Android debug APK artifact: `Tertistopia-Android-debug` (available from the Actions run; artifact retention is 14 days).
 - This is automated CI validation only. The new battle screen has not yet been installed or tested on the user's Android device. Keep `main` untouched.
+
+ 
+## 41. Multi-wave encounter campaign foundation — 2026-12-17
+
+### 41.1 Data-driven encounter definitions
+- Added `godot/scripts/combat/encounter_catalogue.gd` with a named `prototype_gauntlet` campaign and three encounter definitions:
+  1. Training Yard: two Normal enemies.
+  2. Elite Outpost: one Normal enemy and one Elite.
+  3. Boss Gate: one Mini-boss and one Boss.
+- All names and HP/attack values in this catalogue are explicitly development fixtures for validating loading, ordering, and progression. They are not final balance, canonical enemy stats, or affinity rules.
+- Unknown campaign IDs return an empty definition list; no silent fallback campaign is selected.
+
+### 41.2 Campaign progression and battle UI
+- `CombatEncounterSession` accepts an optional campaign ID. An empty ID preserves the original standalone combat-coordinator behavior for existing tests and other callers.
+- When a campaign is selected, the coordinator loads the first formation and watches enemy-defeat events. Defeating the last enemy in an intermediate formation loads the next definition into the same combat engine.
+- Player HP, Shield, Tetris board, and piece queue persist between formations. The campaign ends only after the final formation is defeated or the player is defeated.
+- `CombatEngine.auto_finish_when_all_enemies_defeated` defaults to true for backward compatibility; the campaign coordinator disables it during intermediate formations and re-enables it for the final encounter.
+- Battle screen displays the current wave number and encounter title; existing enemy cards show Normal, Elite, Mini-boss, and Boss types.
+
+### 41.3 Automated validation
+- Added `godot/tests/test_encounter_campaign.gd`; extended `godot/tests/test_battle_screen.gd` to verify progression through Normal, Elite, Mini-boss, and Boss formations.
+- Tests cover three definitions, unknown campaign handling, automatic next-wave loading, persistent player HP/Shield, six defeated prototype enemies, and final victory.
+- The first CI attempt exposed a backward-compatibility issue: the coordinator's default constructor loaded the prototype campaign, interfering with existing standalone reaction-combat tests. Fixed by making campaign selection opt-in; the battle screen explicitly selects `prototype_gauntlet`.
+- Validation of the corrected commit `94384ac67ec0cbe4955f56450fee506bd32e9e95` is pending in GitHub Actions run [49928724438](https://github.com/dattastorejp-pixel/Tertistopia/actions/runs/49928724438). Do not mark the campaign tests or Android APK export as passed until that run completes successfully.
+- The previously confirmed Android test results (5/5) apply to the single-enemy battle-screen foundation only. Multi-wave, Elite, Mini-boss, and Boss progression have not yet been tested on the user's Android device.
+- Keep `main` untouched.
