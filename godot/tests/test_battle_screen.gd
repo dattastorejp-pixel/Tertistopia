@@ -24,10 +24,10 @@ func _run() -> void:
 		return
 	if not _expect(screen.session == screen.encounter.tetris_session, "battle screen uses the encounter-owned Tetris session"):
 		return
-	if not _expect(screen.combat.enemies.size() == 1, "prototype encounter fixture creates its training enemy"):
+	if not _expect(screen.combat.enemies.size() == 2, "prototype campaign loads the first two-enemy formation"):
 		return
 	var enemy_id: int = screen.combat.get_leftmost_enemy_id()
-	if not _expect(screen.combat.get_enemy(enemy_id).hp == 100, "enemy HP is visible through the combat model"):
+	if not _expect(screen.combat.get_enemy(enemy_id).hp == 80, "encounter data supplies the first enemy HP"):
 		return
 
 	screen.session.hard_drop()
@@ -36,8 +36,19 @@ func _run() -> void:
 	if not _expect(screen.gravity_timer.is_stopped() == false, "battle gravity timer starts with the encounter"):
 		return
 
-	screen.combat.damage_enemy(enemy_id, 100)
-	if not _expect(screen.battle_finished and screen.battle_result == "VICTORY", "defeating the final enemy ends the encounter as victory"):
+	for enemy in screen.combat.enemies.duplicate():
+		screen.combat.damage_enemy(enemy.enemy_id, 9999)
+	if not _expect(screen.encounter.encounter_index == 1 and screen.combat.enemies.size() == 2, "defeating the first formation loads the elite encounter"):
+		return
+	if not _expect(not screen.battle_finished, "intermediate wave victory does not end the campaign"):
+		return
+	for enemy in screen.combat.enemies.duplicate():
+		screen.combat.damage_enemy(enemy.enemy_id, 9999)
+	if not _expect(screen.encounter.encounter_index == 2 and screen.combat.enemies.size() == 2, "defeating the elite formation loads the boss encounter"):
+		return
+	for enemy in screen.combat.enemies.duplicate():
+		screen.combat.damage_enemy(enemy.enemy_id, 9999)
+	if not _expect(screen.battle_finished and screen.battle_result == "VICTORY", "defeating the final boss ends the campaign as victory"):
 		return
 	if not _expect(screen.gravity_timer.is_stopped(), "victory stops Tetris gravity"):
 		return
