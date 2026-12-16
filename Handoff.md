@@ -1587,3 +1587,25 @@ Implemented on `feature/tertistopia-foundation`:
 - GitHub Actions run [49760666378](https://github.com/dattastorejp-pixel/Tertistopia/actions/runs/49760666378) completed successfully on source commit `edd1dd05e975fec57ea8db49ae70ff9b60c22536`: project import, Tetris core tests, elemental reaction engine tests, combat foundation tests, reaction-to-combat integration tests, Android ARM64 debug APK export, and APK artifact upload all passed.
 - This is CI validation only; no reaction/combat Android device test has been performed.
 - Keep `main` untouched.
+
+
+## 40. First playable battle screen — 2026-12-16
+
+### 40.1 Battle layout and runtime wiring
+
+Implemented on `feature/tertistopia-foundation`:
+- Replaced the Tetris-only prototype presentation in `godot/scripts/tetris/gameplay_screen.gd` and `godot/scenes/tetris_game.tscn` with the first battle-screen composition: player panel and avatar placeholder on the left, semi-transparent 10×24 Tetris board in the middle, and enemy formation cards on the right.
+- Preserved touch controls (left, right, rotate, soft drop, hard drop) and Back navigation; controls are disabled and gravity stops when the encounter ends or the board blocks.
+- Added player HP and Shield display, enemy HP bars, per-enemy attack counters, status labels, three-piece preview row, last line-clear count, reaction damage feedback, enemy attack feedback, and victory/defeat/board-blocked states.
+- The screen now owns a `CombatEncounterSession`, uses its Tetris session, and connects real combat signals for HP, enemy updates/defeat, enemy attacks, and run completion.
+- A single `Training Construct` (Normal, 100 HP, 8 attack) is used as an explicitly temporary screen-integration fixture. These are not approved production encounter values or a universal enemy-stat table. Production encounter data remains a separate task.
+- The avatar and enemy artwork are procedural placeholders; final character art, enemy art, animations, enemy affinities, boss intent/telegraphs, and production encounter data remain unfinished.
+- Line-clear damage is not implemented because its base-damage value remains undecided; the screen currently reports the number of lines cleared.
+
+### 40.2 Automated validation
+
+- Added `godot/tests/test_battle_screen.gd` and a corresponding CI step.
+- The smoke test loads the battle scene, checks the encounter/combat wiring and training fixture, settles a Tetris piece and verifies the enemy counter advances, then defeats the final enemy and verifies victory stops gravity.
+- GitHub Actions run [49761467084](https://github.com/dattastorejp-pixel/Tertistopia/actions/runs/49761467084) completed successfully on commit `aa12faf80bcddb33d9d6494359b904e6417003fe`: project import, Tetris core, elemental reaction engine, combat foundation, reaction-to-combat integration, battle-screen integration tests, Android ARM64 debug APK export, and artifact upload all passed.
+- Android debug APK artifact: `Tertistopia-Android-debug` (available from the Actions run; artifact retention is 14 days).
+- This is automated CI validation only. The new battle screen has not yet been installed or tested on the user's Android device. Keep `main` untouched.
