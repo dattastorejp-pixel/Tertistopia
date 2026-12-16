@@ -1515,3 +1515,48 @@ The engine currently reports reaction events and marks board cells. It does **no
 2. Catalogue lookup is now implemented in `godot/scripts/tetris/elemental_reaction_catalogue.gd` and attached to session reaction events.
 3. Tests now cover reaction-before-line-clear ordering, gray-cell persistence after row compaction, and all 70 catalogue definitions.
 4. Verify GitHub Actions results, then integrate the reaction event stream with enemy combat only after the detection contract is stable.
+
+
+
+## 38. Enemy combat foundation — first implementation — 2026-12-16
+
+### 38.1 Runtime architecture
+
+Implemented on `feature/tertistopia-foundation` as a separate combat layer; the Tetris board and reaction detector remain independent.
+
+- `godot/scripts/combat/enemy_combatant.gd`: enemy identity, type, HP, attack damage, individual settlement counter, disabling duration, shared Slow/Skip suppression token, and one-shot Attack Weaken state.
+- `godot/scripts/combat/combat_engine.gd`: player HP, shield, enemy formation, enemy damage/death, leftmost targeting, healing, disabling/suppression application, Attack Weaken, and per-settlement enemy attack processing.
+- `godot/tests/test_combat_foundation.gd`: headless acceptance tests for formation ordering, HP/death, leftmost compaction, attack intervals, independent counters, left-to-right simultaneous attacks, suppression, disable pause/expiry, Boss disable immunity, shield consumption, Attack Weaken, healing, and player death.
+- `.github/workflows/godot-tests.yml`: now runs the combat foundation test after the Tetris core and reaction-engine tests.
+
+### 38.2 Applied enemy rules
+
+- Attack intervals: Normal 5, Elite 4, Mini-boss 4, Boss 3 settled tetrominoes.
+- Every enemy tracks its own counter. Attacks from enemies reaching zero on the same settlement are processed in formation order.
+- Formation ordering is Normal, Elite, Mini-boss, Boss; same-rank enemies retain insertion order. Removing a defeated enemy compacts the remaining formation.
+- Single-target helper selects the leftmost living enemy.
+- A disabling effect pauses that enemy's counter. If its counter is already zero, it attacks immediately on the settlement when the disabling duration expires.
+- Reapplying a disabling effect uses the longer remaining duration, not additive stacking. Main Bosses are immune to disabling effects.
+- Slow and Skip share one pending counter-suppression token; reapplication refreshes the single token. Main Bosses are immune.
+- Attack Weaken reduces the next attack by 25%, rounded down, then expires.
+- Healing is a percentage of maximum player HP and is capped at maximum HP.
+- Shield refreshes to its supplied percentage of maximum HP and is consumed by one complete enemy attack action. Compound hits are combined before shield absorption; excess damage reaches player HP.
+- Player HP reaching zero ends the run. Defeating the final enemy marks encounter victory.
+
+Enemy maximum HP and attack damage are supplied as encounter data; no unapproved universal enemy stat table or affinity chart has been invented.
+
+### 38.3 Remaining integration work
+
+This is the first combat foundation, not the completed battle system. The following remain for subsequent steps:
+- Connect each reaction event from `tetris_session.gd` to the approved damage formula and target selection.
+- Apply catalogue status effects, including Burn, Slow/Skip, Attack Weaken, healing, and Shield, from reaction definitions.
+- Add enemy affinity/resistance/weakness/absorption rules only after the affinity chart is designed.
+- Add encounter data, enemy-specific attack patterns/abilities, summons, boss phases, visual feedback, and battle UI.
+- Connect combat settlement processing to the actual piece-lock lifecycle in the gameplay scene.
+
+### 38.4 Validation status
+
+- The prior reaction milestone is verified by GitHub Actions run 49757181059: Tetris core tests passed, reaction-engine tests passed, and Android ARM64 debug APK export succeeded.
+- The new combat foundation source and tests have been committed to the development branch. The Actions run for this combat implementation is pending verification; do not claim combat tests pass until its result is inspected.
+- No Android device test of combat has been performed.
+- `main` remains untouched.
