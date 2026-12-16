@@ -2,6 +2,7 @@ extends SceneTree
 
 const BoardScript = preload("res://scripts/tetris/tetris_board.gd")
 const ReactionEngine = preload("res://scripts/tetris/elemental_reaction_engine.gd")
+const ReactionCatalogue = preload("res://scripts/tetris/elemental_reaction_catalogue.gd")
 
 
 func _initialize() -> void:
@@ -19,6 +20,10 @@ func _put(board: Object, x: int, y: int, piece_id: int, element: String, reacted
 
 func _run() -> void:
 	var engine = ReactionEngine.new()
+	assert(ReactionCatalogue.all_definitions().size() == 70)
+	for reaction_key: String in ReactionCatalogue.all_definitions().keys():
+		assert(ReactionCatalogue.has_definition(reaction_key))
+		assert(not ReactionCatalogue.get_definition(reaction_key).is_empty())
 
 	# Pair detection: below has priority over left and right.
 	var board = BoardScript.new()
@@ -87,6 +92,7 @@ func _run() -> void:
 	assert(events.size() == 1)
 	assert(events[0]["piece_count"] == 3)
 	assert(events[0]["reaction_key"] == "Fire+Water")
+	assert(ReactionCatalogue.get_definition(events[0]["reaction_key"])["name"] == "Vapor")
 
 	# Three same-element pieces retain a three-piece identity.
 	board.reset()
@@ -96,6 +102,7 @@ func _run() -> void:
 	events = engine.resolve(board, 100)
 	assert(events.size() == 1)
 	assert(events[0]["reaction_key"] == "Water+Water+Water")
+	assert(ReactionCatalogue.get_definition(events[0]["reaction_key"])["name"] == "Tsunami")
 
 	# Separate cells from the newly settled piece can trigger sequential reactions.
 	board.reset()
