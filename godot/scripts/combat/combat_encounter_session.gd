@@ -19,21 +19,21 @@ var campaign: Array[Dictionary] = []
 var encounter_index := 0
 
 
-func _init(maximum_player_hp: int = 100, p_campaign_id: String = "prototype_gauntlet") -> void:
+func _init(maximum_player_hp: int = 100, p_campaign_id: String = "") -> void:
 	tetris_session = TetrisSessionScript.new()
 	combat_engine = CombatEngineScript.new(maximum_player_hp)
 	campaign_id = p_campaign_id
-	campaign = EncounterCatalogue.get_campaign(campaign_id)
-	if campaign.is_empty():
-		push_error("Unknown or empty encounter campaign: %s" % campaign_id)
-		return
+	campaign = EncounterCatalogue.get_campaign(campaign_id) if not campaign_id.is_empty() else []
 
 	combat_engine.enemy_defeated.connect(_on_enemy_defeated)
 	combat_engine.run_ended.connect(_on_run_ended)
 	tetris_session.reactions_resolved.connect(_on_reactions_resolved)
 	tetris_session.piece_locked.connect(_on_piece_locked)
-	_load_encounter(0)
-	campaign_loaded.emit(campaign.size())
+	if not campaign_id.is_empty() and campaign.is_empty():
+		push_error("Unknown or empty encounter campaign: %s" % campaign_id)
+	elif not campaign.is_empty():
+		_load_encounter(0)
+		campaign_loaded.emit(campaign.size())
 
 
 func get_current_encounter() -> Dictionary:
