@@ -1467,3 +1467,51 @@ The user completed additional manual touchscreen checks on the Android device. T
 - The tested combinations behaved normally. No multitouch control issue was reported.
 
 This completes the current manual touchscreen responsiveness/multitouch checks. It does not verify every possible simultaneous input combination, device, or screen aspect ratio. The remaining unverified items listed in Section 36.2—including automated/headless testing, Android export/APK validation, and other landscape aspect ratios—remain outstanding.
+
+
+## 37. Elemental reaction specification and first detection-engine implementation — 2026-12-16
+
+### 37.1 Design authority and catalogue
+
+The user delegated authority to ChatGPT to make all elemental-reaction design and balancing decisions. The 70-entry catalogue and detailed rules are recorded in `godot/docs/elemental_reaction_spec.md`. The catalogue is a design specification, not playtested balance and not a claim that combat effects are all implemented.
+
+The specification defines:
+- 7 two-piece same-element reactions.
+- 7 three-piece same-element reactions.
+- 21 two-piece mixed-element reactions.
+- 35 three-piece, three-distinct-element reactions.
+- Mixed triples with exactly two distinct elements reuse the corresponding pair reaction; the three-piece power factor still applies.
+- Two-piece base damage B=10; three-piece base damage B=15.
+- Attack multiplier A=1+(attack bonus percent/100).
+- Participating-piece factor P=1+(0.05*N).
+- Final reaction damage D=floor(B*A*P*M).
+- Catalogue-specific multipliers, target types, Burn, Slow, Skip, Attack Weaken, healing, and Shield behavior are specified in the catalogue document.
+- Reaction resolution occurs after placement and before line clearing.
+- Only selected participating cells become gray; unused cells from the same tetromino may participate in later sequential reactions.
+
+These are delegated design decisions and are marked unplaytested. They supersede earlier unresolved design questions about formula, reaction names/effects, status definitions, target selection, repeated-element normalization, and line-clear ordering.
+
+### 37.2 First detection-engine implementation
+
+Implemented on `feature/tertistopia-foundation`:
+- `godot/scripts/tetris/tetris_board.gd`: each locked cell now records a unique `piece_id`; added `place_piece()` so the session can separate placement from line clearing; retained `lock_piece()` as a backward-compatible place-and-clear helper.
+- `godot/scripts/tetris/elemental_reaction_engine.gd`: detects connected two- and three-piece orthogonal groups involving the newly settled piece, prioritizes triples, follows bottommost/leftmost and below/left/right ordering, marks only the selected cells as reacted, and restarts the complete search after each reaction.
+- `godot/scripts/tetris/tetris_session.gd`: runs reaction detection after placement and before line clearing; exposes `last_reactions` and a `reactions_resolved` signal.
+- `godot/tests/test_reaction_engine.gd`: adds headless checks for pair detection, triple priority, diagonal rejection, gray-cell exclusion, same-piece exclusion, scan order, repeated-element normalization, and sequential reactions from different cells of the new piece.
+- `.github/workflows/godot-tests.yml`: runs the reaction-engine test alongside the existing Tetris core test.
+
+The engine currently reports reaction events and marks board cells. It does **not** yet calculate enemy damage, apply enemy statuses, heal the player, create shields, apply enemy affinities, or play reaction animations. Those require the later combat integration layer.
+
+### 37.3 Validation status
+
+- Source files and workflow changes were committed to the development branch through GitHub.
+- The GitHub Actions run triggered by these commits must be inspected before claiming the GDScript tests pass.
+- The user's prior standalone APK testing applies to the earlier Tetris-only prototype. It does not validate the new reaction engine.
+- Keep `main` untouched. Continue only on `feature/tertistopia-foundation`.
+
+### 37.4 Immediate continuation
+
+1. Verify the new GitHub Actions run and correct any parser/test failures.
+2. Add a catalogue lookup resource that maps normalized reaction keys and piece counts to the 70 catalogue entries.
+3. Add explicit tests for line-clear ordering, gray-cell persistence after gravity/compaction, and all 70 catalogue keys.
+4. Integrate the reaction event stream with enemy combat only after the detection contract is stable.
