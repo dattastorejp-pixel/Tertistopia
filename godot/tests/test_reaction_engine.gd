@@ -77,5 +77,37 @@ func _run() -> void:
 	assert(events[0]["cells"][0] == Vector2i(1, 6))
 	assert(events[0]["reaction_key"] == "Earth+Water")
 
+
+	# Repeated-element triple normalizes to its mixed pair reaction.
+	board.reset()
+	_put(board, 5, 10, 100, "Water")
+	_put(board, 5, 11, 20, "Fire")
+	_put(board, 4, 11, 30, "Water")
+	events = engine.resolve(board, 100)
+	assert(events.size() == 1)
+	assert(events[0]["piece_count"] == 3)
+	assert(events[0]["reaction_key"] == "Fire+Water")
+
+	# Three same-element pieces retain a three-piece identity.
+	board.reset()
+	_put(board, 5, 10, 100, "Water")
+	_put(board, 5, 11, 20, "Water")
+	_put(board, 4, 11, 30, "Water")
+	events = engine.resolve(board, 100)
+	assert(events.size() == 1)
+	assert(events[0]["reaction_key"] == "Water+Water+Water")
+
+	# Separate cells from the newly settled piece can trigger sequential reactions.
+	board.reset()
+	_put(board, 5, 10, 100, "Water")
+	_put(board, 7, 10, 100, "Earth")
+	_put(board, 5, 11, 20, "Fire")
+	_put(board, 7, 11, 30, "Chaos")
+	events = engine.resolve(board, 100)
+	assert(events.size() == 2)
+	assert(board.cells[10][5]["reacted"])
+	assert(board.cells[10][7]["reacted"])
+	assert(board.cells[10][6] == null)
+
 	print("Tertistopia elemental reaction engine checks passed.")
 	quit()
