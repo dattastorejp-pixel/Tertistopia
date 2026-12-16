@@ -1560,3 +1560,30 @@ This is the first combat foundation, not the completed battle system. The follow
 - The new combat foundation source and tests have been committed to the development branch. GitHub Actions run 49758657515 completed successfully: project import, Tetris core tests, reaction-engine tests, combat foundation tests, and Android ARM64 debug APK export all passed on commit f6ea22ec8c4ac08e22fdd11e2b2f36ca5674ef0f. Subsequent small corrections made Shield expire after the first attack even when its capacity is not fully used, and added a regression test for that case. The latest run for commit aee45c7a1647d2553d95dbab7e7ff88e79ad7b88 is still in progress; verify it before marking the final version validated.
 - No Android device test of combat has been performed.
 - `main` remains untouched.
+
+
+## 39. Elemental reaction-to-combat integration — 2026-12-16
+
+### 39.1 Reaction resolution in combat
+
+Implemented on `feature/tertistopia-foundation`:
+- `godot/scripts/combat/combat_engine.gd` now accepts the reaction events emitted by `TetrisSession`, reads the attached catalogue definition (or resolves it by key), and calculates damage using the approved formula: `floor(B * A * P * M)`, with pair base 10, triple base 15, attack bonus multiplier, participating-piece multiplier, and catalogue multiplier.
+- Single-target reactions damage the leftmost living enemy. AoE reactions deal equal damage to every living enemy.
+- Reaction damage is applied before statuses. Status effects are applied only to surviving targets. Catalogue entries with explicitly leftmost-only AoE secondary effects restrict those effects to the leftmost survivor.
+- Slow and Skip use the existing shared counter-suppression token and Boss immunity. Attack Weaken uses the existing one-attack reduction. Healing and Shield use the combat foundation's max-HP percentage rules.
+- Burn deals 20% of the triggering reaction's final pre-affinity damage at the end of each of the next two player-piece settlements. Reapplication refreshes duration and retains the higher tick damage.
+- Reaction resolution returns a structured result containing damage, target IDs, surviving targets, status targets, and support effects, and emits `reaction_resolved`.
+
+### 39.2 Tetris/combat orchestration
+
+- Added `godot/scripts/combat/combat_encounter_session.gd` as a coordinator owning a Tetris session and combat engine.
+- It connects `TetrisSession.reactions_resolved` to combat reaction resolution, then connects `piece_locked` to the enemy settlement update. Since the Tetris session emits reaction results before the piece-lock signal, reaction damage and statuses resolve before enemy settlement counters advance.
+- The coordinator is a tested integration layer. The existing Tetris-only gameplay screen has not yet been replaced with a full encounter UI or populated with encounter-specific enemy stats; no arbitrary encounter values were added.
+
+### 39.3 Automated tests and validation
+
+- Added `godot/tests/test_reaction_combat.gd` and added it to `.github/workflows/godot-tests.yml`.
+- Coverage includes pair/triple formula, attack bonus and floor rounding, single-target selection, AoE damage, retargeting after enemy death, status only on surviving targets, Burn timing and refresh, healing, Shield, AoE status targeting exceptions, and Tetris-session-to-combat signal orchestration.
+- GitHub Actions validation for the latest integration commit is pending at the time of this handoff update. Do not mark this milestone CI-validated until the run for the latest source commit completes successfully.
+- This is CI validation only; no reaction/combat Android device test has been performed.
+- Keep `main` untouched.
