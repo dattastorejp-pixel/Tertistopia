@@ -1557,6 +1557,6 @@ This is the first combat foundation, not the completed battle system. The follow
 ### 38.4 Validation status
 
 - The prior reaction milestone is verified by GitHub Actions run 49757181059: Tetris core tests passed, reaction-engine tests passed, and Android ARM64 debug APK export succeeded.
-- The new combat foundation source and tests have been committed to the development branch. The Actions run for this combat implementation is pending verification; do not claim combat tests pass until its result is inspected.
+- The new combat foundation source and tests have been committed to the development branch. GitHub Actions run 49758657515 completed successfully: project import, Tetris core tests, reaction-engine tests, combat foundation tests, and Android ARM64 debug APK export all passed on commit f6ea22ec8c4ac08e22fdd11e2b2f36ca5674ef0f. Subsequent small corrections made Shield expire after the first attack even when its capacity is not fully used, and added a regression test for that case. The latest run for commit aee45c7a1647d2553d95dbab7e7ff88e79ad7b88 is still in progress; verify it before marking the final version validated.
 - No Android device test of combat has been performed.
 - `main` remains untouched.
