@@ -2,14 +2,19 @@ extends RefCounted
 
 signal updated
 signal piece_locked(piece_type: String, lines_cleared: int)
+signal reactions_resolved(reactions: Array)
 signal spawn_blocked
 
 const PieceData = preload("res://scripts/tetris/tetris_piece_data.gd")
 const BoardScript = preload("res://scripts/tetris/tetris_board.gd")
+const ReactionEngine = preload("res://scripts/tetris/elemental_reaction_engine.gd")
 
 const SPAWN_ORIGIN := Vector2i(3, 0)
 
 var board = BoardScript.new()
+var reaction_engine = ReactionEngine.new()
+var next_piece_id := 1
+var last_reactions: Array[Dictionary] = []
 var random := RandomNumberGenerator.new()
 var next_queue: Array[String] = []
 var active_piece_type := ""
@@ -127,8 +132,9 @@ func lock_active_piece() -> void:
 		return
 
 	var locked_type := active_piece_type
-	var cleared_lines := board.lock_piece(locked_type, active_origin, active_rotation)
-	if cleared_lines < 0:
+	var locked_piece_id := next_piece_id
+	next_piece_id += 1
+	if board.place_piece(locked_type, active_origin, active_rotation, locked_piece_id) < 0:
 		game_over = true
 		active_piece_type = ""
 		spawn_blocked.emit()
@@ -136,5 +142,11 @@ func lock_active_piece() -> void:
 		return
 
 	active_piece_type = ""
+	last_reactions = reaction_engine.resolve(board, locked_piece_id)
+	if not last_reactions.is_empty():
+		reactions_resolved.emit(last_reactions.duplicate(true))
+
+	# Chosen processing order: settle -> resolve all reactions -> clear lines.
+	var cleared_lines := board.clear_full_lines()
 	piece_locked.emit(locked_type, cleared_lines)
 	spawn_next_piece()
