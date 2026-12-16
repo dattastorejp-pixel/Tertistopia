@@ -1512,6 +1512,6 @@ The engine currently reports reaction events and marks board cells. It does **no
 ### 37.4 Immediate continuation
 
 1. Verify the new GitHub Actions run and correct any parser/test failures.
-2. Add a catalogue lookup resource that maps normalized reaction keys and piece counts to the 70 catalogue entries.
-3. Add explicit tests for line-clear ordering, gray-cell persistence after gravity/compaction, and all 70 catalogue keys.
-4. Integrate the reaction event stream with enemy combat only after the detection contract is stable.
+2. Catalogue lookup is now implemented in `godot/scripts/tetris/elemental_reaction_catalogue.gd` and attached to session reaction events.
+3. Tests now cover reaction-before-line-clear ordering, gray-cell persistence after row compaction, and all 70 catalogue definitions.
+4. Verify GitHub Actions results, then integrate the reaction event stream with enemy combat only after the detection contract is stable.
