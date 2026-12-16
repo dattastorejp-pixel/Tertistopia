@@ -5,7 +5,8 @@ class_name EncounterCatalogue
 # progression. HP and attack values are not production balance decisions.
 static func get_campaign(campaign_id: String) -> Array[Dictionary]:
 	if campaign_id != "prototype_gauntlet":
-		return []
+		var empty_campaign: Array[Dictionary] = []
+		return empty_campaign
 
 	return [
 		{
