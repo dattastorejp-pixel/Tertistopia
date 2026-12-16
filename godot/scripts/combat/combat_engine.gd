@@ -129,7 +129,7 @@ func apply_disabling_effect(enemy_id: int, duration_settlements: int) -> bool:
 
 func apply_attack_weaken(enemy_id: int) -> bool:
 	var enemy = get_enemy(enemy_id)
-	if enemy == null or enemy.enemy_type == "boss":
+	if enemy == null:
 		return false
 	enemy.attack_weakened = true
 	enemy_updated.emit(enemy_id)
@@ -172,7 +172,7 @@ func on_piece_settled() -> Array[Dictionary]:
 
 # One enemy attack action may contain several hits. Shield is consumed once
 # against the combined action, never once per hit.
-func apply_enemy_attack_action(enemy_id: int, damage_parts: Array[int]) -> Dictionary:
+func apply_enemy_attack_action(enemy_id: int, damage_parts: Array) -> Dictionary:
 	var total_damage := 0
 	for part in damage_parts:
 		total_damage += maxi(0, part)
