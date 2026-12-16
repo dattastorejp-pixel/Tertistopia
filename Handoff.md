@@ -1432,3 +1432,27 @@ These checks establish a first successful manual runtime validation of the curre
 - Preserve the existing foundation. Do not treat this manual smoke test as a substitute for the automated test or Android export/device-release validation.
 - Next, continue validation with the three-piece preview, ghost landing preview, all seven tetromino types, and gameplay layout/readability on the user's device. Record any issues before changing code.
 - Continue on `feature/tertistopia-foundation`; do not merge to or modify `main` without separate authorization.
+
+## 36. Additional Android Tetris preview and tetromino validation — 2026-12-16
+
+The user continued manual gameplay validation on the same Android Godot environment. The following are **user-reported device observations**, not automated test results.
+
+### 36.1 Verified manually on Android
+
+- The three-upcoming-piece preview displays correctly.
+- The ghost landing block/preview shows the projected landing position correctly.
+- The user observed all seven standard tetromino types during gameplay: I, O, T, S, Z, J, and L.
+
+### 36.2 Validation scope and remaining checks
+
+- These observations extend the manual runtime smoke test recorded in Section 35.
+- The checks confirm that the preview and ghost are visible and that all seven piece types appeared; they do not constitute exhaustive testing of every spawn position, rotation state, or random sequence.
+- Touchscreen control responsiveness/accidental-press behavior under extended gameplay and layout/readability across different landscape aspect ratios remain to be checked.
+- The automated/headless GDScript test, Android export/APK generation and signing, and standalone exported-app validation remain unverified.
+- Elemental reactions and combat remain unimplemented and were not part of this test.
+
+### 36.3 Continuation
+
+- Record the three-piece preview, ghost landing preview, and all seven tetromino appearances as manually passed on the user's Android device.
+- Continue with touchscreen responsiveness and landscape layout/readability checks before expanding gameplay systems.
+- Keep development on `feature/tertistopia-foundation`; do not merge to or modify `main` without separate authorization.
