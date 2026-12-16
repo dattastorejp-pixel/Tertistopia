@@ -37,24 +37,50 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Create temporary Android debug keystore
+      - name: Install matching Godot 4.3 Android export templates
         run: |
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" \
+            --output /tmp/godot-4.3-export-templates.tpz
+          unzip -oq /tmp/godot-4.3-export-templates.tpz -d /tmp/godot-4.3-export-templates
+          cp /tmp/godot-4.3-export-templates/templates/android_debug.apk "$TEMPLATE_DIR/"
+          cp /tmp/godot-4.3-export-templates/templates/android_release.apk "$TEMPLATE_DIR/"
+          cp /tmp/godot-4.3-export-templates/templates/android_source.zip "$TEMPLATE_DIR/"
+          printf '4.3.stable\n' > "$TEMPLATE_DIR/version.txt"
+      - name: Configure Android build environment
+        run: |
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+          test -x "$JAVA_HOME/bin/java"
+          test -x /usr/lib/android-sdk/platform-tools/adb
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          EOF
       - name: Import Godot project
         run: godot --headless --editor --path godot --quit
       - name: Export Android debug APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ '$' }}HOME/.android/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
-          mkdir -p build
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          mkdir -p godot/build
           godot --headless --path godot --export-debug "Android" build/Tertistopia-debug.apk
+          test -s godot/build/Tertistopia-debug.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Tertistopia-Android-debug
-          path: build/Tertistopia-debug.apk
+          path: godot/build/Tertistopia-debug.apk
           if-no-files-found: error
           retention-days: 14
