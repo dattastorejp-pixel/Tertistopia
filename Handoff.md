@@ -1456,3 +1456,14 @@ The user continued manual gameplay validation on the same Android Godot environm
 - Record the three-piece preview, ghost landing preview, and all seven tetromino appearances as manually passed on the user's Android device.
 - Continue with touchscreen responsiveness and landscape layout/readability checks before expanding gameplay systems.
 - Keep development on `feature/tertistopia-foundation`; do not merge to or modify `main` without separate authorization.
+
+### 36.4 Touchscreen multitouch validation — 2026-12-16
+
+The user completed additional manual touchscreen checks on the Android device. These are **user-reported device observations**, not automated test results.
+
+- Holding Left or Right while tapping Rotate works; the piece can move horizontally and rotate during the same interaction.
+- Holding Soft Drop while using Left/Right works.
+- Hard Drop behaves as expected in Tetris: it immediately drops and locks the current piece. Once the next piece appears, the controls respond normally; no freeze or lingering input lock was observed.
+- The tested combinations behaved normally. No multitouch control issue was reported.
+
+This completes the current manual touchscreen responsiveness/multitouch checks. It does not verify every possible simultaneous input combination, device, or screen aspect ratio. The remaining unverified items listed in Section 36.2—including automated/headless testing, Android export/APK validation, and other landscape aspect ratios—remain outstanding.
