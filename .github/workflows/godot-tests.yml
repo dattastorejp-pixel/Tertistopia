@@ -34,6 +34,8 @@ jobs:
         run: godot --headless --path godot --script res://tests/test_combat_foundation.gd
       - name: Run reaction-to-combat integration tests
         run: godot --headless --path godot --script res://tests/test_reaction_combat.gd
+      - name: Run battle screen integration tests
+        run: godot --headless --path godot --script res://tests/test_battle_screen.gd
 
   android-debug-apk:
     name: Export Android ARM64 debug APK
