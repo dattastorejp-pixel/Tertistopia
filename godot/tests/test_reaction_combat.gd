@@ -66,8 +66,17 @@ func _run() -> void:
 	# Status is not applied to an enemy defeated by the triggering reaction.
 	combat = CombatScript.new(100)
 	first_id = combat.add_enemy("Fragile", "normal", 5, 8)
-	combat.resolve_reaction_event(_reaction("Fire+Water", 2))
+	var defeated_result: Dictionary = combat.resolve_reaction_event(_reaction("Fire+Water", 2))
 	if not _expect(combat.get_enemy(first_id) == null, "fragile enemy is defeated"):
+		return
+	if not _expect(defeated_result["surviving_target_ids"].is_empty() and defeated_result["effect_target_ids"].is_empty(), "status is not applied after reaction damage defeats its target"):
+		return
+	combat = CombatScript.new(100)
+	first_id = combat.add_enemy("Survivor", "normal", 100, 8)
+	var burn_result: Dictionary = combat.resolve_reaction_event(_reaction("Fire+Water", 2))
+	if not _expect(burn_result["effect_target_ids"] == [first_id] and combat.get_enemy(first_id).burn_remaining_settlements == 2, "Burn applies to a surviving reaction target"):
+		return
+	if not _expect(combat.get_enemy(first_id).burn_damage == 2, "Burn tick is twenty percent of final reaction damage"):
 		return
 
 	# Burn refreshes for two future settlements and keeps the stronger tick.
