@@ -1399,3 +1399,36 @@ The user explicitly approved the following additional elemental-reaction rules. 
 4. **AoE reaction targeting:** A reaction explicitly defined as AoE may affect multiple enemies. Its exact area, damage distribution, and individual effects remain subject to the approved reaction catalogue and balance rules.
 
 These rules establish target order and the distinction between single-target and AoE reactions; they do not approve individual reaction names, effects, damage values, or multipliers. The previous Section 34.4 statements that the reaction default target and secondary candidate tie-breaks are unresolved are superseded by this section.
+
+
+## 35. First Android Godot runtime validation — 2026-12-16
+
+The user opened the native project in Godot on an Android device and manually ran the Tetris gameplay scene. The following results are **user-reported device observations**, not automated test results:
+
+### 35.1 Verified manually on Android
+
+- The project opens in Godot and the Tetris gameplay scene runs.
+- Left and Right movement work.
+- Clockwise rotation works.
+- Soft Drop and Hard Drop work.
+- Pieces lock into the board.
+- A completed horizontal line clears.
+- Remaining blocks above a cleared line fall downward correctly under normal Tetris line-clear behavior.
+- When the board can no longer accept a new piece, the **“BOARD BLOCKED”** message appears.
+- The user can press Back and start another game successfully.
+
+These checks establish a first successful manual runtime validation of the current Tetris prototype on the user's Android Godot environment. They do not establish that every piece/spawn edge case, aspect ratio, or device configuration has been tested.
+
+### 35.2 Still not verified
+
+- The automated/headless GDScript test at `godot/tests/test_tetris_core.gd` has not been run.
+- Android export, APK generation/signing, and installation as a standalone exported app have not been tested.
+- Runtime behavior on other screen sizes/aspect ratios has not been checked.
+- No elemental reaction or combat systems were tested; they remain unimplemented as described in Section 33.2.
+
+### 35.3 Continuation
+
+- The immediate editor/runtime smoke test on the user's Android device is now passed for the behaviors listed in 35.1.
+- Preserve the existing foundation. Do not treat this manual smoke test as a substitute for the automated test or Android export/device-release validation.
+- Next, continue validation with the three-piece preview, ghost landing preview, all seven tetromino types, and gameplay layout/readability on the user's device. Record any issues before changing code.
+- Continue on `feature/tertistopia-foundation`; do not merge to or modify `main` without separate authorization.
