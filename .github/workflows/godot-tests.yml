@@ -1,0 +1,32 @@
+name: Godot Core Tests
+
+on:
+  push:
+    branches:
+      - feature/tertistopia-foundation
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-tests.yml"
+  pull_request:
+    branches:
+      - feature/tertistopia-foundation
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  tetris-core:
+    name: Tetris core (Godot 4.3)
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Import Godot project
+        run: godot --headless --editor --path godot --quit
+
+      - name: Run Tetris core tests
+        run: godot --headless --path godot --script res://tests/test_tetris_core.gd
