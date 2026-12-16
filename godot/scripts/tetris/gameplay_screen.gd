@@ -4,12 +4,7 @@ const EncounterScript = preload("res://scripts/combat/combat_encounter_session.g
 const PieceData = preload("res://scripts/tetris/tetris_piece_data.gd")
 const BoardScript = preload("res://scripts/tetris/tetris_board.gd")
 
-# These values are a temporary screen-integration fixture, not the game's
-# canonical enemy balance or encounter table. Replace with approved encounter data.
-const PREVIEW_ENEMY_NAME := "Training Construct"
-const PREVIEW_ENEMY_TYPE := "normal"
-const PREVIEW_ENEMY_HP := 100
-const PREVIEW_ENEMY_ATTACK := 8
+const CAMPAIGN_ID := "prototype_gauntlet"
 
 @export var gravity_interval_seconds := 1.0
 @export var soft_drop_interval_seconds := 0.08
@@ -39,29 +34,21 @@ var battle_result := ""
 
 
 func _ready() -> void:
-	encounter = EncounterScript.new(100)
+	encounter = EncounterScript.new(100, CAMPAIGN_ID)
 	session = encounter.tetris_session
 	combat = encounter.combat_engine
-
-	# A single clearly-labelled training fixture lets the battle UI exercise
-	# real combat without inventing the production encounter balance table.
-	combat.add_enemy(
-		PREVIEW_ENEMY_NAME,
-		PREVIEW_ENEMY_TYPE,
-		PREVIEW_ENEMY_HP,
-		PREVIEW_ENEMY_ATTACK
-	)
 
 	session.updated.connect(queue_redraw)
 	session.piece_locked.connect(_on_piece_locked)
 	session.spawn_blocked.connect(_on_spawn_blocked)
 	encounter.reactions_processed.connect(_on_reactions_processed)
 	encounter.enemy_settlement_processed.connect(_on_enemy_settlement_processed)
+	encounter.encounter_advanced.connect(_on_encounter_advanced)
+	encounter.run_ended.connect(_on_run_ended)
 	combat.player_updated.connect(_on_player_updated)
 	combat.enemy_updated.connect(_on_enemy_updated)
 	combat.enemy_defeated.connect(_on_enemy_defeated)
 	combat.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
-	combat.run_ended.connect(_on_run_ended)
 
 	left_button.pressed.connect(_on_left_pressed)
 	right_button.pressed.connect(_on_right_pressed)
@@ -95,6 +82,16 @@ func _draw_battle_panels() -> void:
 	draw_string(font, Vector2(38, 80), "PLAYER", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#75DCEB"))
 	draw_string(font, Vector2(350, 80), "TETRIS BATTLE", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#75DCEB"))
 	draw_string(font, Vector2(620, 80), "ENEMY FORMATION", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#75DCEB"))
+	var current_encounter: Dictionary = encounter.get_current_encounter()
+	draw_string(
+		font,
+		Vector2(620, 151),
+		"WAVE %d / %d  •  %s" % [encounter.encounter_index + 1, encounter.campaign.size(), current_encounter.get("title", "")],
+		HORIZONTAL_ALIGNMENT_LEFT,
+		620,
+		16,
+		Color("#F5D58A")
+	)
 
 
 func _draw_player_panel() -> void:
@@ -376,6 +373,11 @@ func _on_enemy_attack_resolved(event: Dictionary) -> void:
 		event.get("player_damage", 0),
 		event.get("shield_absorbed", 0)
 	]
+	queue_redraw()
+
+
+func _on_encounter_advanced(encounter_index: int, encounter_count: int, encounter_title: String) -> void:
+	battle_message = "Wave %d / %d cleared. %s approaches." % [encounter_index, encounter_count, encounter_title]
 	queue_redraw()
 
 
