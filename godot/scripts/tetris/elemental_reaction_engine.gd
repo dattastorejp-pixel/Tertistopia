@@ -59,10 +59,10 @@ func _find_candidate(board: Object, new_piece_id: int, required_size: int) -> Di
 						return _make_candidate(board, [anchor_position, first_position, third_position])
 
 			for anchor_offset: Vector2i in NEIGHBOR_OFFSETS:
-				var third_position: Vector2i = anchor_position + anchor_offset
-				var third_cell := _cell_at(board, third_position)
-				if _is_third_piece(third_cell, new_piece_id, first_piece_id):
-					return _make_candidate(board, [anchor_position, first_position, third_position])
+				var anchor_third_position: Vector2i = anchor_position + anchor_offset
+				var anchor_third_cell := _cell_at(board, anchor_third_position)
+				if _is_third_piece(anchor_third_cell, new_piece_id, first_piece_id):
+					return _make_candidate(board, [anchor_position, first_position, anchor_third_position])
 
 	return {}
 
@@ -76,24 +76,34 @@ func _is_third_piece(cell: Dictionary, new_piece_id: int, first_piece_id: int) -
 
 func _make_candidate(board: Object, positions: Array[Vector2i]) -> Dictionary:
 	var piece_ids: Array[int] = []
-	var elements: Array[String] = []
+	var piece_elements: Array[String] = []
+	var unique_elements: Array[String] = []
 	for position: Vector2i in positions:
 		var cell: Dictionary = board.cells[position.y][position.x]
 		var piece_id := int(cell.get("piece_id", -1))
 		var element := str(cell.get("element", ""))
 		if not piece_ids.has(piece_id):
 			piece_ids.append(piece_id)
-		if not elements.has(element):
-			elements.append(element)
+		piece_elements.append(element)
+		if not unique_elements.has(element):
+			unique_elements.append(element)
 
-	var sorted_elements := elements.duplicate()
-	sorted_elements.sort()
+	unique_elements.sort()
+	var reaction_elements := unique_elements.duplicate()
+	# Same-element groups retain their piece count. Mixed two-element triples
+	# normalize to the corresponding two-element pair reaction.
+	if unique_elements.size() == 1:
+		reaction_elements.clear()
+		for _index in range(piece_ids.size()):
+			reaction_elements.append(unique_elements[0])
+
 	return {
 		"piece_count": piece_ids.size(),
 		"piece_ids": piece_ids,
 		"cells": positions,
-		"elements": sorted_elements,
-		"reaction_key": "+".join(sorted_elements),
+		"piece_elements": piece_elements,
+		"elements": unique_elements,
+		"reaction_key": "+".join(reaction_elements),
 	}
 
 
