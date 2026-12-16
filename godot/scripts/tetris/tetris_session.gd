@@ -8,6 +8,7 @@ signal spawn_blocked
 const PieceData = preload("res://scripts/tetris/tetris_piece_data.gd")
 const BoardScript = preload("res://scripts/tetris/tetris_board.gd")
 const ReactionEngine = preload("res://scripts/tetris/elemental_reaction_engine.gd")
+const ReactionCatalogue = preload("res://scripts/tetris/elemental_reaction_catalogue.gd")
 
 const SPAWN_ORIGIN := Vector2i(3, 0)
 
@@ -143,6 +144,10 @@ func lock_active_piece() -> void:
 
 	active_piece_type = ""
 	last_reactions = reaction_engine.resolve(board, locked_piece_id)
+	for reaction_index in range(last_reactions.size()):
+		var reaction_event: Dictionary = last_reactions[reaction_index]
+		reaction_event["definition"] = ReactionCatalogue.get_definition(str(reaction_event["reaction_key"]))
+		last_reactions[reaction_index] = reaction_event
 	if not last_reactions.is_empty():
 		reactions_resolved.emit(last_reactions.duplicate(true))
 
