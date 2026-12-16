@@ -1,21 +1,33 @@
 extends Control
 
-const SessionScript = preload("res://scripts/tetris/tetris_session.gd")
+const EncounterScript = preload("res://scripts/combat/combat_encounter_session.gd")
 const PieceData = preload("res://scripts/tetris/tetris_piece_data.gd")
 const BoardScript = preload("res://scripts/tetris/tetris_board.gd")
 
-# Prototype-only defaults. Difficulty-based values are not designed yet.
+# These values are a temporary screen-integration fixture, not the game's
+# canonical enemy balance or encounter table. Replace with approved encounter data.
+const PREVIEW_ENEMY_NAME := "Training Construct"
+const PREVIEW_ENEMY_TYPE := "normal"
+const PREVIEW_ENEMY_HP := 100
+const PREVIEW_ENEMY_ATTACK := 8
+
 @export var gravity_interval_seconds := 1.0
 @export var soft_drop_interval_seconds := 0.08
 
-const BOARD_ORIGIN := Vector2(500, 32)
-const CELL_SIZE := 24.0
-const PREVIEW_ORIGIN := Vector2(810, 110)
-const PREVIEW_CELL_SIZE := 17.0
+const BOARD_ORIGIN := Vector2(350, 74)
+const CELL_SIZE := 21.0
+const PREVIEW_CELL_SIZE := 15.0
+const ENEMY_CARD_ORIGIN := Vector2(620, 190)
+const ENEMY_CARD_SIZE := Vector2(145, 350)
+const ENEMY_CARD_GAP := 10.0
 
+var encounter
 var session
+var combat
 var last_clear_count := 0
-var blocked_spawn := false
+var battle_message := "Place pieces to trigger elemental reactions."
+var battle_finished := false
+var battle_result := ""
 
 @onready var gravity_timer: Timer = $GravityTimer
 @onready var left_button: Button = $LeftButton
@@ -27,10 +39,29 @@ var blocked_spawn := false
 
 
 func _ready() -> void:
-	session = SessionScript.new()
+	encounter = EncounterScript.new(100)
+	session = encounter.tetris_session
+	combat = encounter.combat_engine
+
+	# A single clearly-labelled training fixture lets the battle UI exercise
+	# real combat without inventing the production encounter balance table.
+	combat.add_enemy(
+		PREVIEW_ENEMY_NAME,
+		PREVIEW_ENEMY_TYPE,
+		PREVIEW_ENEMY_HP,
+		PREVIEW_ENEMY_ATTACK
+	)
+
 	session.updated.connect(queue_redraw)
 	session.piece_locked.connect(_on_piece_locked)
 	session.spawn_blocked.connect(_on_spawn_blocked)
+	encounter.reactions_processed.connect(_on_reactions_processed)
+	encounter.enemy_settlement_processed.connect(_on_enemy_settlement_processed)
+	combat.player_updated.connect(_on_player_updated)
+	combat.enemy_updated.connect(_on_enemy_updated)
+	combat.enemy_defeated.connect(_on_enemy_defeated)
+	combat.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
+	combat.run_ended.connect(_on_run_ended)
 
 	left_button.pressed.connect(_on_left_pressed)
 	right_button.pressed.connect(_on_right_pressed)
@@ -48,16 +79,67 @@ func _ready() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#080B18"))
+	_draw_battle_panels()
+	_draw_player_panel()
+	_draw_board()
+	_draw_preview_row()
+	_draw_enemy_formation()
+	_draw_battle_footer()
 
-	if session == null:
-		return
 
+func _draw_battle_panels() -> void:
+	draw_rect(Rect2(18, 54, 282, 548), Color("#111A2D"))
+	draw_rect(Rect2(330, 54, 250, 548), Color("#10182A"))
+	draw_rect(Rect2(600, 54, 662, 548), Color("#111A2D"))
+	var font := get_theme_default_font()
+	draw_string(font, Vector2(38, 80), "PLAYER", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#75DCEB"))
+	draw_string(font, Vector2(350, 80), "TETRIS BATTLE", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#75DCEB"))
+	draw_string(font, Vector2(620, 80), "ENEMY FORMATION", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#75DCEB"))
+
+
+func _draw_player_panel() -> void:
+	var font := get_theme_default_font()
+	draw_string(font, Vector2(40, 112), "Adventurer", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	_draw_bar(Rect2(40, 128, 238, 16), combat.player_hp, combat.player_max_hp, Color("#E45D70"))
+	draw_string(
+		font,
+		Vector2(40, 166),
+		"HP  %d / %d" % [combat.player_hp, combat.player_max_hp],
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		16,
+		Color("#F3DDE2")
+	)
+	if combat.player_shield > 0:
+		draw_string(font, Vector2(40, 190), "SHIELD  %d" % combat.player_shield, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#70C9FF"))
+
+	# Placeholder vector avatar: keeps the battle composition readable until
+	# character art and class-specific visuals are designed.
+	draw_circle(Vector2(158, 302), 55, Color("#263D5B"))
+	draw_circle(Vector2(158, 264), 29, Color("#E8C6A8"))
+	draw_rect(Rect2(123, 292, 70, 94), Color("#3C79A6"))
+	draw_colored_polygon(
+		PackedVector2Array([
+			Vector2(123, 310), Vector2(92, 386), Vector2(118, 398),
+			Vector2(144, 350), Vector2(158, 388), Vector2(173, 350),
+			Vector2(199, 398), Vector2(222, 386), Vector2(193, 310)
+		]),
+		Color("#315C7D")
+	)
+	draw_circle(Vector2(148, 262), 3, Color("#20202A"))
+	draw_circle(Vector2(168, 262), 3, Color("#20202A"))
+	draw_line(Vector2(149, 278), Vector2(167, 278), Color("#9B5F5A"), 2.0)
+	draw_string(font, Vector2(40, 455), "ATTACK BONUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#AAB8D0"))
+	draw_string(font, Vector2(40, 480), "%+d%%" % int(round(encounter.attack_bonus_percent)), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("#F5D58A"))
+	draw_string(font, Vector2(40, 548), "Tetris is your weapon.", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#B8C6DA"))
+
+
+func _draw_board() -> void:
 	var board_rect := Rect2(
 		BOARD_ORIGIN,
 		Vector2(BoardScript.WIDTH * CELL_SIZE, BoardScript.HEIGHT * CELL_SIZE)
 	)
-	draw_rect(board_rect, Color(0.04, 0.06, 0.13, 0.56))
-
+	draw_rect(board_rect, Color(0.035, 0.055, 0.10, 0.56))
 	for y in range(BoardScript.HEIGHT):
 		for x in range(BoardScript.WIDTH):
 			var tile_rect := Rect2(
@@ -71,8 +153,9 @@ func _draw() -> void:
 					tile_color = Color("#858A96")
 				else:
 					tile_color = PieceData.color_for(tile["piece_type"])
-				_draw_tile(tile_rect, tile_color)
-			draw_rect(tile_rect, Color(0.58, 0.64, 0.78, 0.28), false, 1.0)
+				draw_rect(tile_rect, tile_color)
+				draw_rect(tile_rect, tile_color.lightened(0.25), false, 1.0)
+			draw_rect(tile_rect, Color(0.62, 0.72, 0.88, 0.28), false, 1.0)
 
 	if not session.active_piece_type.is_empty():
 		var landing_origin: Vector2i = session.ghost_origin()
@@ -84,7 +167,6 @@ func _draw() -> void:
 					Vector2(CELL_SIZE, CELL_SIZE)
 				)
 				_draw_ghost_tile(ghost_rect, PieceData.color_for(session.active_piece_type))
-
 		for local_cell: Vector2i in session.active_cells():
 			var board_cell: Vector2i = session.active_origin + local_cell
 			if board_cell.y >= 0:
@@ -94,32 +176,123 @@ func _draw() -> void:
 				)
 				_draw_tile(active_rect, PieceData.color_for(session.active_piece_type))
 
-	var font: Font = get_theme_default_font()
-	draw_string(font, Vector2(810, 76), "NEXT", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
 
+func _draw_preview_row() -> void:
+	var font := get_theme_default_font()
+	draw_string(font, Vector2(620, 119), "NEXT", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#AAB8D0"))
 	var previews: Array = session.preview_types()
 	for preview_index in range(previews.size()):
 		var preview_type: String = previews[preview_index]
-		var preview_top := PREVIEW_ORIGIN + Vector2(0, preview_index * 145)
+		var preview_origin := Vector2(680 + preview_index * 170, 92)
+		draw_string(font, Vector2(preview_origin.x, 119), str(preview_index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#71839E"))
 		for local_cell: Vector2i in PieceData.cells_for(preview_type):
 			var preview_rect := Rect2(
-				preview_top + Vector2(local_cell.x * PREVIEW_CELL_SIZE, local_cell.y * PREVIEW_CELL_SIZE),
+				preview_origin + Vector2(local_cell.x * PREVIEW_CELL_SIZE, local_cell.y * PREVIEW_CELL_SIZE),
 				Vector2(PREVIEW_CELL_SIZE, PREVIEW_CELL_SIZE)
 			)
 			_draw_tile(preview_rect, PieceData.color_for(preview_type))
 
-	if last_clear_count > 0:
-		draw_string(font, Vector2(810, 570), "Last clear: %d" % last_clear_count, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#A8F0C6"))
 
-	if blocked_spawn:
-		draw_string(font, Vector2(500, 625), "BOARD BLOCKED", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#FF8585"))
-	else:
-		draw_string(font, Vector2(500, 625), "10 × 24  |  Hold disabled  |  Touch controls", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#B7C2D8"))
+func _draw_enemy_formation() -> void:
+	var font := get_theme_default_font()
+	if combat.enemies.is_empty():
+		draw_string(font, Vector2(650, 300), "All enemies defeated", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#9BE7B0"))
+		return
+
+	for index in range(combat.enemies.size()):
+		if index >= 4:
+			break
+		var enemy = combat.enemies[index]
+		var card_position := ENEMY_CARD_ORIGIN + Vector2(index * (ENEMY_CARD_SIZE.x + ENEMY_CARD_GAP), 0)
+		var card_rect := Rect2(card_position, ENEMY_CARD_SIZE)
+		draw_rect(card_rect, Color("#1B2940"))
+		draw_rect(card_rect, Color("#425776"), false, 2.0)
+		draw_string(font, card_position + Vector2(10, 27), enemy.display_name, HORIZONTAL_ALIGNMENT_LEFT, 124, 14, Color.WHITE)
+		draw_string(font, card_position + Vector2(10, 49), enemy.enemy_type.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#9FB6D4"))
+		_draw_enemy_avatar(card_position + Vector2(72, 132), enemy.enemy_type)
+		_draw_bar(
+			Rect2(card_position.x + 10, card_position.y + 190, 125, 13),
+			enemy.hp,
+			enemy.max_hp,
+			Color("#D95E6D")
+		)
+		draw_string(
+			font,
+			card_position + Vector2(10, 225),
+			"HP  %d / %d" % [enemy.hp, enemy.max_hp],
+			HORIZONTAL_ALIGNMENT_LEFT,
+			130,
+			12,
+			Color("#E4EAF4")
+		)
+		draw_string(
+			font,
+			card_position + Vector2(10, 262),
+			"ATTACK IN",
+			HORIZONTAL_ALIGNMENT_LEFT,
+			130,
+			11,
+			Color("#AAB8D0")
+		)
+		draw_string(
+			font,
+			card_position + Vector2(10, 286),
+			str(enemy.attack_counter),
+			HORIZONTAL_ALIGNMENT_LEFT,
+			130,
+			22,
+			Color("#F4D18A")
+		)
+		var statuses: Array[String] = []
+		if enemy.burn_remaining_settlements > 0:
+			statuses.append("BURN")
+		if enemy.counter_suppression_tokens > 0:
+			statuses.append("SLOW / SKIP")
+		if enemy.disabled_remaining_settlements > 0:
+			statuses.append("DISABLED")
+		if enemy.attack_weakened:
+			statuses.append("WEAKEN")
+		if not statuses.is_empty():
+			draw_string(font, card_position + Vector2(10, 324), ", ".join(statuses), HORIZONTAL_ALIGNMENT_LEFT, 130, 10, Color("#F0B978"))
+
+
+func _draw_enemy_avatar(center: Vector2, enemy_type: String) -> void:
+	var body_color := Color("#70A58B")
+	match enemy_type:
+		"elite":
+			body_color = Color("#B58AE0")
+		"mini_boss":
+			body_color = Color("#D18B53")
+		"boss":
+			body_color = Color("#D65F73")
+	draw_circle(center, 43, Color("#263750"))
+	draw_circle(center, 29, body_color)
+	draw_circle(center + Vector2(-10, -5), 4, Color("#111827"))
+	draw_circle(center + Vector2(10, -5), 4, Color("#111827"))
+	draw_line(center + Vector2(-9, 10), center + Vector2(9, 10), Color("#1C2433"), 3.0)
+	draw_line(center + Vector2(-17, -23), center + Vector2(-27, -36), body_color.lightened(0.2), 5.0)
+	draw_line(center + Vector2(17, -23), center + Vector2(27, -36), body_color.lightened(0.2), 5.0)
+
+
+func _draw_battle_footer() -> void:
+	var font := get_theme_default_font()
+	if last_clear_count > 0:
+		draw_string(font, Vector2(350, 610), "LAST LINE CLEAR: %d" % last_clear_count, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9BE7B0"))
+	draw_string(font, Vector2(620, 610), battle_message, HORIZONTAL_ALIGNMENT_LEFT, 630, 14, Color("#D5E0F0"))
+	if battle_finished:
+		var result_color := Color("#9BE7B0") if battle_result == "VICTORY" else Color("#FF8C98")
+		draw_string(font, Vector2(760, 580), battle_result, HORIZONTAL_ALIGNMENT_CENTER, 300, 28, result_color)
+
+
+func _draw_bar(rect: Rect2, current: int, maximum: int, fill_color: Color) -> void:
+	draw_rect(rect, Color("#30394A"))
+	var ratio := clampf(float(current) / float(maximum), 0.0, 1.0) if maximum > 0 else 0.0
+	draw_rect(Rect2(rect.position, Vector2(rect.size.x * ratio, rect.size.y)), fill_color)
 
 
 func _draw_tile(rect: Rect2, color: Color) -> void:
 	draw_rect(rect, color)
-	draw_rect(rect, color.lightened(0.28), false, 1.5)
+	draw_rect(rect, color.lightened(0.28), false, 1.0)
 
 
 func _draw_ghost_tile(rect: Rect2, color: Color) -> void:
@@ -132,29 +305,39 @@ func _draw_ghost_tile(rect: Rect2, color: Color) -> void:
 
 
 func _on_left_pressed() -> void:
-	session.try_move(Vector2i.LEFT)
+	if _can_play():
+		session.try_move(Vector2i.LEFT)
 
 
 func _on_right_pressed() -> void:
-	session.try_move(Vector2i.RIGHT)
+	if _can_play():
+		session.try_move(Vector2i.RIGHT)
 
 
 func _on_rotate_pressed() -> void:
-	session.try_rotate_clockwise()
+	if _can_play():
+		session.try_rotate_clockwise()
 
 
 func _on_soft_drop_down() -> void:
-	gravity_timer.wait_time = soft_drop_interval_seconds
-	gravity_timer.start()
+	if _can_play():
+		gravity_timer.wait_time = soft_drop_interval_seconds
+		gravity_timer.start()
 
 
 func _on_soft_drop_up() -> void:
-	gravity_timer.wait_time = gravity_interval_seconds
-	gravity_timer.start()
+	if not battle_finished:
+		gravity_timer.wait_time = gravity_interval_seconds
+		gravity_timer.start()
 
 
 func _on_hard_drop_pressed() -> void:
-	session.hard_drop()
+	if _can_play():
+		session.hard_drop()
+
+
+func _can_play() -> bool:
+	return not battle_finished and not session.game_over and not combat.run_over
 
 
 func _on_piece_locked(_piece_type: String, lines_cleared: int) -> void:
@@ -162,10 +345,64 @@ func _on_piece_locked(_piece_type: String, lines_cleared: int) -> void:
 	queue_redraw()
 
 
-func _on_spawn_blocked() -> void:
-	blocked_spawn = true
-	gravity_timer.stop()
+func _on_reactions_processed(results: Array) -> void:
+	for result: Dictionary in results:
+		if result.get("resolved", false):
+			battle_message = "%s  •  %d damage" % [result.get("reaction_name", "Reaction"), result.get("damage", 0)]
 	queue_redraw()
+
+
+func _on_enemy_settlement_processed(events: Array) -> void:
+	if not events.is_empty():
+		battle_message = "Enemy attack resolved."
+	queue_redraw()
+
+
+func _on_player_updated(_current_hp: int, _maximum_hp: int, _shield: int) -> void:
+	queue_redraw()
+
+
+func _on_enemy_updated(_enemy_id: int) -> void:
+	queue_redraw()
+
+
+func _on_enemy_defeated(enemy_id: int) -> void:
+	battle_message = "Enemy %d defeated." % enemy_id
+	queue_redraw()
+
+
+func _on_enemy_attack_resolved(event: Dictionary) -> void:
+	battle_message = "Enemy attack: %d damage  •  %d shield absorbed" % [
+		event.get("player_damage", 0),
+		event.get("shield_absorbed", 0)
+	]
+	queue_redraw()
+
+
+func _on_run_ended(victory: bool) -> void:
+	battle_finished = true
+	battle_result = "VICTORY" if victory else "DEFEAT"
+	battle_message = "Encounter complete." if victory else "Your HP reached zero."
+	gravity_timer.stop()
+	_set_combat_controls_enabled(false)
+	queue_redraw()
+
+
+func _on_spawn_blocked() -> void:
+	battle_finished = true
+	battle_result = "BOARD BLOCKED"
+	battle_message = "The Tetris board is blocked."
+	gravity_timer.stop()
+	_set_combat_controls_enabled(false)
+	queue_redraw()
+
+
+func _set_combat_controls_enabled(enabled: bool) -> void:
+	left_button.disabled = not enabled
+	right_button.disabled = not enabled
+	rotate_button.disabled = not enabled
+	soft_drop_button.disabled = not enabled
+	hard_drop_button.disabled = not enabled
 
 
 func _on_back_pressed() -> void:
