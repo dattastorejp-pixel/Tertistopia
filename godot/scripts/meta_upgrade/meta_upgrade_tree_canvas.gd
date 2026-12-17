@@ -8,17 +8,17 @@ const TreeLayout = preload("res://scripts/meta_upgrade/meta_upgrade_tree_layout.
 const Catalogue = preload("res://scripts/meta_upgrade/meta_upgrade_catalogue.gd")
 
 const BRANCH_ANGLES := {
-	"tides": -PI * 0.5,
-	"tempest": 0.0,
-	"ember": PI * 0.5,
-	"verdant": PI
+	"tides": -3.0 * PI / 4.0,
+	"tempest": -PI / 4.0,
+	"ember": PI / 4.0,
+	"verdant": 3.0 * PI / 4.0
 }
 const BRANCH_COLORS := {
-	"hub": Color("#C9A7FF"),
-	"tides": Color("#55BDEB"),
-	"tempest": Color("#8FD58B"),
-	"ember": Color("#F08A62"),
-	"verdant": Color("#B6D879")
+	"hub": Color("#D8CBB0"),
+	"tides": Color("#4CC9D8"),
+	"tempest": Color("#7AA6FF"),
+	"ember": Color("#FF7A45"),
+	"verdant": Color("#6FD672")
 }
 const BACKGROUND := Color("#090711")
 const PATH_DIM := Color("#51485F")
@@ -30,10 +30,14 @@ var _nodes_by_id: Dictionary = {}
 var _positions: Dictionary = {}
 var _depths: Dictionary = {}
 var _edges: Array = []
+var _clusters: Array = []
 var _tbd_nodes: Array = []
+var _highlight_chain: Dictionary = {}
 var _layout_errors: Array = []
 var _selected_id := ""
-var _zoom := 0.72
+var _zoom := 0.32
+const MIN_ZOOM := 0.16
+const MAX_ZOOM := 3.0
 var _offset := Vector2.ZERO
 var _dragging := false
 var _last_pointer := Vector2.ZERO
@@ -56,7 +60,7 @@ func set_catalogue(nodes: Array[Dictionary]) -> void:
 	for node in _nodes:
 		_nodes_by_id[str(node.get("id", ""))] = node
 	_build_positions()
-	_offset = size * 0.5
+	_fit_all_nodes()
 	queue_redraw()
 
 
@@ -77,11 +81,31 @@ func _build_positions() -> void:
 	_positions = layout.get("positions", {})
 	_depths = layout.get("depths", {})
 	_edges = layout.get("edges", [])
+	_clusters = layout.get("clusters", [])
 	_tbd_nodes = layout.get("tbd_nodes", [])
 	_layout_errors = layout.get("errors", [])
 	if not _layout_errors.is_empty():
 		for error in _layout_errors:
 			push_error("Meta Upgrade tree layout: %s" % error)
+
+
+func _fit_all_nodes() -> void:
+	if _positions.is_empty() or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var bounds := Rect2()
+	var first := true
+	for point_value in _positions.values():
+		var point: Vector2 = point_value
+		if first:
+			bounds = Rect2(point, Vector2.ZERO)
+			first = false
+		else:
+			bounds = bounds.expand(point)
+	bounds = bounds.grow(100.0)
+	var fit_x := size.x / maxf(bounds.size.x, 1.0)
+	var fit_y := size.y / maxf(bounds.size.y, 1.0)
+	_zoom = clampf(minf(fit_x, fit_y), MIN_ZOOM, 0.72)
+	_offset = size * 0.5 - bounds.get_center() * _zoom
 
 
 func _world_to_screen(point: Vector2) -> Vector2:
@@ -108,6 +132,7 @@ func _node_radius(node: Dictionary) -> float:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND, true)
 	_draw_background_detail()
+	_draw_cluster_halos()
 	_draw_connections()
 	_draw_nodes()
 
@@ -129,6 +154,35 @@ func _draw_background_detail() -> void:
 		y += spacing
 
 
+func _draw_cluster_halos() -> void:
+	for cluster in _clusters:
+		var center_world: Vector2 = cluster.get("center", Vector2.ZERO)
+		var center := _world_to_screen(center_world)
+		var radius := float(cluster.get("radius", 0.0)) * _zoom
+		if radius < 12.0 or center.x + radius < 0.0 or center.y + radius < 0.0 or center.x - radius > size.x or center.y - radius > size.y:
+			continue
+		var branch := _ui_branch(str(cluster.get("branch", "")))
+		var accent: Color = BRANCH_COLORS.get(branch, Color("#D8CBB0"))
+		draw_circle(center, radius, Color(accent, 0.025))
+		draw_arc(center, radius, 0.0, TAU, 64, Color(accent, 0.16), maxf(0.8, 1.2 * _zoom), true)
+		draw_arc(center, maxf(0.0, radius - 5.0 * _zoom), 0.0, TAU, 64, Color(accent, 0.07), 1.0, true)
+
+
+func _build_highlight_chain(node_id: String) -> void:
+	_highlight_chain.clear()
+	var pending: Array[String] = [node_id]
+	while not pending.is_empty():
+		var current_id := pending.pop_back()
+		if _highlight_chain.has(current_id) or not _nodes_by_id.has(current_id):
+			continue
+		_highlight_chain[current_id] = true
+		var current_node: Dictionary = _nodes_by_id[current_id]
+		for prerequisite_value in current_node.get("prerequisite_ids", []):
+			var prerequisite_id := str(prerequisite_value)
+			if _nodes_by_id.has(prerequisite_id):
+				pending.append(prerequisite_id)
+
+
 func _draw_connections() -> void:
 	# Draw only resolved prerequisite edges from the canonical catalogue.
 	for edge in _edges:
@@ -140,7 +194,10 @@ func _draw_connections() -> void:
 		var target: Vector2 = _world_to_screen(_positions[target_id])
 		var target_node: Dictionary = _nodes_by_id.get(target_id, {})
 		var edge_color: Color = BRANCH_COLORS.get(_ui_branch(str(target_node.get("branch", ""))), PATH_DIM)
-		draw_line(source, target, edge_color.darkened(0.28), maxf(1.0, 2.0 * _zoom), true)
+		var lit := _highlight_chain.has(source_id) and _highlight_chain.has(target_id)
+		var tint := edge_color if lit else edge_color.darkened(0.48)
+		var alpha := 0.92 if lit else 0.28
+		draw_line(source, target, Color(tint, alpha), maxf(1.0, (2.8 if lit else 1.3) * _zoom), true)
 
 	# An unresolved Hub prerequisite is shown as a dashed inward stub only.
 	# Independent roots have no upstream edge or stub.
@@ -205,6 +262,8 @@ func _draw_nodes() -> void:
 		else:
 			var glyph := "✦" if kind == "Repeatable" else "•"
 			draw_string(ThemeDB.fallback_font, center + Vector2(-4, 5), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, accent)
+		if _highlight_chain.has(node_id):
+			draw_arc(center, radius + 4.5, 0.0, TAU, 36, Color(accent.lightened(0.25), 0.72), 1.4, true)
 		if node_id == _selected_id:
 			draw_arc(center, radius + 9.0, 0.0, TAU, 48, Color("#FFF0BD"), 3.0, true)
 		if _zoom >= 0.82:
@@ -283,7 +342,7 @@ func _gui_input(event: InputEvent) -> void:
 			var points: Array = _touches.values()
 			var distance := Vector2(points[0]).distance_to(Vector2(points[1]))
 			if _pinch_distance > 0.0:
-				_zoom = clampf(_pinch_zoom * distance / _pinch_distance, 0.42, 1.8)
+				_zoom = clampf(_pinch_zoom * distance / _pinch_distance, MIN_ZOOM, MAX_ZOOM)
 				var midpoint := (Vector2(points[0]) + Vector2(points[1])) * 0.5
 				var anchor_world := _screen_to_world(_pinch_anchor)
 				_offset = midpoint - anchor_world * _zoom
@@ -296,12 +355,13 @@ func _gui_input(event: InputEvent) -> void:
 
 func _zoom_at(screen_point: Vector2, factor: float) -> void:
 	var before := _screen_to_world(screen_point)
-	_zoom = clampf(_zoom * factor, 0.42, 1.8)
+	_zoom = clampf(_zoom * factor, MIN_ZOOM, MAX_ZOOM)
 	_offset = screen_point - before * _zoom
 	queue_redraw()
 
 
 func _select(node: Dictionary) -> void:
 	_selected_id = str(node.get("id", ""))
+	_build_highlight_chain(_selected_id)
 	node_selected.emit(node.duplicate(true))
 	queue_redraw()
