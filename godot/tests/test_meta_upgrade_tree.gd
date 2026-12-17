@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Catalogue = preload("res://scripts/meta_upgrade/meta_upgrade_catalogue.gd")
+const TreeLayout = preload("res://scripts/meta_upgrade/meta_upgrade_tree_layout.gd")
 
 var failures: Array[String] = []
 
@@ -13,6 +14,68 @@ func _run() -> void:
 	_check(Catalogue.get_all_nodes().size() == 298, "Canonical catalogue contains 298 nodes")
 	_check(Catalogue.validate_catalogue().is_empty(), "All internal prerequisites resolve and graph is acyclic")
 	_check(Catalogue.get_branch_ids().size() == 5, "Hub plus four branches are present")
+
+	var all_nodes := Catalogue.get_all_nodes()
+	var layout: Dictionary = TreeLayout.build_layout(all_nodes)
+	_check(layout.get("errors", []).is_empty(), "Deterministic layout accepts the canonical prerequisite graph")
+	_check(layout.get("positions", {}).size() == 298, "Layout assigns a position to every catalogue node")
+	_check(layout.get("edges", []).size() == 322, "Layout emits exactly the 322 resolved prerequisite edges")
+	_check(layout.get("tbd_nodes", []).size() == 4, "Layout identifies exactly four unresolved Hub links")
+	_check(
+		[ "tidal_resilience", "tidal_ward", "ember_grasp", "green_thumb" ].all(func(id): return layout.tbd_nodes.has(id)),
+		"Only the four authoritative TBD nodes receive unresolved-link treatment"
+	)
+
+	var hub_roots: Array[String] = []
+	var hub_affinity_roots := 0
+	for node in all_nodes:
+		if str(node.get("branch", "")) != "central_hub":
+			continue
+		var resolved_prerequisites: Array = []
+		for prerequisite_id in node.get("prerequisite_ids", []):
+			if str(prerequisite_id) != "TBD (Central Hub)":
+				resolved_prerequisites.append(prerequisite_id)
+		if resolved_prerequisites.is_empty():
+			hub_roots.append(str(node.get("id", "")))
+			if str(node.get("node_type", "")) == "Repeatable":
+				hub_affinity_roots += 1
+	_check(hub_roots.size() == 15, "Central Hub contains exactly 15 independent roots")
+	_check(hub_affinity_roots == 7, "Seven isolated Affinity repeatables are included among the 15 Hub roots")
+	_check(hub_roots.size() - hub_affinity_roots == 8, "Central Hub has eight other independent roots")
+
+	for node in all_nodes:
+		var node_id := str(node.get("id", ""))
+		var node_branch := str(node.get("branch", ""))
+		_check(layout.positions.has(node_id), "%s has a deterministic map position" % node_id)
+		for prerequisite_value in node.get("prerequisite_ids", []):
+			var prerequisite_id := str(prerequisite_value)
+			if prerequisite_id == "TBD (Central Hub)":
+				continue
+			var prerequisite := Catalogue.get_node(prerequisite_id)
+			_check(
+				str(prerequisite.get("branch", "")) == node_branch,
+				"%s has no cross-branch prerequisite edge" % node_id
+			)
+			_check(
+				int(layout.depths.get(node_id, 0)) > int(layout.depths.get(prerequisite_id, -1)),
+				"%s is deeper than every resolved prerequisite" % node_id
+			)
+			_check(
+				Vector2(layout.positions[node_id]).length() > Vector2(layout.positions[prerequisite_id]).length(),
+				"%s is placed radially beyond its prerequisite" % node_id
+			)
+
+	for root_id in ["swift_flow", "quick_hands"]:
+		_check(not Catalogue.is_tbd_prerequisite(root_id), "%s is an independent Tempest root, not TBD" % root_id)
+		_check(Catalogue.get_node(root_id).get("prerequisite_ids", []).is_empty(), "%s has no upstream prerequisite" % root_id)
+
+	var repeated_layout: Dictionary = TreeLayout.build_layout(all_nodes)
+	for node in all_nodes:
+		var node_id := str(node.get("id", ""))
+		_check(
+			layout.positions[node_id].is_equal_approx(repeated_layout.positions[node_id]),
+			"%s receives the same position on repeated layout runs" % node_id
+		)
 	_check_branch("hub", 51)
 	_check_branch("tides", 57)
 	_check_branch("tempest", 57)
