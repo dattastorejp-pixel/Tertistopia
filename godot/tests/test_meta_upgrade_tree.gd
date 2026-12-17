@@ -89,10 +89,10 @@ func _run() -> void:
 		)
 
 	var fork_pairs := [
-		["basalt_bulwark", "living_spring", -PI * 0.5],
-		["storm_surge", "chrono_coil", 0.0],
-		["inferno_focus", "spark_discipline", PI * 0.5],
-		["golden_harvest", "eternal_roots", PI]
+		["basalt_bulwark", "living_spring", -3.0 * PI / 4.0],
+		["storm_surge", "chrono_coil", -PI / 4.0],
+		["inferno_focus", "spark_discipline", PI / 4.0],
+		["golden_harvest", "eternal_roots", 3.0 * PI / 4.0]
 	]
 	for pair in fork_pairs:
 		var fork_angles: Array[float] = []
