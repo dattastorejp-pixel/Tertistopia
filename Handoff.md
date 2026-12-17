@@ -1760,3 +1760,23 @@ Exclusive specialization is refundable. Choose one; purchasing it locks the comp
 - This section records approved design only. It does not mean the Meta Upgrade tree, purchase logic, currency integration, save persistence, refund logic, or tree UI has been implemented or tested.
 - This complete section supersedes older Handoff statements that exact Meta Upgrade node names, branch themes, effects, or Grand Keystone prerequisite lengths remain to be designed or approved, including the stale continuation notes in Sections 27.3, 33.5, and the unresolved-content wording in Section 34.6. Retain those older sections as historical records; use this Section 42 as the current authority for the full tree design.
 
+
+
+### 43. Meta Upgrade implementation architecture
+
+The implementation architecture is documented in `godot/docs/meta_upgrade_implementation_architecture.md` (commit `707713c29e535b30117fb56e7b8902f55f4890c6`).
+
+Architecture baseline:
+- One shared, data-driven Meta Upgrade system for Central Hub, Tides, Tempest, Ember and Verdant.
+- 298 approved design rows: Hub 51, Tides 57, Tempest 57, Ember 64, Verdant 69.
+- Separate responsibilities for node definitions/catalogue validation, player profile/persistence, transaction service, typed effect resolver, run/battle runtime and presentation-only UI.
+- Stable node IDs; save owned levels and specialization choices, not display names or derived effects.
+- Permanent currency only for Meta Upgrade purchases; run gold remains run-scoped.
+- Purchases/refunds must be transactional and persist successfully before ownership/balance changes become visible.
+- Costs remain TBD; no purchase path is enabled until owner-approved prices and cost curves exist.
+- Typed declarative effect definitions only; never execute effect-description prose as code.
+- Preserve distinct Shield operations, shared HP snapshots, timed-effect scopes, counter lifetimes and settlement event IDs.
+- A settlement barrier must defer campaign wave advancement until reactions, line clears and all settlement effects finish. Current source can load the next wave immediately on reaction defeat before the same piece's line clear; fix this before integrating event-driven Meta Upgrade effects.
+- Implementation sequence: catalogue reconciliation → profile/persistence → purchase/refund service → static effect snapshot → event-driven effects → UI and Android validation.
+- Architecture document is a technical baseline, not gameplay implementation. No purchase, save, currency or effect system was added by this documentation work.
+- `main` remains untouched; development branch only.
