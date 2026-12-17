@@ -2,18 +2,18 @@
 
 **Status:** Design reference; not implementation authorization.  
 **Branch:** `feature/tertistopia-foundation`  
-**Master schema:** One shared 10-column schema is used by Central Hub, Tides and Tempest. Every node appears once in the unified table below.
+**Master schema:** One shared 10-column schema is used by Central Hub, Tides, Tempest and Ember. Every node appears once in the unified table below.
 
 ## Canonical CSV schema
 
 The unified table below uses this one header: `node_id, branch, node_name, node_type, effect, prerequisite_ids, refundable, specialization_path, design_rationale, design_status`.
 
 - `node_id`: stable unique identifier.
-- `branch`: `central_hub`, `tides` or `tempest`.
+- `branch`: `central_hub`, `tides`, `tempest` or `ember`.
 - `node_name`, `node_type`, `effect`: approved node identity and behavior.
 - `prerequisite_ids`: semicolon-separated node IDs; `TBD (Central Hub)` means the external Hub connection is intentionally unresolved.
-- `refundable`: `true` only for the refundable exclusive fork choices in Tides and Tempest.
-- `specialization_path`: `none`, `basalt_bulwark`, `living_spring`, `storm_surge`, or `chrono_coil`.
+- `refundable`: `true` only for the refundable exclusive fork choices in Tides, Tempest and Ember.
+- `specialization_path`: `none`, `basalt_bulwark`, `living_spring`, `storm_surge`, `chrono_coil`, `inferno_focus` or `spark_discipline`.
 - `design_rationale`: implementation dependencies, timing/calculation rules, provisional status explanations, fork locks and balance warnings. This field preserves branch-specific detail without changing the shared schema.
 - `design_status`: `approved_original`, `approved_expansion`, `approved_existing`, `approved`, `proposed`, or `provisional`.
 
@@ -65,9 +65,45 @@ Tempest contains 2 prerequisites, 1 Grand Keystone, 12 shared-trunk/optional nod
 - Bonus-damage nodes do not recursively trigger reactions, statuses, or other bonus-damage nodes unless an effect explicitly says otherwise.
 - Costs are TBD; do not invent them.
 
+## Ember — 64 nodes
+
+**Status:** Owner-approved branch design. Ember contains 3 prerequisite nodes, 1 Grand Keystone, 18 shared post-Keystone nodes (including Inferno), 2 mutually exclusive refundable specialization choices, and 20 dependent nodes in each specialization.
+
+### Ember topology and fork rules
+
+- Prerequisite chain: \`ember_grasp\` → \`firelight\` → \`conflagration\` → \`ember_soul\`.
+- The shared post-Keystone spine is \`ember_soul\` → EM-01 → EM-03 → EM-06 → EM-10 → EM-14 → EM-17. Other shared nodes, including Inferno, remain optional to reaching either fork.
+- \`inferno_focus\` and \`spark_discipline\` both require EM-17. They are mutually exclusive and refundable for 100% of their purchase cost; each locks the opposite fork and its 20 dependent nodes.
+- Inferno Focus contains IF-01–IF-20. Spark Discipline contains SD-01–SD-20. Both specializations have two non-exclusive internal lanes; both lanes are required for their capstone according to the prerequisite graph.
+- The external Central Hub prerequisite for \`ember_grasp\` remains TBD/configurable. No Hub node ID is invented.
+
+### Ember-wide mechanics
+
+- **Inferno diminishing returns:** repeatable level L contributes \`6% * (0.90^(L - 1))\` percentage points to reaction \`attack_bonus_percent\`. Contributions from all owned levels are summed. Level 1 is 6%; level 2 is 5.4%; level 3 is 4.86%. Purchase costs remain TBD.
+- **Heat:** battle-scoped resource with a maximum of 5 charges; resets at battle end. IF-01 grants 1 per reaction; IF-10 grants 1 per reaction-triggering settlement; IF-12 grants 1 per Burn tick per enemy; IF-15 grants up to 2 at each Wave 2+ start. IF-04 consumes all 5 once per battle when its trigger is met. IF-13 uses current Heat for line-clear damage; IF-16 checks Heat without consuming it.
+- **Timed damage buffs:** EM-13, IF-02, IF-10 and IF-15 each own an independent gameplay-time timer. Retriggering refreshes that source to its full duration rather than creating duplicate timers. Timers pause while gameplay is paused or suspended and clear at battle end. Different active reaction-damage bonuses stack additively within reaction attack bonus A. Their effects do not mutate base stats.
+- **Settlement boundary:** finish all effects from a player piece settlement before advancing the campaign or initializing the next wave. Preserve placement → reaction resolution → line clearing. Single-settlement buffs are consumed at the end of their specified next settlement even if their qualifying event does not occur.
+- **Bonus damage:** resolve as separate post-origin damage events after the originating damage/status and required formation compaction. Ember bonus damage does not recursively trigger reactions, statuses or other bonus-damage nodes. Leftmost-target effects select from surviving enemies after compaction; AoE effects use the surviving target set defined for that event.
+- **IF-07 Scorching Gale:** Wind (S) reactions gain +12 percentage points to reaction attack bonus and apply a separate 10% next-attack reduction (factor 0.90) to hit enemies. Existing Attack Weaken remains 25% (factor 0.75). If both affect the same enemy attack, calculate \`floor(base_attack_damage * 0.75 * 0.90)\`; floor once after both enemy-side percentage reductions, then apply player-side flat DR, Shield and HP resolution. Both effects are consumed after that enemy's next attack action. IF-07 does not suppress counters and refreshes without stacking.
+- **IF-14 Entropy Syphon:** +7 bonus damage once per surviving enemy that received Burn, Slow, Skip or Attack Weaken from that reaction event. For AoE, each qualifying surviving target receives one event; for single-target, only the surviving status recipient qualifies. Resolve after status application and formation compaction; no recursion.
+- **SD-09 Chain Breaker:** on a reaction critical hit against a non-boss enemy already holding a pending Slow/Skip suppression token, refresh that existing token once without stacking. It creates no new token or status, and preserves full Boss immunity and the existing shared single-token rule.
+- **Critical hits (provisional pending implementation-level specification):** baseline critical multiplier is 1.5. Add all applicable critical-damage percentage bonuses as percentage points: \`crit_multiplier = 1.5 + (sum(crit_damage_bonus_pct) / 100)\`. Calculate and floor the event's base damage first. Roll once per damage event against additive critical chance clamped to 0–100%; an AoE event shares one critical result across all targets. On a critical hit, calculate \`floor(base_event_damage * crit_multiplier)\`, then apply downstream enemy resistance/weakness/affinity. Critical hits do not recursively trigger critical rolls or bonus-damage chains. This formula is approved design but remains provisional until the critical-hit system's implementation-level contract is finalized.
+- **Critical-hit scope:** chance bonuses sum additively within their applicable reaction, line-clear or general scope; critical-damage bonuses sum additively. The single event roll applies consistently to all targets of an AoE event.
+- **Pause and battle lifecycle:** all Ember timed buffs use gameplay time and pause on pause/suspension. Heat and battle-wide counters reset at battle end; wave-scoped triggers follow their specified wave boundaries.
+- **Shield:** flat Ember grants (EM-09, IF-08, SD-14) are absolute flat amounts and follow standard expiration after the next single enemy attack action. They are not Max-HP percentages, reaction-base percentage bonuses or current-Shield amplification.
+
+### Ember validation snapshot
+
+- 64 unique IDs: 3 prerequisites, 1 Grand Keystone, 18 shared post-Keystone nodes, 2 exclusive forks, 20 Inferno Focus nodes and 20 Spark Discipline nodes.
+- The shared spine reaches both fork choices; optional shared nodes do not block fork access.
+- Forks are mutually exclusive and refundable; internal specialization lanes converge at their respective capstones.
+- The approved Inferno formula and corrected IF-07 stacking, IF-14 target count, SD-09 token behavior, timed-buff rules and critical-hit formula are recorded above.
+- Critical-hit implementation remains provisional. All node costs remain TBD.
+- Design only: no Ember gameplay code, purchase integration, persistence, refunds, CI validation or Android testing is claimed.
+
 ## Unified canonical node table
 
-This is the single source-of-truth data table for all current branches. Rows are grouped by branch in this order: Central Hub, Tides, Tempest. The 10-column header appears once. Keep branch-specific mechanics and implementation notes in the detail sections above; do not create separate branch CSV tables.
+This is the single source-of-truth data table for all current branches. Rows are grouped by branch in this order: Central Hub, Tides, Tempest, Ember. The 10-column header appears once. Keep branch-specific mechanics and implementation notes in the detail sections above; do not create separate branch CSV tables.
 
 ```csv
 node_id,branch,node_name,node_type,effect,prerequisite_ids,refundable,specialization_path,design_rationale,design_status
@@ -236,6 +272,70 @@ CC-17,tempest,Epoch Governor,Single,"Reduce falling speed by 8% and grant +12% l
 CC-18,tempest,Apex Chronometer,Single,"Immediately before Wave 2+ enemies are initialized, grant +8 flat Shield for the next single enemy attack action.",CC-16,false,chrono_coil,"Tier 4 Lane B completion; pre-wave initialization hook.",proposed
 CC-19,tempest,Heart of the Coil,Single,"+15% line-clear damage and reduce falling speed by 8% while the no-active-counter condition is true.",CC-17;CC-18,false,chrono_coil,Requires both Tier 3 lanes completed.,proposed
 CC-20,tempest,Capstone: Sovereign Chronos,Single,"At each new wave after Wave 1, apply one Slow/Skip suppression token to all living non-boss enemies and grant +10 flat Shield for the next single enemy attack; while the no-active-counter condition is true, line clears resolve 12% faster.",CC-19,false,chrono_coil,Capstone; wave transition and Shield expiry use shared rules.,proposed
+ember_grasp,ember,Ember Grasp,Single,+10% reaction damage.,TBD (Central Hub),false,none,Approved original Ember prerequisite; external Hub connection remains unresolved.,approved_existing
+firelight,ember,Firelight,Single,+10% reaction damage and +5% critical-hit chance.,ember_grasp,false,none,Approved original Ember prerequisite; critical-hit system remains provisional.,approved_existing
+conflagration,ember,Conflagration,Single,+10% line-clear damage.,firelight,false,none,Approved original Ember prerequisite.,approved_existing
+ember_soul,ember,Ember Soul,Grand Keystone,+30% reaction damage and +20% line-clear damage.,conflagration,false,none,Approved original Ember Grand Keystone.,approved_existing
+inferno,ember,Inferno,Repeatable,"Level L grants 6% * (0.90^(L - 1)) percentage points to reaction attack_bonus_percent; level 1 is 6%, level 2 is 5.4%, level 3 is 4.86%.",ember_soul,false,none,Exact diminishing-return formula approved; purchase costs remain TBD.,approved_existing
+EM-01,ember,Kindled Spine,Single,+8% reaction damage.,ember_soul,false,none,Shared post-Keystone node.,approved
+EM-02,ember,Pyroclastic Ash,Single,"When a settlement triggers at least one reaction, deal +4 bonus damage to the leftmost surviving enemy once per settlement.",ember_soul,false,none,Separate non-recursive bonus-damage event.,approved
+EM-03,ember,Chaos Spark,Single,Reactions involving at least one Chaos or Fire participant gain +8% reaction damage.,EM-01,false,none,Element-qualified reaction attack bonus.,approved
+EM-04,ember,Cinder Step,Single,"When a settlement clears at least one line and triggers no reaction, grant +8% line-clear damage to the next settlement only; consume at that settlement's end regardless of whether it clears a line.",EM-01,false,none,Single-settlement buff; refreshes rather than stacks.,approved
+EM-05,ember,Scorched Rhythm,Single,Every fourth line-clear settlement in a battle deals +10 bonus AoE damage to all living enemies.,inferno,false,none,Battle-wide line-clear settlement counter; non-recursive bonus damage.,approved
+EM-06,ember,Blazing Chain,Single,"When a settlement resolves two or more reactions, each reaction after the first gains +10% reaction damage.",EM-03,false,none,Evaluated per reaction during the same settlement; preserve reaction order.,approved
+EM-07,ember,Volcanic Core,Single,+12% line-clear damage.,EM-02,false,none,Shared post-Keystone node.,approved
+EM-08,ember,Combustion Pulse,Single,"When a reaction applies Burn, deal +5 bonus damage to the burned target.",EM-04,false,none,Separate non-recursive bonus damage after status application.,approved
+EM-09,ember,Ashen Ward,Single,"When a settlement triggers a reaction and clears at least one line, grant +5 flat Shield once for that settlement; Shield expires after the next single enemy attack action.",EM-05,false,none,Flat Shield grant; standard single-attack expiration.,approved
+EM-10,ember,Flare Conduit,Single,+10% reaction damage and +10% line-clear damage.,EM-06,false,none,Shared damage modifiers.,approved
+EM-11,ember,Ember Resonance,Single,"While the player has an active timed buff or Shield, gain +8% line-clear damage.",EM-07,false,none,Condition checked for the line-clear damage event.,provisional
+EM-12,ember,Rift Ignition,Single,"When a reaction hits an enemy already affected by Burn, Slow, Skip or Attack Weaken, deal +6 bonus damage to that enemy.",EM-08,false,none,Separate non-recursive bonus damage; evaluate existing status at reaction hit.,approved
+EM-13,ember,Smoldering Surge,Single,"When a settlement clears at least three lines, gain +12% reaction damage for 8 gameplay-time seconds; pause while paused or suspended, refresh this source's timer on retrigger, and clear at battle end.",EM-09,false,none,Independent source timer; stacks additively with other active reaction damage modifiers.,approved
+EM-14,ember,Crucible Edge,Single,+12% line-clear damage.,EM-10,false,none,Shared post-Keystone node.,approved
+EM-15,ember,Pyre Catalyst,Single,"When a single-target reaction deals damage, deal +6 bonus damage to the leftmost living enemy after the reaction damage and formation compaction.",EM-11,false,none,Separate non-recursive bonus damage; target selected after compaction.,approved
+EM-16,ember,Obsidian Ember,Single,+8% reaction damage and +5% critical-hit chance.,EM-12,false,none,Critical-hit system remains provisional.,provisional
+EM-17,ember,Thermal Gate,Single,+10% reaction damage and +10% line-clear damage.,EM-14,false,none,Mandatory shared-spine node before either specialization fork.,approved
+inferno_focus,ember,Inferno Focus,Exclusive Fork,+25% reaction damage; locks Spark Discipline and its dependent path.,EM-17,true,inferno_focus,Refundable specialization choice; opposite specialization is locked.,approved_existing
+spark_discipline,ember,Spark Discipline,Exclusive Fork,+15% critical-hit chance; locks Inferno Focus and its dependent path.,EM-17,true,spark_discipline,Refundable specialization choice; opposite specialization is locked; critical-hit system remains provisional.,approved_existing
+IF-01,ember,Hellfire Mantle,Single,+15% reaction damage; each reaction grants 1 Heat charge up to 5; Heat resets at battle end.,inferno_focus,false,inferno_focus,Battle-scoped Heat tracker; generation occurs per reaction event.,approved
+IF-02,ember,Wildfire Surge,Single,"Spending or consuming Heat grants +12% reaction damage for 6 gameplay-time seconds; pause while paused or suspended, refresh this source timer on retrigger, and clear at battle end.",IF-01,false,inferno_focus,Independent source timer; additive with other active reaction damage modifiers.,approved
+IF-03,ember,Chaos Detonation,Single,AoE reactions gain +12% reaction damage.,IF-01,false,inferno_focus,AoE reaction modifier.,approved
+IF-04,ember,Thermal Overload,Single,"At 5 Heat, the next reaction consumes all 5 Heat and deals +20 bonus AoE damage once per battle.",IF-02,false,inferno_focus,Once-per-battle trigger; separate non-recursive bonus damage.,approved
+IF-05,ember,Chaotic Flux,Single,Reactions with at least two distinct participating elements gain +10% reaction damage.,IF-03,false,inferno_focus,Checks distinct participating elements in that reaction event.,approved
+IF-06,ember,Furnace Core,Single,+15% reaction damage and +10% line-clear damage.,IF-04;IF-05,false,inferno_focus,Requires both Tier 1 specialization lanes.,approved
+IF-07,ember,Scorching Gale,Single,Reactions using a Wind (S) piece gain +12% reaction damage and apply a separate 10% next-attack damage reduction to hit enemies for their next single enemy attack action; multiply sequentially with Attack Weaken's 25% reduction and floor once after combined enemy-side percentage reductions.,IF-06,false,inferno_focus,"Distinct factor 0.90; Attack Weaken factor 0.75; combined base * 0.75 * 0.90, then floor before player-side DR/Shield. Refresh without stacking; consume on that enemy's next attack; no counter suppression.",approved
+IF-08,ember,Molten Slag,Single,A reaction involving Earth (O) gains +12% reaction damage and grants +6 flat Shield; Shield expires after the next single enemy attack action.,IF-07,false,inferno_focus,Flat Shield grant; standard single-attack expiration.,approved
+IF-09,ember,Eruptive Maw,Single,"When a reaction defeats an enemy, deal +10 bonus damage to the leftmost surviving enemy for each enemy defeated by that reaction.",IF-08,false,inferno_focus,Resolve after reaction damage and formation compaction; non-recursive.,approved
+IF-10,ember,Rift Conduit,Single,"When a piece settlement triggers a reaction, gain 1 Heat up to 5 and +8% reaction damage for 6 gameplay-time seconds; pause while paused or suspended, refresh this source timer on retrigger, and clear at battle end.",IF-06,false,inferno_focus,Heat is granted once per reaction-triggering settlement; independent source timer stacks additively with other reaction damage modifiers.,approved
+IF-11,ember,Abyssal Spark,Single,Reactions with catalogue multiplier M >= 1.50 gain +15% reaction damage.,IF-10,false,inferno_focus,Checks the reaction catalogue multiplier.,approved
+IF-12,ember,Volatile Feedback,Single,Each Burn tick dealt to each enemy grants 1 Heat up to 5.,IF-11,false,inferno_focus,Heat gain is per enemy Burn tick; battle-scoped cap 5.,approved
+IF-13,ember,Blaze Tempo,Single,"Gain +4% line-clear damage per active Heat charge, up to +20%.",IF-07,false,inferno_focus,Uses current Heat count; Heat cap is 5.,approved
+IF-14,ember,Entropy Syphon,Single,"When a reaction applies Burn, Slow, Skip or Attack Weaken, deal +7 bonus damage once to each surviving enemy that received a status in that reaction event.",IF-10,false,inferno_focus,"After reaction damage, status application and formation compaction; once per qualifying surviving target; no recursion.",approved
+IF-15,ember,Infernal Cascade,Single,"At the start of each new wave after Wave 1, gain 2 Heat up to 5 and +15% reaction damage for 8 gameplay-time seconds; pause while paused or suspended, refresh this source timer on retrigger, and clear at battle end.",IF-09;IF-13,false,inferno_focus,Triggers after prior settlement boundary and before new-wave enemy initialization; independent timer stacks additively.,approved
+IF-16,ember,Cataclysmic Coil,Single,"When a settlement clears at least two lines while holding at least 3 Heat, deal +14 bonus AoE damage.",IF-12;IF-14,false,inferno_focus,Checks Heat at the defined settlement event; separate non-recursive bonus damage; does not consume Heat.,approved
+IF-17,ember,Searing Dominion,Single,+18% reaction damage and +10% line-clear damage.,IF-09,false,inferno_focus,Specialization branch node.,approved
+IF-18,ember,Void Singularity,Single,+18% reaction damage; each reaction on a newly settled piece deals +8 bonus damage to the leftmost surviving enemy.,IF-12,false,inferno_focus,Bonus damage once per reaction event; target selected after formation compaction; non-recursive.,approved
+IF-19,ember,Heart of the Inferno,Single,+20% reaction damage and +15% line-clear damage.,IF-17;IF-18,false,inferno_focus,Requires both specialization sub-lanes.,approved
+IF-20,ember,Capstone: Cataclysmic Inferno,Single,"+25% reaction damage; when a settlement clears at least one line and triggers a reaction, deal +18 bonus AoE damage.",IF-19,false,inferno_focus,Capstone; separate non-recursive bonus damage.,approved
+SD-01,ember,Precision Edge,Single,+10% critical-hit chance and +15% critical damage.,spark_discipline,false,spark_discipline,Critical-hit system provisional; chance and damage bonuses are additive within applicable scope.,provisional
+SD-02,ember,Aimed Strike,Single,+8% critical-hit chance for reaction damage events.,SD-01,false,spark_discipline,Critical-hit system provisional.,provisional
+SD-03,ember,Calculated Cleave,Single,+8% critical-hit chance for line-clear damage events.,SD-01,false,spark_discipline,Critical-hit system provisional.,provisional
+SD-04,ember,Deadeye Focus,Single,"A reaction critical hit grants +10% critical-hit chance for 6 gameplay-time seconds; pause while paused or suspended, refresh this source timer on retrigger, and clear at battle end.",SD-02,false,spark_discipline,Critical-hit and timed-buff systems provisional.,provisional
+SD-05,ember,Razor Tempo,Single,"When a settlement clears at least two lines, grant +12% critical-hit chance to the next settlement's line-clear damage only; consume at that settlement's end regardless of whether it clears a line.",SD-03,false,spark_discipline,Single-settlement buff; critical-hit system provisional.,provisional
+SD-06,ember,Disciplined Sight,Single,+10% critical-hit chance and +20% critical damage.,SD-04;SD-05,false,spark_discipline,Critical-hit system provisional; requires both sub-lanes.,provisional
+SD-07,ember,Sparked Volley,Single,A reaction critical hit deals +6 bonus damage to the leftmost surviving enemy.,SD-06,false,spark_discipline,Separate non-recursive bonus damage; critical-hit system provisional.,provisional
+SD-08,ember,Lethal Arc,Single,A reaction critical hit gains +25% critical damage.,SD-07,false,spark_discipline,Critical-hit system provisional.,provisional
+SD-09,ember,Chain Breaker,Single,"When a reaction critically hits a non-boss enemy that already has a pending Slow or Skip suppression token, refresh that existing token without stacking; no new status or token type is created.",SD-08,false,spark_discipline,"Preserves the shared single-token, non-stacking Slow/Skip rule and full Boss immunity; critical-hit system provisional.",provisional
+SD-10,ember,Severing Line,Single,A line-clear critical hit gains +25% critical damage.,SD-09,false,spark_discipline,Critical-hit system provisional.,provisional
+SD-11,ember,Keen Opening,Single,The first line-clear damage event in each wave gains +20% critical-hit chance.,SD-10,false,spark_discipline,Wave-scoped trigger; critical-hit system provisional.,provisional
+SD-12,ember,Shattering Edge,Single,A line-clear critical hit deals +8 bonus damage to the leftmost surviving enemy.,SD-11,false,spark_discipline,Separate non-recursive bonus damage; critical-hit system provisional.,provisional
+SD-13,ember,Focused Breath,Single,A settlement with no critical hit grants +10% critical-hit chance to the next settlement; consume at that next settlement's end regardless of whether it crits.,SD-12,false,spark_discipline,Single-settlement buff; critical-hit system provisional.,provisional
+SD-14,ember,Crimson Spark,Single,"When a critical hit occurs while the player has Shield, grant +5 flat Shield once per settlement; Shield expires after the next single enemy attack action.",SD-13,false,spark_discipline,Flat Shield grant; critical-hit system provisional.,provisional
+SD-15,ember,Storm-Forged Eye,Single,"While a timed buff is active, critical hits gain +20% critical damage.",SD-14,false,spark_discipline,Critical-hit and timed-buff systems provisional.,provisional
+SD-16,ember,Executioner's Cadence,Single,Every fifth critical hit in a battle deals +16 bonus AoE damage.,SD-15,false,spark_discipline,Battle-wide critical-hit counter; separate non-recursive bonus damage.,provisional
+SD-17,ember,Grandmaster's Aim,Single,+12% critical-hit chance and +20% critical damage.,SD-16,false,spark_discipline,Critical-hit system provisional.,provisional
+SD-18,ember,Sundering Strike,Single,+15% line-clear damage and +20% line-clear critical damage.,SD-17,false,spark_discipline,Critical-hit system provisional.,provisional
+SD-19,ember,Heart of the Spark,Single,"+15% critical-hit chance, +25% critical damage and +15% line-clear damage.",SD-17;SD-18,false,spark_discipline,Requires both specialization sub-lanes; critical-hit system provisional.,provisional
+SD-20,ember,Capstone: Sovereign Spark,Single,Critical hits gain +35% critical damage; each reaction or line-clear critical hit deals +15 bonus AoE damage.,SD-19,false,spark_discipline,Critical-hit system provisional; bonus damage is non-recursive.,provisional
 ```
 
 ## Unified validation snapshot
@@ -243,9 +343,10 @@ CC-20,tempest,Capstone: Sovereign Chronos,Single,"At each new wave after Wave 1,
 - Central Hub: 51 nodes (44 core upgrades plus 7 standalone Tetromino Affinity upgrades).
 - Tides: 57 nodes.
 - Tempest: 57 nodes.
-- **Total: 165 nodes across 3 branches.**
-- One shared header and 10 columns; all 165 node IDs are unique.
-- Branch order in the table: Central Hub → Tides → Tempest.
+- Ember: 64 nodes (3 prerequisites, 1 Grand Keystone, 18 shared post-Keystone nodes, 2 exclusive forks and 20 nodes in each specialization).
+- **Total: 229 nodes across 4 documented branches.**
+- One shared header and 10 columns; all 229 node IDs are unique.
+- Branch order in the table: Central Hub → Tides → Tempest → Ember.
 - This document records design only. It does not claim Godot implementation, gameplay integration, CI validation, or Android testing.
 
 
@@ -253,35 +354,3 @@ CC-20,tempest,Capstone: Sovereign Chronos,Single,"At each new wave after Wave 1,
 ## Companion gameplay specification
 
 See [meta_upgrade_gameplay_spec.md](meta_upgrade_gameplay_spec.md) for shared purchase, currency, prerequisite, specialization, refund, persistence, effect-integration, UI, validation and AI/developer handoff rules. Read both documents together; the node catalogue remains authoritative for individual node definitions.
-
-
-
-## Tempest — 57 nodes
-
-**Status:** Owner-reviewed design catalogue. This section records the complete Tempest node set using the same 10-column schema as Central Hub and Tides. The three Storm Surge decisions are owner-approved. SS-12's replacement effect remains TBD pending completion of the full node set.
-
-Tempest contains 2 prerequisites, 1 Grand Keystone, 12 shared-trunk/optional nodes (including Gale), 2 mutually exclusive refundable specialization choices, and 20 dependent nodes in each specialization. The external Central Hub prerequisite links for Swift Flow and Quick Hands remain unresolved; no Hub IDs are invented.
-
-### Tempest-wide rules
-
-- Storm Surge's damage bonus applies to **both reaction damage and line-clear damage**.
-- Storm Surge has **unlimited stacks**. No base maximum stack cap exists.
-- Each stack has its own independent 10-second gameplay-time timer. Timers pause while gameplay is paused or suspended.
-- Unexpired stacks and timers persist across wave transitions. All stacks/timers clear at battle end.
-- Base Storm Surge grants one stack per player settlement that clears at least one line; clearing multiple lines in one settlement still grants one base stack.
-- SS-01 changes the bonus from +5% to +7% per active stack, applying to both damage scopes.
-- SS-12 Surge Capacitor's former +2 maximum-stack-cap effect is obsolete. Keep its ID, name, lane position and prerequisite; replacement effect is TBD. It must not impose a cap.
-- The settlement-resolution boundary applies: all effects caused by a player piece settlement finish before wave progression or next-wave enemy initialization. Preserve reaction-before-line-clear order.
-- All flat Shield amounts are absolute values. Do not reinterpret them as Max-HP percentages or reaction-base percentage bonuses.
-- Bonus-damage nodes do not recursively trigger reactions, statuses, or other bonus-damage nodes unless an effect explicitly says otherwise.
-- Costs are TBD; do not invent them.
-
-
-### Tempest validation snapshot
-
-- 57 unique node IDs: 2 prerequisites, 1 Grand Keystone, 12 shared/optional nodes, 2 fork choices, 20 Storm Surge nodes and 20 Chrono Coil nodes.
-- All internal Tempest prerequisites resolve and the internal graph is acyclic.
-- Storm Surge and Chrono Coil are mutually exclusive, refundable fork choices; each locks the opposite fork and its dependent path.
-- Swift Flow and Quick Hands retain intentionally unresolved external Central Hub links.
-- SS-12 replacement effect remains TBD. No maximum stack cap is permitted.
-- Design only: no Tempest gameplay code, purchase integration, persistence, refund implementation, CI validation or Android testing is claimed.
