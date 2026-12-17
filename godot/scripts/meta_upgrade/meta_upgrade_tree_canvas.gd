@@ -85,6 +85,7 @@ func set_selected_node(node_id: String) -> void:
 	queue_redraw()
 
 
+# Read by the parent screen-level overlay after the viewport has completed layout.
 func get_runtime_diagnostics() -> Dictionary:
 	return {
 		"catalogue": _nodes.size(),
