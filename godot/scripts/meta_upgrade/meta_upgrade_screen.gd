@@ -4,11 +4,11 @@ const Catalogue = preload("res://scripts/meta_upgrade/meta_upgrade_catalogue.gd"
 const TreeCanvas = preload("res://scripts/meta_upgrade/meta_upgrade_tree_canvas.gd")
 
 const BRANCH_COLORS := {
-	"hub": Color("#C9A7FF"),
-	"tides": Color("#55BDEB"),
-	"tempest": Color("#8FD58B"),
-	"ember": Color("#F08A62"),
-	"verdant": Color("#B6D879")
+	"hub": Color("#D8CBB0"),
+	"tides": Color("#4CC9D8"),
+	"tempest": Color("#7AA6FF"),
+	"ember": Color("#FF7A45"),
+	"verdant": Color("#6FD672")
 }
 
 var tree_canvas: MetaUpgradeTreeCanvas
