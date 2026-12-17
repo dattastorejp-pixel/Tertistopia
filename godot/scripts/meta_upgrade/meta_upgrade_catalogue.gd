@@ -1,9 +1,21 @@
 extends RefCounted
 class_name MetaUpgradeCatalogue
 
+# The approved large-tree targets from Handoff.md §34.6.
+# The 54/54/60/64 figures are POST-KEYSTONE counts and INCLUDE each
+# branch's two exclusive specialization choices.
+const HUB_NODE_TARGET := 44
+const POST_KEYSTONE_TARGETS := {
+	"tides": 54,
+	"tempest": 54,
+	"ember": 60,
+	"verdant": 64
+}
+const PENDING_EFFECT := "Reserved tree position. Name, effect, and cost are awaiting design approval. This node has no gameplay effect assigned."
+
 const BRANCHES := {
 	"hub": {
-		"title": "CENTRAL HUB",
+		"title": "CENTRAL AETHER CORE",
 		"subtitle": "Core enhancements available across every run.",
 		"theme": "CORE",
 		"color": Color("#C9A7FF"),
@@ -85,26 +97,63 @@ static func get_branch_ids() -> Array[String]:
 static func get_branch(branch_id: String) -> Dictionary:
 	return BRANCHES.get(branch_id, {}).duplicate(true)
 
+static func get_post_keystone_target(branch_id: String) -> int:
+	return int(POST_KEYSTONE_TARGETS.get(branch_id, 0))
+
+static func get_total_node_count(branch_id: String) -> int:
+	if branch_id == "hub":
+		return HUB_NODE_TARGET
+	var branch: Dictionary = BRANCHES.get(branch_id, {})
+	if branch.is_empty():
+		return 0
+	return branch.get("before", []).size() + 1 + get_post_keystone_target(branch_id)
+
 static func get_ordered_nodes(branch_id: String) -> Array[Dictionary]:
 	var branch: Dictionary = BRANCHES.get(branch_id, {})
-	if branch_id == "hub":
-		var hub_nodes: Array[Dictionary] = []
-		for hub_node in branch.get("nodes", []):
-			hub_nodes.append(hub_node.duplicate(true))
-		return hub_nodes
 	var result: Array[Dictionary] = []
+	if branch.is_empty():
+		return result
+
+	if branch_id == "hub":
+		for hub_node in branch.get("nodes", []):
+			result.append(hub_node.duplicate(true))
+		for index in range(result.size(), HUB_NODE_TARGET):
+			var number := index + 1
+			result.append({
+				"id": "core_reserved_%02d" % number,
+				"name": "Core Node %02d" % number,
+				"kind": "Design pending",
+				"effect": PENDING_EFFECT
+			})
+		return result
+
 	for node_id in branch.get("before", []):
 		var node: Dictionary = branch["nodes"][node_id].duplicate(true)
 		node["id"] = node_id
 		result.append(node)
+
 	var keystone: Dictionary = branch["keystone"].duplicate(true)
 	keystone["kind"] = "Grand Keystone"
-	keystone["id"] = keystone.get("id", "")
 	result.append(keystone)
+
 	for node_id in branch.get("after", []):
 		var node: Dictionary = branch["nodes"][node_id].duplicate(true)
 		node["id"] = node_id
 		result.append(node)
+
+	# Fill the approved post-keystone size without inventing effects.
+	# Fork choices are displayed separately and count toward the target.
+	var fork_count := branch.get("fork", []).size()
+	var mainline_post_count := maxi(0, get_post_keystone_target(branch_id) - fork_count)
+	var existing_post_count := branch.get("after", []).size()
+	for index in range(existing_post_count, mainline_post_count):
+		var number := index + 1
+		result.append({
+			"id": "%s_reserved_%02d" % [branch_id, number],
+			"name": "%s Node %02d" % [branch_id.capitalize(), number],
+			"kind": "Design pending",
+			"effect": PENDING_EFFECT
+		})
 	return result
 
 static func get_fork(branch_id: String) -> Array[Dictionary]:
