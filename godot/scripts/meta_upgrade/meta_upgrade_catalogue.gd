@@ -130,7 +130,7 @@ static func _row_to_node(columns: PackedStringArray) -> Dictionary:
 
 static func _build_branch_indexes() -> void:
 	for branch_key in BRANCH_ORDER:
-		var ui_branch := "hub" if branch_key == "central_hub" else branch_key
+		var ui_branch: String = "hub" if branch_key == "central_hub" else branch_key
 		var branch_nodes: Array = _nodes_by_branch.get(branch_key, [])
 		var forks: Array[Dictionary] = []
 		var keystone: Dictionary = {}
@@ -299,7 +299,7 @@ static func validate_catalogue() -> Array[String]:
 	if _all_nodes.size() != 298:
 		errors.append("Expected 298 node rows; found %d." % _all_nodes.size())
 	for branch_id in BRANCH_ORDER:
-		var count := _nodes_by_branch.get(branch_id, []).size()
+		var count: int = _nodes_by_branch.get(branch_id, []).size()
 		if count != int(EXPECTED_BRANCH_COUNTS[branch_id]):
 			errors.append("%s expected %d rows; found %d." % [branch_id, EXPECTED_BRANCH_COUNTS[branch_id], count])
 	for node in _all_nodes:
