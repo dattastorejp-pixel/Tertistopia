@@ -2,7 +2,7 @@
 
 **Status:** Design reference; not implementation authorization.  
 **Branch:** `feature/tertistopia-foundation`  
-**Master schema:** The exact 10-column Central Hub schema is used for both Central Hub and Tides. Keep this schema for all future branches.
+**Master schema:** One shared 10-column schema is used by Central Hub, Tides and Tempest. Every node appears once in the unified table below.
 
 ## Canonical CSV schema
 
@@ -11,15 +11,17 @@ node_id,branch,node_name,node_type,effect,prerequisite_ids,refundable,specializa
 ```
 
 - `node_id`: stable unique identifier.
-- `branch`: `central_hub` or `tides`.
+- `branch`: `central_hub`, `tides` or `tempest`.
 - `node_name`, `node_type`, `effect`: approved node identity and behavior.
 - `prerequisite_ids`: semicolon-separated node IDs; `TBD (Central Hub)` means the external Hub connection is intentionally unresolved.
-- `refundable`: `true` only for the two refundable Tides exclusive fork choices.
-- `specialization_path`: `none`, `basalt_bulwark`, or `living_spring`.
+- `refundable`: `true` only for the refundable exclusive fork choices in Tides and Tempest.
+- `specialization_path`: `none`, `basalt_bulwark`, `living_spring`, `storm_surge`, or `chrono_coil`.
 - `design_rationale`: implementation dependencies, timing/calculation rules, provisional status explanations, fork locks and balance warnings. This field preserves branch-specific detail without changing the shared schema.
-- `design_status`: `approved_original`, `approved_expansion`, `approved_existing`, `approved`, or `provisional`.
+- `design_status`: `approved_original`, `approved_expansion`, `approved_existing`, `approved`, `proposed`, or `provisional`.
 
 All Meta Upgrade purchases use permanent currency only. Run gold is separate and must never be used for Meta Upgrade purchases. Costs remain TBD and are not invented here.
+
+## Branch summaries and detailed rules
 
 ## Central Hub — 51 nodes
 
@@ -45,9 +47,29 @@ Tides consists of 2 prerequisite nodes, 1 Grand Keystone, 12 shared-trunk nodes 
 - BB-16 and LS-12 are not hard-dependent on S6. Their enhancement effects remain inactive until S6 is purchased; the UI should explain this dependency.
 - Flat damage reduction from BB-04, BB-17 and BB-20 can total 11 while Shield is active. Preserve the balance-testing warning, particularly for low-damage attacks and BB-18.
 
-## Canonical node data
+## Tempest — 57 nodes
 
-The following CSV is the shared-schema source of truth for the current Central Hub and Tides design. Do not silently change IDs, names, types, effects, prerequisites, refund rules, specialization paths or approved mechanics.
+**Status:** Owner-reviewed design catalogue. This section records the complete Tempest node set using the same 10-column schema as Central Hub and Tides. The three Storm Surge decisions are owner-approved. SS-12's replacement effect remains TBD pending completion of the full node set.
+
+Tempest contains 2 prerequisites, 1 Grand Keystone, 12 shared-trunk/optional nodes (including Gale), 2 mutually exclusive refundable specialization choices, and 20 dependent nodes in each specialization. The external Central Hub prerequisite links for Swift Flow and Quick Hands remain unresolved; no Hub IDs are invented.
+
+### Tempest-wide rules
+
+- Storm Surge's damage bonus applies to **both reaction damage and line-clear damage**.
+- Storm Surge has **unlimited stacks**. No base maximum stack cap exists.
+- Each stack has its own independent 10-second gameplay-time timer. Timers pause while gameplay is paused or suspended.
+- Unexpired stacks and timers persist across wave transitions. All stacks/timers clear at battle end.
+- Base Storm Surge grants one stack per player settlement that clears at least one line; clearing multiple lines in one settlement still grants one base stack.
+- SS-01 changes the bonus from +5% to +7% per active stack, applying to both damage scopes.
+- SS-12 Surge Capacitor's former +2 maximum-stack-cap effect is obsolete. Keep its ID, name, lane position and prerequisite; replacement effect is TBD. It must not impose a cap.
+- The settlement-resolution boundary applies: all effects caused by a player piece settlement finish before wave progression or next-wave enemy initialization. Preserve reaction-before-line-clear order.
+- All flat Shield amounts are absolute values. Do not reinterpret them as Max-HP percentages or reaction-base percentage bonuses.
+- Bonus-damage nodes do not recursively trigger reactions, statuses, or other bonus-damage nodes unless an effect explicitly says otherwise.
+- Costs are TBD; do not invent them.
+
+## Unified canonical node table
+
+This is the single source-of-truth data table for all current branches. Rows are grouped by branch in this order: Central Hub, Tides, Tempest. The 10-column header appears once. Keep branch-specific mechanics and implementation notes in the detail sections above; do not create separate branch CSV tables.
 
 ```csv
 node_id,branch,node_name,node_type,effect,prerequisite_ids,refundable,specialization_path,design_rationale,design_status
@@ -159,16 +181,75 @@ LS-17,tides,Bountiful Cascade,Single,"Whenever a reaction triggers a heal, add +
 LS-18,tides,Enduring Basin,Single,+20 Max HP and increase Living Spring battle-start heal by +8 HP (24 HP total including original 10 and LS-03); clamp to missing HP.,LS-16,false,living_spring,Existing Max HP and battle-start heal mechanics.,approved
 LS-19,tides,Heart of the Spring,Single,"+20 Max HP and +10% healing-reaction restoration; additive with other percentage healing bonuses before flooring, then flat bonuses; clamp to missing HP; requires both lanes.",LS-17;LS-18,false,living_spring,Requires reaction-healing bonus calculation; Max HP uses existing mechanics.,approved
 LS-20,tides,Capstone: Eternal Spring,Single,"At each new wave after Wave 1, heal +10 HP using shared pre_wave_hp snapshot and aggregate wave-start clamp. Whenever a reaction event heals while pre_reaction_hp is below 50% Max HP, also grant +6 Shield once per event; expires after next single enemy attack. If LS-13 also grants Shield, combine both amounts into one apply_shield() call.",LS-19,false,living_spring,Requires shared wave-start snapshot and single-pass non-recursive reaction event integration; secondary heals/Shield do not recursively trigger node effects.,approved
+swift_flow,tempest,Swift Flow,Single,-5% base falling speed.,,false,none,"Approved existing node; external Central Hub prerequisite unresolved. Falling-speed formula and clamping require verification.",approved_existing
+quick_hands,tempest,Quick Hands,Single,Line clears resolve 8% faster.,,false,none,"Approved existing node; external Central Hub prerequisite unresolved. Line-clear timing formula requires verification.",approved_existing
+storm_heart,tempest,Storm Heart,Grand Keystone,"-15% base falling speed and +10% line-clear damage.",swift_flow;quick_hands,false,none,"Approved Keystone; requires both prerequisites. Modifier math and line-clear integration require implementation.",approved_existing
+TM-01,tempest,Slipstream Cadence,Single,"When a piece settles without triggering a reaction, apply -4% falling speed for the immediately following piece settlement only; consume after that settlement; does not persist across waves.",storm_heart,false,none,"Shared spine; non-recursive one-settlement modifier. Speed formula requires verification.",proposed
+gale,tempest,Gale,Repeatable,"-3% falling speed per level, with diminishing returns.",storm_heart,false,none,"Optional shared node. Diminishing-return formula and repeatable costs TBD.",approved_existing
+TM-02,tempest,Static Spark,Single,"When a piece settlement triggers a reaction, deal +4 bonus damage to the leftmost surviving enemy once per reaction event.",storm_heart,false,none,"Optional shared node; separate non-recursive bonus damage event.",proposed
+TM-03,tempest,Gusting Tempo,Single,"Line clears resolve an additional 6% faster; combines additively with Quick Hands for 14% faster resolution before floor/clamp.",TM-01,false,none,"Shared spine. Base duration and floor/clamp require verification.",proposed
+TM-04,tempest,Draft Anchor,Single,"Every 5th player piece settlement in a battle grants one Slow/Skip suppression token to the leftmost living enemy; bosses immune.",gale,false,none,"Optional; uses battle-wide player settlement counter shared with Tides S6 and CC-10.",proposed
+TM-05,tempest,Arcing Conduit,Single,"If a specific reaction includes Wind (S) or Electric (J) among its participating pieces, add 6 percentage points to attack bonus A for that reaction only.",TM-02,false,none,"Optional; inspect only participating pieces in that reaction; no recursion.",proposed
+TM-06,tempest,Tailwind Drift,Single,"At each new wave after Wave 1, reduce falling speed by 6% for that wave; resets at wave transition.",TM-03,false,none,"Optional; wave-transition modifier. Speed stacking requires verification.",proposed
+TM-07,tempest,Gale Surge,Single,"After a settlement clears one or more lines, grant +5% line-clear damage for the immediately following player piece settlement only; consume at the end of that settlement whether or not it clears lines.",gale,false,none,"Optional; one-settlement, non-stacking/refreshing buff; non-recursive.",proposed
+TM-08,tempest,Static Ward,Single,"When a reaction applies Slow or Skip, gain +4 flat Shield for the next single enemy attack action; once per reaction event.",TM-05,false,none,"Optional; flat Shield grant, not a percentage. Standard single-attack expiry.",proposed
+TM-09,tempest,Eye of the Gale,Single,+10% line-clear damage.,TM-06,false,none,"Shared spine endpoint and specialization gateway.",proposed
+TM-10,tempest,Breaker's Rhythm,Single,"When an enemy counter reaches zero and its attack action triggers, reduce that attack's damage by 4 flat; bosses included; once per attack action.",TM-07,false,none,"Optional; ordering against other flat/percentage DR and Shield absorption requires combat specification.",proposed
+TM-11,tempest,Tempest Core,Single,"Line clears resolve 5% faster and grant +5% line-clear damage.",TM-08,false,none,"Optional deep shared trunk node.",proposed
+storm_surge,tempest,Storm Surge,Exclusive Fork,"Line clears grant +5% damage per stack for 10 seconds; stacks apply to both reaction damage and line-clear damage; unlimited stacks.",TM-09,true,storm_surge,"Locks Chrono Coil and CC-01–CC-20; 100% refundable with dependent path. One base stack per line-clearing settlement; independent 10-second gameplay timers pause during pause/suspension; persist across waves; clear at battle end.",approved_existing
+chrono_coil,tempest,Chrono Coil,Exclusive Fork,"-20% falling speed while no living enemy in the active wave has an unpaused counter greater than zero.",TM-09,true,chrono_coil,"Locks Storm Surge and SS-01–SS-20; 100% refundable with dependent path. Defeated enemies excluded; Disabled/paused counters excluded; counter zero resolves immediately.",approved_existing
+SS-01,tempest,Crest Momentum,Single,"Increases Storm Surge bonus to +7% per active stack for both reaction and line-clear damage.",storm_surge,false,storm_surge,"Tier 1; does not alter stack duration or timer rules.",proposed
+SS-02,tempest,Snap Clear,Single,Line clears resolve 10% faster.,storm_surge,false,storm_surge,Tier 1 line-clear speed.,proposed
+SS-03,tempest,Sparked Edge,Single,+10% line-clear damage.,storm_surge,false,storm_surge,Tier 1 line-clear damage.,proposed
+SS-04,tempest,Chain Gust,Single,"A settlement that triggers a reaction and clears at least one line grants one extra Storm Surge stack; once per settlement.",SS-01,false,storm_surge,"Tier 1 merge; extra stack has independent 10-second timer.",proposed
+SS-05,tempest,Overload Current,Single,"A settlement clearing at least 2 lines deals +8 bonus damage to all living enemies once per settlement.",SS-02;SS-03,false,storm_surge,"Tier 1 merge; separate non-recursive AoE bonus damage.",proposed
+SS-06,tempest,Tempest Vanguard,Single,"At each new wave after Wave 1, grant one Storm Surge stack with an independent 10-second timer.",SS-04;SS-05,false,storm_surge,"Tier 2; no Wave 1 trigger; obeys unlimited-stack and timer rules.",proposed
+SS-07,tempest,Flash Step,Single,"Line clears resolve 8% faster; if the previous piece settlement cleared lines, reduce falling speed by 5% for the current settlement.",SS-04,false,storm_surge,"Tier 2; speed modifier formula requires verification.",proposed
+SS-08,tempest,Raging Squall,Single,"While at least 3 Storm Surge stacks are active, add 10 percentage points to reaction attack bonus A.",SS-05,false,storm_surge,"Tier 2; evaluate active stacks when reaction resolves.",proposed
+SS-09,tempest,Volt Conduction,Single,"When a reaction deals damage while at least one Storm Surge stack is active, deal +5 bonus damage to its target(s) once per reaction event.",SS-06;SS-07,false,storm_surge,"Tier 2; separate non-recursive bonus damage.",proposed
+SS-10,tempest,Twin Gale,Single,"Consecutive line-clearing settlements grant one bonus Storm Surge stack on the second and subsequent consecutive settlements; reset streak on a non-clear settlement or battle end.",SS-06;SS-08,false,storm_surge,"Tier 2; dedicated battle-wide consecutive-clear streak counter.",proposed
+SS-11,tempest,Gale-Force Cleave,Single,+15% line-clear damage.,SS-09,false,storm_surge,"Tier 3 Lane A 1/3; direct line-clear damage boost.",proposed
+SS-12,tempest,Surge Capacitor,Single,"TBD — replacement effect pending completion and review of the full node set. The former +2 maximum-stack-cap effect is obsolete and must not be implemented.",SS-11,false,storm_surge,"Tier 3 Lane A 2/3. Retain node identity, position and prerequisite; no stack cap exists.",provisional
+SS-13,tempest,Lightning Strike,Single,"Every 4th line-clear settlement in a battle deals +15 bonus damage to the leftmost living enemy.",SS-12,false,storm_surge,"Tier 3 Lane A 3/3; shared battle-wide line-clear settlement counter with CC-13.",proposed
+SS-14,tempest,Storm Conduit,Single,"When a reaction and line clear occur in the same settlement, gain +6 flat Shield once per settlement.",SS-10,false,storm_surge,"Tier 3 Lane B 1/3; flat Shield; standard single-attack expiry.",proposed
+SS-15,tempest,Arc Flash,Single,"Wind (S) and Electric (J) piece reactions gain +12% reaction damage through attack bonus A.",SS-14,false,storm_surge,"Tier 3 Lane B 2/3; checks participating pieces.",proposed
+SS-16,tempest,Overcharge Loop,Single,"When a reaction applies Burn, set each of its two tick values to floor(base Burn tick damage * 1.15), calculated once on application; preserve existing Burn timing and refresh rules.",SS-15,false,storm_surge,"Tier 3 Lane B 3/3; no recursion.",proposed
+SS-17,tempest,Thunderous Wake,Single,+12% line-clear damage and line clears resolve 6% faster.,SS-13,false,storm_surge,Tier 4 Lane A completion.,proposed
+SS-18,tempest,Maelstrom Core,Single,"When a reaction triggers while Storm Surge stacks are active, grant one additional stack once per reaction event.",SS-16,false,storm_surge,Tier 4 Lane B completion.,proposed
+SS-19,tempest,Eye of the Storm,Single,+15% line-clear damage and +10% reaction damage bonus.,SS-17;SS-18,false,storm_surge,Requires both Tier 3 lanes completed.,proposed
+SS-20,tempest,Capstone: Supercell Ascendant,Single,"At each new wave after Wave 1, grant 2 Storm Surge stacks and deal +12 bonus damage to all living enemies; while stacks are active, line clears resolve 10% faster.",SS-19,false,storm_surge,"Capstone; wave trigger occurs after prior settlement fully resolves; stacks obey unlimited independent timers.",proposed
+CC-01,tempest,Pendulum Hold,Single,"While Chrono Coil's no-active-counter condition is true, reduce falling speed by an additional 10%.",chrono_coil,false,chrono_coil,Tier 1; speed formula requires verification.,proposed
+CC-02,tempest,Temporal Drag,Single,"When a settlement applies Slow or Skip, reduce falling speed by 5% for the next piece settlement only.",chrono_coil,false,chrono_coil,Tier 1; one-settlement speed modifier.,proposed
+CC-03,tempest,Calm Before the Squall,Single,"At Wave 1 start, apply one Slow/Skip suppression token to the leftmost living enemy; bosses immune.",chrono_coil,false,chrono_coil,Tier 1; battle-start trigger.,proposed
+CC-04,tempest,Stillness Ward,Single,"The first time the no-active-counter condition becomes true in a battle, grant +6 flat Shield if no Shield is active; trigger is consumed even if Shield is already active.",CC-01;CC-02,false,chrono_coil,"Tier 1 merge; once per battle; standard single-attack expiry.",proposed
+CC-05,tempest,Clockwork Precision,Single,"Line clears resolve 10% faster while at least one living enemy has a pending suppression token or a Disabled/paused counter.",CC-01;CC-03,false,chrono_coil,"Tier 1 merge; evaluate live enemy counter/status state.",proposed
+CC-06,tempest,Wavebreaker Dial,Single,"At each new wave after Wave 1, apply one Slow/Skip suppression token to the leftmost living non-boss enemy.",CC-04;CC-05,false,chrono_coil,"Tier 2; once per wave transition.",proposed
+CC-07,tempest,Quiet Interval,Single,"After an enemy's Disable expires, reduce that enemy's next attack action damage by 4 flat; applies once; a new Disable expiration before consumption refreshes the pending effect; bosses cannot trigger it.",CC-04,false,chrono_coil,"Tier 2; per-enemy pending effect; clear on enemy removal or battle end; attack-order integration required.",proposed
+CC-08,tempest,Measured Tempo,Single,"Reduce falling speed by 8% while at least one living enemy in the active wave has an active counter equal to 1; bosses included; Disabled/paused counters and defeated enemies excluded.",CC-05,false,chrono_coil,"Tier 2; bosses included in ordinary counter checks.",proposed
+CC-09,tempest,Stalled Tide,Single,"When a reaction applies Slow or Skip, deal +6 bonus damage to that target if its counter is 2 or less; once per reaction event.",CC-06;CC-07,false,chrono_coil,"Tier 2; separate non-recursive bonus damage.",proposed
+CC-10,tempest,Phase Lock,Single,"Every 7th player piece settlement in a battle grants +8 flat Shield for the next single enemy attack action.",CC-06;CC-08,false,chrono_coil,"Tier 2; shares battle-wide player settlement counter with Tides S6 and TM-04.",proposed
+CC-11,tempest,Chrono Drift,Single,"Reduce falling speed by 10% while the Chrono Coil no-active-counter condition is true.",CC-09,false,chrono_coil,"Tier 3 Lane A 1/3; speed formula requires verification.",proposed
+CC-12,tempest,Featherfall Frame,Single,"Line clears resolve 8% faster and gain +10% line-clear damage.",CC-11,false,chrono_coil,Tier 3 Lane A 2/3.,proposed
+CC-13,tempest,Time-Dilation Pulse,Single,"Every 5th line-clear settlement in a battle applies one Slow/Skip suppression token to all living non-boss enemies.",CC-12,false,chrono_coil,"Tier 3 Lane A 3/3; shared battle-wide line-clear settlement counter with SS-13.",proposed
+CC-14,tempest,Counter-Siphon,Single,"When Slow or Skip suppresses an enemy's counter decrement, record a per-enemy marker; when that enemy's next attack action resolves, grant +8 flat Shield for the next single enemy attack action.",CC-10,false,chrono_coil,"Tier 3 Lane B 1/3; marker refreshes without stacking; clear on enemy death/removal, wave transition or battle end; Disable pauses decrements so none are suppressed while paused.",proposed
+CC-15,tempest,Suppressive Arc,Single,"Reactions that apply Slow or Skip gain +10% reaction damage through attack bonus A.",CC-14,false,chrono_coil,Tier 3 Lane B 2/3.,proposed
+CC-16,tempest,Null-Cycle Anchor,Single,"When a reaction hits a living enemy whose counter is Disabled/paused, deal +8 bonus damage to that enemy once per reaction event.",CC-15,false,chrono_coil,"Tier 3 Lane B 3/3; separate non-recursive bonus damage.",proposed
+CC-17,tempest,Epoch Governor,Single,"Reduce falling speed by 8% and grant +12% line-clear damage.",CC-13,false,chrono_coil,Tier 4 Lane A completion.,proposed
+CC-18,tempest,Apex Chronometer,Single,"Immediately before Wave 2+ enemies are initialized, grant +8 flat Shield for the next single enemy attack action.",CC-16,false,chrono_coil,"Tier 4 Lane B completion; pre-wave initialization hook.",proposed
+CC-19,tempest,Heart of the Coil,Single,"+15% line-clear damage and reduce falling speed by 8% while the no-active-counter condition is true.",CC-17;CC-18,false,chrono_coil,Requires both Tier 3 lanes completed.,proposed
+CC-20,tempest,Capstone: Sovereign Chronos,Single,"At each new wave after Wave 1, apply one Slow/Skip suppression token to all living non-boss enemies and grant +10 flat Shield for the next single enemy attack; while the no-active-counter condition is true, line clears resolve 12% faster.",CC-19,false,chrono_coil,Capstone; wave transition and Shield expiry use shared rules.,proposed
 ```
 
-## Validation snapshot
+## Unified validation snapshot
 
-- Central Hub rows: 44.
-- Tides rows: 57.
-- Total rows: 101.
-- Expected totals: 44 Central Hub + 57 Tides = 101.
-- CSV columns: 10; all rows serialized against the same header.
+- Central Hub: 51 nodes (44 core upgrades plus 7 standalone Tetromino Affinity upgrades).
+- Tides: 57 nodes.
+- Tempest: 57 nodes.
+- **Total: 165 nodes across 3 branches.**
+- One shared header and 10 columns; all 165 node IDs are unique.
+- Branch order in the table: Central Hub → Tides → Tempest.
 - This document records design only. It does not claim Godot implementation, gameplay integration, CI validation, or Android testing.
+
 
 
 ## Companion gameplay specification
