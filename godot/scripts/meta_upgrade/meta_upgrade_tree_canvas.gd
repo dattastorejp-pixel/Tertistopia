@@ -4,6 +4,9 @@ class_name MetaUpgradeTreeCanvas
 signal node_selected(node: Dictionary)
 
 const HUB_CENTER := Vector2.ZERO
+const TreeLayout = preload("res://scripts/meta_upgrade/meta_upgrade_tree_layout.gd")
+const Catalogue = preload("res://scripts/meta_upgrade/meta_upgrade_catalogue.gd")
+
 const BRANCH_ANGLES := {
 	"tides": -PI * 0.5,
 	"tempest": 0.0,
@@ -25,6 +28,10 @@ const NODE_LOCKED := Color("#211D2A")
 var _nodes: Array[Dictionary] = []
 var _nodes_by_id: Dictionary = {}
 var _positions: Dictionary = {}
+var _depths: Dictionary = {}
+var _edges: Array = []
+var _tbd_nodes: Array = []
+var _layout_errors: Array = []
 var _selected_id := ""
 var _zoom := 0.72
 var _offset := Vector2.ZERO
@@ -66,36 +73,15 @@ func set_selected_node(node_id: String) -> void:
 
 
 func _build_positions() -> void:
-	_positions.clear()
-	var hub_nodes: Array[Dictionary] = []
-	var branch_nodes := {"tides": [], "tempest": [], "ember": [], "verdant": []}
-	for node in _nodes:
-		var branch := str(node.get("branch", ""))
-		if branch == "central_hub":
-			hub_nodes.append(node)
-		elif branch_nodes.has(branch):
-			branch_nodes[branch].append(node)
-
-	# Central Hub forms a dense inner constellation around a central anchor.
-	for i in range(hub_nodes.size()):
-		var angle := -PI * 0.5 + TAU * float(i) / maxf(1.0, float(hub_nodes.size()))
-		var radius := 145.0 + float(i % 3) * 34.0
-		_positions[str(hub_nodes[i]["id"])] = Vector2(cos(angle), sin(angle)) * radius
-
-	# Each outer branch grows in its own direction. Prerequisite edges are drawn
-	# from the catalogue, so the visible paths remain tied to the approved graph.
-	for branch_id in branch_nodes:
-		var list: Array = branch_nodes[branch_id]
-		var base_angle: float = BRANCH_ANGLES[branch_id]
-		var ring_size := 8
-		for i in range(list.size()):
-			var ring := int(i / ring_size)
-			var slot := i % ring_size
-			var count_in_ring := mini(ring_size, list.size() - ring * ring_size)
-			var spread := (float(slot) - float(count_in_ring - 1) * 0.5) * 0.105
-			var angle := base_angle + spread
-			var radius := 330.0 + float(ring) * 205.0
-			_positions[str(list[i]["id"])] = Vector2(cos(angle), sin(angle)) * radius
+	var layout: Dictionary = TreeLayout.build_layout(_nodes)
+	_positions = layout.get("positions", {})
+	_depths = layout.get("depths", {})
+	_edges = layout.get("edges", [])
+	_tbd_nodes = layout.get("tbd_nodes", [])
+	_layout_errors = layout.get("errors", [])
+	if not _layout_errors.is_empty():
+		for error in _layout_errors:
+			push_error("Meta Upgrade tree layout: %s" % error)
 
 
 func _world_to_screen(point: Vector2) -> Vector2:
@@ -144,38 +130,48 @@ func _draw_background_detail() -> void:
 
 
 func _draw_connections() -> void:
-	var center := _world_to_screen(HUB_CENTER)
-	for branch_id in BRANCH_ANGLES:
-		var angle: float = BRANCH_ANGLES[branch_id]
-		var color: Color = BRANCH_COLORS[branch_id]
-		var endpoint := Vector2(cos(angle), sin(angle)) * 270.0
-		draw_line(center, _world_to_screen(endpoint), color.darkened(0.48), 4.0 * _zoom)
-
-	for node in _nodes:
-		var node_id := str(node.get("id", ""))
-		if not _positions.has(node_id):
+	# Draw only resolved prerequisite edges from the canonical catalogue.
+	for edge in _edges:
+		var source_id := str(edge.get("from", ""))
+		var target_id := str(edge.get("to", ""))
+		if not _positions.has(source_id) or not _positions.has(target_id):
 			continue
-		var target: Vector2 = _world_to_screen(_positions[node_id])
-		var prerequisites: Array = node.get("prerequisite_ids", [])
-		var drew_edge := false
-		for prerequisite_id in prerequisites:
-			if _positions.has(str(prerequisite_id)):
-				var source: Vector2 = _world_to_screen(_positions[str(prerequisite_id)])
-				var edge_color: Color = BRANCH_COLORS.get(_ui_branch(str(node.get("branch", ""))), PATH_DIM)
-				draw_line(source, target, edge_color.darkened(0.28), maxf(1.0, 2.0 * _zoom), true)
-				drew_edge = true
-		if not drew_edge:
-			var branch := str(node.get("branch", ""))
-			var anchor := center
-			if branch != "central_hub":
-				var angle: float = BRANCH_ANGLES.get(branch, 0.0)
-				anchor = _world_to_screen(Vector2(cos(angle), sin(angle)) * 270.0)
-			draw_line(anchor, target, BRANCH_COLORS.get(_ui_branch(branch), PATH_DIM).darkened(0.35), maxf(1.0, 2.0 * _zoom), true)
+		var source: Vector2 = _world_to_screen(_positions[source_id])
+		var target: Vector2 = _world_to_screen(_positions[target_id])
+		var target_node: Dictionary = _nodes_by_id.get(target_id, {})
+		var edge_color: Color = BRANCH_COLORS.get(_ui_branch(str(target_node.get("branch", ""))), PATH_DIM)
+		draw_line(source, target, edge_color.darkened(0.28), maxf(1.0, 2.0 * _zoom), true)
+
+	# An unresolved Hub prerequisite is shown as a dashed inward stub only.
+	# Independent roots have no upstream edge or stub.
+	for node_id_value in _tbd_nodes:
+		var node_id := str(node_id_value)
+		if not Catalogue.is_tbd_prerequisite(node_id) or not _positions.has(node_id):
+			continue
+		var node_screen: Vector2 = _world_to_screen(_positions[node_id])
+		var world_position: Vector2 = _positions[node_id]
+		var inward := -world_position.normalized()
+		var stub_end := _world_to_screen(world_position + inward * 58.0)
+		_draw_dashed_line(stub_end, node_screen, Color("#D6A64E"), 3.0)
 
 
 func _ui_branch(branch: String) -> String:
 	return "hub" if branch == "central_hub" else branch
 
+
+func _draw_dashed_line(from_point: Vector2, to_point: Vector2, color: Color, width: float) -> void:
+	var delta := to_point - from_point
+	var distance := delta.length()
+	if distance <= 0.0:
+		return
+	var direction := delta / distance
+	var dash_length := 7.0
+	var gap_length := 5.0
+	var cursor := 0.0
+	while cursor < distance:
+		var dash_end := minf(distance, cursor + dash_length)
+		draw_line(from_point + direction * cursor, from_point + direction * dash_end, color, width, true)
+		cursor += dash_length + gap_length
 
 func _draw_nodes() -> void:
 	for node in _nodes:
@@ -217,18 +213,28 @@ func _draw_nodes() -> void:
 
 
 func _pick_node(screen_point: Vector2) -> Dictionary:
-	var world := _screen_to_world(screen_point)
 	var best: Dictionary = {}
 	var best_distance := INF
+	var best_depth := 2147483647
+	var best_id := ""
 	for node in _nodes:
 		var node_id := str(node.get("id", ""))
 		if not _positions.has(node_id):
 			continue
-		var distance: float = world.distance_to(_positions[node_id])
-		var hit_radius := _node_radius(node) + 12.0 / _zoom
-		if distance <= hit_radius and distance < best_distance:
+		var screen_center: Vector2 = _world_to_screen(_positions[node_id])
+		var distance := screen_point.distance_to(screen_center)
+		var hit_radius := maxf(_node_radius(node) * clampf(_zoom, 0.58, 1.25), 28.0)
+		if distance > hit_radius:
+			continue
+		var depth := int(_depths.get(node_id, 0))
+		var is_better := distance < best_distance - 0.01
+		if absf(distance - best_distance) <= 0.01:
+			is_better = depth < best_depth or (depth == best_depth and (best_id.is_empty() or node_id < best_id))
+		if is_better:
 			best = node
 			best_distance = distance
+			best_depth = depth
+			best_id = node_id
 	return best
 
 
