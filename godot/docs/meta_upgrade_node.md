@@ -158,7 +158,7 @@ wealth_seeds,central_hub,Wealth Seeds,Single,+10% starting run gold.,,false,none
 packing_prowess,central_hub,Packing Prowess,Single,+3 Relic backpack slots.,,false,none,Original approved Central Hub upgrade.,approved_original
 gear_vault,central_hub,Gear Vault,Single,+3 Tetris Equipment backpack slots.,,false,none,Original approved Central Hub upgrade.,approved_original
 guardian_s_resolve,central_hub,Guardian's Resolve,Single,+5% healing received.,soul_vessel,false,none,Accepted Hub expansion.,approved_expansion
-iron_constitution,central_hub,Iron Constitution,Single,+15 Max HP.,guardians_resolve,false,none,Accepted Hub expansion.,approved_expansion
+iron_constitution,central_hub,Iron Constitution,Single,+15 Max HP.,guardian_s_resolve,false,none,Accepted Hub expansion.,approved_expansion
 combat_triage,central_hub,Combat Triage,Single,Restore 10% Max HP when a battle is won.,iron_constitution,false,none,Accepted Hub expansion.,approved_expansion
 vitality_boon,central_hub,Vitality Boon,Single,+20 Max HP.,combat_triage,false,none,Accepted Hub expansion.,approved_expansion
 overhealth,central_hub,Overhealth,Single,"Excess healing is stored as temporary Shield, absorbing incoming damage up to 10% of Max HP.",vitality_boon,false,none,Temporary Shield interaction requires implementation specification.,approved_expansion
@@ -177,13 +177,13 @@ high_stack_guard,central_hub,High Stack Guard,Single,"While the stack is above h
 perfect_clear,central_hub,Perfect Clear,Single,A Perfect Clear (clearing the entire board at once) deals +20% damage.,high_stack_guard,false,none,Perfect Clear detection and damage event require implementation specification.,approved_expansion
 quick_drop,central_hub,Quick Drop,Single,Soft-drop speed +25%.,gear_vault,false,none,Accepted Hub expansion.,approved_expansion
 prospector_s_eye,central_hub,Prospector's Eye,Single,+8% run gold gained.,wealth_seeds,false,none,Accepted Hub expansion.,approved_expansion
-battle_loot,central_hub,Battle Loot,Single,Run gold gained from winning battles increased by 10%.,prospectors_eye,false,none,Accepted Hub expansion.,approved_expansion
+battle_loot,central_hub,Battle Loot,Single,Run gold gained from winning battles increased by 10%.,prospector_s_eye,false,none,Accepted Hub expansion.,approved_expansion
 golden_stock,central_hub,Golden Stock,Single,+8% starting run gold.,wealth_seeds,false,none,Accepted Hub expansion.,approved_expansion
-treasure_affinity,central_hub,Treasure Affinity,Single,+5% permanent-currency gain.,artisans_touch,false,none,Permanent-currency gain modifier.,approved_expansion
+treasure_affinity,central_hub,Treasure Affinity,Single,+5% permanent-currency gain.,artisan_s_touch,false,none,Permanent-currency gain modifier.,approved_expansion
 progression_mastery,central_hub,Progression Mastery,Single,+5% permanent-currency gain.,treasure_affinity,false,none,Permanent-currency gain modifier.,approved_expansion
 gilded_edge,central_hub,Gilded Edge,Single,Run gold from all sources increased by 10%.,battle_loot;golden_stock,false,none,Run-gold modifier.,approved_expansion
 organizer_s_trick,central_hub,Organizer's Trick,Single,+1 Relic backpack slot.,packing_prowess,false,none,Accepted Hub expansion.,approved_expansion
-sack_extension,central_hub,Sack Extension,Single,+1 Relic backpack slot.,organizers_trick,false,none,Accepted Hub expansion.,approved_expansion
+sack_extension,central_hub,Sack Extension,Single,+1 Relic backpack slot.,organizer_s_trick,false,none,Accepted Hub expansion.,approved_expansion
 toolbelt,central_hub,Toolbelt,Single,+1 Tetris Equipment backpack slot.,gear_vault,false,none,Accepted Hub expansion.,approved_expansion
 satchel_room,central_hub,Satchel Room,Single,+1 Tetris Equipment backpack slot.,toolbelt,false,none,Accepted Hub expansion.,approved_expansion
 modular_capacity,central_hub,Modular Capacity,Single,+2 backpack slots usable by either Relics or Tetris Equipment.,sack_extension;satchel_room,false,none,Shared flexible backpack capacity requires inventory implementation.,approved_expansion
@@ -192,7 +192,7 @@ steady_heart,central_hub,Steady Heart,Single,Take 20% less damage for 5 seconds 
 revival_momentum,central_hub,Revival Momentum,Single,"After being revived, deal +10% damage for 5 seconds.",steady_heart,false,none,Timed post-revival buff.,approved_expansion
 tenacity,central_hub,Tenacity,Single,"Below 25% HP, take 10% less damage.",revival_momentum,false,none,HP-threshold defensive effect.,approved_expansion
 wounded_fury,central_hub,Wounded Fury,Single,"Below 25% HP, deal +10% damage.",tenacity,false,none,HP-threshold offensive effect.,approved_expansion
-expedition_gear,central_hub,Expedition Gear,Single,+1 Relic backpack slot and +5% permanent-currency gain.,organizers_trick;treasure_affinity,false,none,Combines inventory and permanent-currency effects.,approved_expansion
+expedition_gear,central_hub,Expedition Gear,Single,+1 Relic backpack slot and +5% permanent-currency gain.,organizer_s_trick;treasure_affinity,false,none,Combines inventory and permanent-currency effects.,approved_expansion
 water_affinity,central_hub,Water Affinity,Repeatable,+0.5% relative I-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
 earth_affinity,central_hub,Earth Affinity,Repeatable,+0.5% relative O-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
 chaos_affinity,central_hub,Chaos Affinity,Repeatable,+0.5% relative T-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
