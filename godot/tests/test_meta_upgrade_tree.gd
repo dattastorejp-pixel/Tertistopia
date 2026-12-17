@@ -106,6 +106,19 @@ func _run() -> void:
 			"%s and %s remain mirrored around their branch axis" % [pair[0], pair[1]]
 		)
 
+	var minimum_glyph_gap := INF
+	for i in range(all_nodes.size()):
+		var first_node: Dictionary = all_nodes[i]
+		var first_id := str(first_node.get("id", ""))
+		var first_position: Vector2 = layout.positions[first_id]
+		for j in range(i + 1, all_nodes.size()):
+			var second_node: Dictionary = all_nodes[j]
+			var second_id := str(second_node.get("id", ""))
+			var second_position: Vector2 = layout.positions[second_id]
+			var gap := first_position.distance_to(second_position) - _node_visual_radius(first_node) - _node_visual_radius(second_node)
+			minimum_glyph_gap = minf(minimum_glyph_gap, gap)
+	_check(minimum_glyph_gap >= 3.0, "No node glyphs overlap; at least 3 layout units of visual clearance remain")
+
 	var repeated_layout: Dictionary = TreeLayout.build_layout(all_nodes)
 	for node in all_nodes:
 		var node_id := str(node.get("id", ""))
@@ -176,6 +189,17 @@ func _check_branch(branch_id: String, expected_total: int) -> void:
 		_check(branch.get("keystone", {}).get("node_type", "") == "Grand Keystone", "%s has one Grand Keystone" % branch_id)
 		_check(fork.size() == 2, "%s has two exclusive fork choices" % branch_id)
 		_check(Catalogue.get_post_keystone_target(branch_id) == expected_total - branch.get("before", []).size() - 1, "%s post-keystone count includes its forks" % branch_id)
+
+func _node_visual_radius(node: Dictionary) -> float:
+	match str(node.get("node_type", "")):
+		"Grand Keystone":
+			return 19.0
+		"Exclusive Fork":
+			return 16.0
+		"Repeatable":
+			return 13.0
+		_:
+			return 10.0
 
 
 func _check(condition: bool, message: String) -> void:
