@@ -181,7 +181,7 @@ func _draw_nodes() -> void:
 		var center := _world_to_screen(_positions[node_id])
 		if center.x < -60 or center.y < -60 or center.x > size.x + 60 or center.y > size.y + 60:
 			continue
-		var radius := _node_radius(node) * clampf(_zoom, 0.58, 1.25)
+		var radius := maxf(_node_radius(node) * _zoom, 5.0)
 		var branch := _ui_branch(str(node.get("branch", "")))
 		var accent: Color = BRANCH_COLORS.get(branch, Color.WHITE)
 		var pending := ["proposed", "provisional"].has(str(node.get("design_status", "")))
