@@ -168,6 +168,7 @@ The following require separate technical specifications/approval before their no
 - Score calculation and line-clear score modifiers.
 - High-stack threshold definition and evaluation timing.
 - Temporary Shield from Overhealth and its interaction with existing Shield.
+- Full Shield-operation support and integration: flat grants, Max-HP-based percentage grants, reaction-base percentage bonuses, current-Shield amplification, and their interaction with replacement, same-event aggregation and expiration rules.
 - Timed buffs and their clocks, pause behavior, stacking/refresh rules and expiration.
 - Perfect Clear detection and its damage event.
 - Repeatable Fortify diminishing-return and cost formulas.
@@ -179,7 +180,24 @@ A provisional effect may be displayed as planned, but must not be treated as act
 
 These rules are locked design clarifications recorded in the Tides catalogue and must be preserved during implementation.
 
-### 9.1 Reaction Shield bonus calculation
+### 9.1 Shared Shield grant and modification types
+
+Shield operations must preserve the distinction between the following effect types. A value such as `+8 Shield` is a flat amount, not a percentage of Max HP.
+
+1. **Flat Shield grant:** Add a fixed Shield amount, such as `+8 Shield`.
+2. **Max-HP-based percentage Shield grant:** Grant Shield calculated from a percentage of the player's Max HP, such as `+10% Max HP` as Shield.
+3. **Reaction-base percentage bonus:** Increase a defined base reaction-Shield amount by a percentage. This is the calculation used by Tides nodes such as S2 and BB-01; it is not a percentage of Max HP or a multiplier on already-held Shield.
+4. **Current-Shield amplification:** Increase Shield already held by the player. For an amplification percentage (p), calculate:
+   [
+   S_{new} = S_{current} + \left\lfloor S_{current} \times \frac{p}{100} \right\rfloor
+   ]
+   For example, amplifying 40 current Shield by 25% produces 50 Shield. If no Shield is currently held, this operation has no effect; it does not create Shield from zero.
+
+These operations must have distinct identifiers/handlers in the future combat effect system. Never silently reinterpret a flat amount as a percentage, or treat a reaction-base bonus as current-Shield amplification.
+
+The existing Tides rules remain authoritative for their specified cases: reaction percentage bonuses are combined against the base reaction-Shield amount, then floored, and flat bonuses are applied afterward. Existing Shield replacement and single-attack expiration rules remain unchanged unless a separately approved effect explicitly changes them. An amplification modifies the current Shield amount and retains that Shield's existing expiration boundary.
+
+### 9.2 Reaction Shield bonus calculation
 
 - Add all applicable percentage reaction-Shield bonuses together.
 - Multiply the base reaction Shield by (1 +) the summed percentage bonus.
@@ -189,7 +207,7 @@ These rules are locked design clarifications recorded in the Tides catalogue and
 - Separate reaction events retain the normal Shield replacement behavior unless a specific node explicitly changes same-event stacking.
 - When LS-13 and LS-20 both grant Shield from one reaction event, combine their amounts into one `apply_shield()` call.
 
-### 9.2 Reaction healing bonus calculation
+### 9.3 Reaction healing bonus calculation
 
 - Add all applicable percentage reaction-healing bonuses together.
 - Multiply base reaction healing by (1 +) the summed percentage bonus.
@@ -200,7 +218,7 @@ These rules are locked design clarifications recorded in the Tides catalogue and
 - Evaluate S10, LS-15 and LS-20 HP thresholds against that same snapshot.
 - Process all effects for that reaction event exactly once. Secondary healing and Shield grants do not recursively trigger the same event or duplicate node effects.
 
-### 9.3 Wave-start healing snapshot
+### 9.4 Wave-start healing snapshot
 
 - Capture one `pre_wave_hp` snapshot immediately before any wave-start healing occurs.
 - Evaluate all wave-start HP-threshold conditions against this same snapshot, so earlier heals cannot change eligibility for later effects.
@@ -208,7 +226,7 @@ These rules are locked design clarifications recorded in the Tides catalogue and
 - Apply eligible heals and clamp aggregate healing to `Max HP - pre_wave_hp`.
 - Wave-start recovery nodes do not trigger at Wave 1/battle start unless their own effect explicitly says battle start.
 
-### 9.4 S6 battle-wide settlement counter
+### 9.5 S6 battle-wide settlement counter
 
 - Count player Tetris piece settlements across the entire battle, including consecutive waves.
 - Trigger S6 on every sixth settlement.
@@ -218,7 +236,7 @@ These rules are locked design clarifications recorded in the Tides catalogue and
 - LS-12 additionally heals 5 HP when that S6 grant triggers, when owned.
 - BB-16 and LS-12 effects are dormant unless S6 is also owned; S6 is not a hard prerequisite for purchasing either enhancement.
 
-### 9.5 Attack-resolution effects
+### 9.6 Attack-resolution effects
 
 - Flat damage reduction must be applied at the explicitly stated point in the enemy attack-resolution sequence.
 - BB-04 applies only when Shield is active, before Shield absorbs the attack.
@@ -229,13 +247,13 @@ These rules are locked design clarifications recorded in the Tides catalogue and
 - LS-08 heals +3 only after an enemy attack action that caused positive HP loss and only if the player remains above 0 HP after damage. It cannot prevent defeat.
 - BB-18 evaluates remaining Shield after combined attack damage/flat reduction absorption and before Shield expires; healing is floor(remaining Shield / 2), capped at missing HP.
 
-### 9.6 Tides provisional percentage DR
+### 9.7 Tides provisional percentage DR
 
 The following remain provisional until a global percentage damage-reduction implementation and stacking formula is approved: Tidal Ward, Tidal Core's DR component, Fortify, S5, S9, S11, Basalt Bulwark, BB-03, BB-05, BB-10, BB-13, BB-19 and LS-10.
 
 Do not activate these effects using an invented additive/multiplicative formula. Flat damage-reduction nodes are separate from this unresolved percentage-DR formula.
 
-### 9.7 Tides balance warning
+### 9.8 Tides balance warning
 
 With Basalt Bulwark's BB-04, BB-17 and BB-20 all active while Shield is present, flat damage reduction can total 11 per enemy attack action. This is explicitly flagged for balance testing, especially against low-damage attacks and its interaction with BB-18 Aegis Overflow. Do not change the approved values without owner approval.
 
