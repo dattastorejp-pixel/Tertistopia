@@ -28,7 +28,7 @@ The current full-tree planning targets are:
 | Verdant | 69 |
 | **Total planned capacity** | **298** |
 
-The current unified catalogue contains Central Hub (51), Tides (57), Tempest (57) and Ember (64), for 229 documented nodes. Verdant (69) remains the only branch-design target not yet integrated into the catalogue.
+The unified catalogue contains Central Hub (51), Tides (57), Tempest (57), Ember (64) and Verdant (69), for 298 documented nodes across all five branches.
 
 All branches must use the exact shared 10-column schema defined in `meta_upgrade_node.md`. New branches and nodes must not introduce a second incompatible data format.
 
@@ -256,6 +256,55 @@ Do not activate these effects using an invented additive/multiplicative formula.
 ### 9.8 Tides balance warning
 
 With Basalt Bulwark's BB-04, BB-17 and BB-20 all active while Shield is present, flat damage reduction can total 11 per enemy attack action. This is explicitly flagged for balance testing, especially against low-damage attacks and its interaction with BB-18 Aegis Overflow. Do not change the approved values without owner approval.
+
+## 17. Verdant-specific mechanics contracts
+
+These owner-approved rules define intended Verdant behavior only; no corresponding gameplay implementation is claimed.
+
+### 17.1 Currency scopes and percentage stacking
+
+- Permanent currency and run gold are separate. Meta Upgrade purchases use permanent currency only; run gold cannot purchase Meta Upgrades.
+- Percentage modifiers add within their eligible source scope. Permanent-currency modifiers never affect run gold, and run-gold modifiers never affect permanent currency.
+- Harvest level L contributes `4% * (0.90^(L - 1))` percentage points to run-gold gain. Sum owned-level contributions; costs remain TBD.
+- GH-10 activates +8% permanent-currency gain for eligible awards in the immediately following battle after a victory, not the battle just won. It expires at that next battle's end or on run reset.
+- GH-15 grants +12 run gold at Wave 2+ start and activates +8% permanent-currency gain for awards in that wave only; expires unused at wave end.
+- GH-20 global +25% permanent-currency gain applies to standard eligible permanent-currency sources. A battle-victory permanent-currency base reward receives +25% global and +15% victory bonuses additively (+40%) once, followed by eligible flat permanent-currency grants. Its +25% run-gold modifier and +20 victory grant are run-gold only.
+- GH-21 grants +8 run gold per node clear. Every fourth node cleared in a run adds +6 percentage points to permanent-currency gain for the remainder of that run; milestones accumulate and counter/bonus reset on new run.
+- GH-12 increments a battle counter at most once per qualifying settlement (reaction plus at least one line clear). On victory only, grant +6 flat permanent currency per increment once at victory payout after applicable percentage multipliers. Defeat pays nothing. Reset at every battle end, including defeat. Flat payout is non-recursive.
+- Base reward tables and purchase costs remain TBD.
+
+### 17.2 Healing and HP snapshots
+
+- Reaction healing sums applicable percentage bonuses, multiplies base healing, floors, adds flat bonuses and clamps to missing HP.
+- Capture one `pre_reaction_hp` snapshot before reaction healing effects; evaluate all thresholds against it. Secondary healing does not recursively trigger the same event.
+- Wave-start healing uses one `pre_wave_hp` snapshot captured before any wave-start healing. Evaluate all thresholds against that snapshot, then apply eligible heals and clamp aggregate healing to missing HP.
+- Wave 2+ effects occur only after the previous player settlement fully resolves. Do not trigger wave recovery at Wave 1/battle start unless explicitly specified.
+- Node-clear healing evaluates its threshold at the node-clear event, clamps to missing HP and does not recursively trigger other effects.
+
+### 17.3 Shield operations and wave transitions
+
+- Use distinct Shield operations from Section 9.1: flat grant, Max-HP percentage grant, reaction-base percentage bonus, current-Shield amplification and additive modification of currently held Shield.
+- ER-12 uses `S_new = S_current + floor(S_current * 15 / 100)`; no effect at zero Shield; preserves existing expiration.
+- ER-16, when a reaction heals while Shield is active, uses `S_new = S_current + 5`. It triggers once per reaction event, does not replace Shield, is non-recursive and preserves existing expiration.
+- **Wave transition order:** finish the previous settlement; expire Shield carried from the previous wave; capture `pre_wave_hp`; evaluate/apply eligible wave-start healing; aggregate simultaneous ER-10 (+6), ER-15 (+6), ER-18 (+8) and ER-20 (+10) flat Shield grants into one grant; apply once before/at next-wave enemy initialization. Previous-wave Shield is not carried forward. New Shield expires after the next single enemy attack or battle end.
+- Aggregation prevents simultaneous grants overwriting one another; it does not preserve expired previous-wave Shield.
+
+### 17.4 Shared counters, settlement and timed effects
+
+- VD-07 and GH-16 use the battle-wide player piece-settlement counter shared with Tides S6 and Tempest TM-04/CC-10. Count across waves; reset only at battle end.
+- GH-05 and GH-21 use run-scoped node-clear milestones; GH-11 uses a run-scoped battle-win counter. Reset those at new run. GH-12 resets at every battle end.
+- Complete every effect caused by a player settlement before campaign progression or next-wave enemy initialization. Preserve placement → reaction → line clear.
+- VD-12 lasts 8 gameplay-time seconds, pauses during pause/suspension, refreshes its own timer and clears at battle end.
+- Verdant bonus damage resolves after its origin event and required formation compaction; no recursive reactions, statuses or bonus-damage triggers.
+- VD-05 is combat-only: on a battle node clear, if Shield is zero, grant +4 flat Shield; expires after the next single enemy attack or battle end.
+
+### 17.5 Required implementation tests and unresolved dependencies
+
+- Test currency scopes, additive modifiers, GH-10 next-battle window, GH-15 wave window, GH-20 +40% victory calculation, GH-12 victory-only payout/defeat reset and GH-21 accumulating milestones/reset.
+- Test shared HP snapshots, non-recursive healing, node-clear effects, combat-only VD-05, ER-16 additive Shield and ER-12 current-Shield amplification.
+- Test previous-wave Shield expiration before new wave grants, one combined wave-start Shield grant, single-attack expiration and battle-end cleanup.
+- Test shared battle-wide settlement counter across waves and settlement completion before campaign progression.
+- Costs, reward tables, Harvest cost progression, timed buffs, line-clear damage, reward settlement, node-clear hooks, counters, Shield modification and wave-start aggregation remain implementation dependencies. Do not claim them implemented before code and tests exist.
 
 ## 10. UI/UX requirements
 
