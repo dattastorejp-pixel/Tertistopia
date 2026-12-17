@@ -88,7 +88,10 @@ static func get_branch(branch_id: String) -> Dictionary:
 static func get_ordered_nodes(branch_id: String) -> Array[Dictionary]:
 	var branch: Dictionary = BRANCHES.get(branch_id, {})
 	if branch_id == "hub":
-		return branch.get("nodes", []).duplicate(true)
+		var hub_nodes: Array[Dictionary] = []
+		for hub_node in branch.get("nodes", []):
+			hub_nodes.append(hub_node.duplicate(true))
+		return hub_nodes
 	var result: Array[Dictionary] = []
 	for node_id in branch.get("before", []):
 		var node: Dictionary = branch["nodes"][node_id].duplicate(true)
@@ -105,4 +108,7 @@ static func get_ordered_nodes(branch_id: String) -> Array[Dictionary]:
 	return result
 
 static func get_fork(branch_id: String) -> Array[Dictionary]:
-	return BRANCHES.get(branch_id, {}).get("fork", []).duplicate(true)
+	var result: Array[Dictionary] = []
+	for node in BRANCHES.get(branch_id, {}).get("fork", []):
+		result.append(node.duplicate(true))
+	return result
