@@ -21,14 +21,14 @@ The current full-tree planning targets are:
 
 | Section | Target nodes |
 |---|---:|
-| Central Aether Core Hub | 44 |
+| Central Aether Core Hub | 51 |
 | Tides | 57 |
 | Tempest | 57 |
 | Ember | 64 |
 | Verdant | 69 |
-| **Total planned capacity** | **291** |
+| **Total planned capacity** | **298** |
 
-The current catalogue contains Central Hub (44) and Tides (57), for 101 documented nodes. Tempest, Ember and Verdant are future design work; their targets are planning targets, not completed designs.
+The current catalogue contains Central Hub (51) and Tides (57), for 108 documented nodes. Tempest, Ember and Verdant are future design work; their targets are planning targets, not completed designs.
 
 All branches must use the exact shared 10-column schema defined in `meta_upgrade_node.md`. New branches and nodes must not introduce a second incompatible data format.
 
@@ -73,8 +73,33 @@ General rules:
 - A node must not become purchasable merely because it is visible in the tree.
 - Ownership and purchase eligibility are separate states.
 - Unknown node types, missing prerequisite IDs, duplicate IDs and invalid graph references must fail validation rather than silently receive fallback behavior.
-- Repeatable nodes require an explicit level count in saved state. Fortify is currently the only approved Repeatable node in the documented Hub/Tides design. Its diminishing-return formula and purchase-cost progression remain unspecified; do not invent them.
+- Repeatable nodes require an explicit level count in saved state. The documented Hub/Tides design currently has eight Repeatable nodes: Fortify and the seven Tetromino Affinity upgrades. Fortify's diminishing-return formula and all Repeatable purchase-cost progressions remain unspecified; do not invent them.
 - No universal repeatable-node maximum is assumed. A maximum exists only if an approved node definition specifies one.
+
+### 4.1 Standalone Central Hub Tetromino Affinity cluster
+
+The Central Hub contains seven independent Repeatable upgrades:
+
+| Node | Tetromino | Element | Per-level bonus | Maximum |
+|---|---|---|---:|---:|
+| Water Affinity | I | Water | +0.5% relative selection weight | Level 50 / +25% |
+| Earth Affinity | O | Earth | +0.5% relative selection weight | Level 50 / +25% |
+| Chaos Affinity | T | Chaos | +0.5% relative selection weight | Level 50 / +25% |
+| Wind Affinity | S | Wind | +0.5% relative selection weight | Level 50 / +25% |
+| Fire Affinity | Z | Fire | +0.5% relative selection weight | Level 50 / +25% |
+| Electric Affinity | J | Electric | +0.5% relative selection weight | Level 50 / +25% |
+| Heal Affinity | L | Heal | +0.5% relative selection weight | Level 50 / +25% |
+
+Rules:
+
+- Each affinity is an independent upgrade. Players may level all seven independently; there is no one-choice specialization.
+- These seven nodes form an isolated cluster within the Central Hub. They have no prerequisites and are not connected to any other Central Hub node.
+- Each level adds 0.5% to the selected tetromino's **relative selection weight**, not 0.5 percentage points to its final probability.
+- At level 50, that tetromino's base selection weight is multiplied by 1.25. The random generator then normalizes the complete set of seven weights when selecting a piece.
+- All seven tetrominoes must remain eligible to appear. Affinity changes probability only; it must not force, guarantee, remove or suppress a piece.
+- Preserve the existing true-random selection model; do not introduce a 7-bag generator as part of this upgrade.
+- The exact normalization implementation, numerical precision/rounding, and interaction with any future random modifiers must be specified and tested before gameplay integration.
+- Each affinity has a hard maximum of level 50. The catalogue defines no cost progression; do not invent one. Purchases use permanent currency under the shared currency rules.
 
 ## 5. Prerequisite graph and specialization paths
 
