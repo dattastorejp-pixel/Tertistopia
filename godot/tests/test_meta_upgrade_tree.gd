@@ -161,12 +161,26 @@ func _run() -> void:
 	_check(Catalogue.get_total_node_count("unknown") == 0, "Unknown branch has no node count")
 	_check(Catalogue.get_ordered_nodes("unknown").is_empty(), "Unknown branch returns no nodes")
 
-	var screen = load("res://scenes/meta_upgrade_shell.tscn").instantiate()
+	var screen_scene := load("res://scenes/meta_upgrade_shell.tscn") as PackedScene
+	_check(screen_scene != null, "Meta Upgrade scene resource loads")
+	var screen: Control = screen_scene.instantiate() if screen_scene != null else null
 	_check(screen != null, "Meta Upgrade scene instantiates")
 	if screen != null:
 		root.add_child(screen)
 		await process_frame
 		_check(screen.get_child_count() >= 2, "Screen builds its background and interface containers")
+		var canvas = screen.get("tree_canvas")
+		_check(canvas is Control, "Screen successfully creates the native tree canvas")
+		_check(screen.get("detail_title") is Label, "Screen builds the node details title")
+		_check(screen.get("detail_effect") is Label, "Screen builds the node details effect panel")
+		_check(screen.get("tree_diagnostic") is Label, "Screen builds the parent-level tree diagnostic")
+		await process_frame
+		if canvas is MetaUpgradeTreeCanvas:
+			var runtime: Dictionary = canvas.get_runtime_diagnostics()
+			_check(int(runtime.get("catalogue", 0)) == 298, "Screen passes all 298 nodes into the canvas")
+			_check(int(runtime.get("positions", 0)) == 298, "Screen canvas lays out all 298 nodes")
+			var canvas_size: Vector2 = runtime.get("canvas_size", Vector2.ZERO)
+			_check(canvas_size.x > 0.0 and canvas_size.y > 0.0, "Screen gives the tree canvas a non-zero viewport")
 		screen.queue_free()
 
 	if failures.is_empty():
