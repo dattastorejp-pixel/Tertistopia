@@ -21,9 +21,9 @@ node_id,branch,node_name,node_type,effect,prerequisite_ids,refundable,specializa
 
 All Meta Upgrade purchases use permanent currency only. Run gold is separate and must never be used for Meta Upgrade purchases. Costs remain TBD and are not invented here.
 
-## Central Hub — 44 nodes
+## Central Hub — 51 nodes
 
-All Hub nodes are one-time, non-refundable, and have no specialization path. The first eight are the original approved nodes; the remaining 36 are the accepted Hub expansion. Central Hub nodes are available across runs according to their prerequisite chain.
+The Central Hub contains 44 one-time, non-refundable nodes plus a standalone seven-node Tetromino Affinity cluster. The original 44 nodes retain their existing prerequisite chains. All seven affinity nodes are independent Repeatable upgrades with no prerequisites, no specialization path, and no connections to other Hub nodes.
 
 ## Tides — 57 nodes
 
@@ -94,6 +94,13 @@ revival_momentum,central_hub,Revival Momentum,Single,"After being revived, deal 
 tenacity,central_hub,Tenacity,Single,"Below 25% HP, take 10% less damage.",revival_momentum,false,none,HP-threshold defensive effect.,approved_expansion
 wounded_fury,central_hub,Wounded Fury,Single,"Below 25% HP, deal +10% damage.",tenacity,false,none,HP-threshold offensive effect.,approved_expansion
 expedition_gear,central_hub,Expedition Gear,Single,+1 Relic backpack slot and +5% permanent-currency gain.,organizers_trick;treasure_affinity,false,none,Combines inventory and permanent-currency effects.,approved_expansion
+water_affinity,central_hub,Water Affinity,Repeatable,+0.5% relative I-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
+earth_affinity,central_hub,Earth Affinity,Repeatable,+0.5% relative O-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
+chaos_affinity,central_hub,Chaos Affinity,Repeatable,+0.5% relative T-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
+wind_affinity,central_hub,Wind Affinity,Repeatable,+0.5% relative S-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
+fire_affinity,central_hub,Fire Affinity,Repeatable,+0.5% relative Z-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
+electric_affinity,central_hub,Electric Affinity,Repeatable,+0.5% relative J-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
+heal_affinity,central_hub,Heal Affinity,Repeatable,+0.5% relative L-piece selection weight per level; maximum level 50 and +25% relative weight.,,false,none,Standalone independent Tetromino Affinity cluster; modifies normalized random-selection weight without removing other pieces.,approved
 tidal_resilience,tides,Tidal Resilience,Single,+20 Max HP.,TBD (Central Hub),false,none,Central Hub prerequisite link remains configurable/TBD.,approved_existing
 tidal_ward,tides,Tidal Ward,Single,+5% damage reduction.,TBD (Central Hub),false,none,Percentage damage reduction is provisional pending the global DR stacking formula; Central Hub prerequisite link remains configurable/TBD.,approved_existing
 tidal_core,tides,Tidal Core,Grand Keystone,+25 Max HP; +15% damage reduction.,tidal_resilience;tidal_ward,false,none,The +15% damage reduction component is provisional pending the global DR stacking formula.,approved_existing
