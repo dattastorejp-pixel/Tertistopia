@@ -1,163 +1,339 @@
 extends RefCounted
 class_name MetaUpgradeCatalogue
 
-# The approved large-tree targets from Handoff.md §34.6.
-# The 54/54/60/64 figures are POST-KEYSTONE counts and INCLUDE each
-# branch's two exclusive specialization choices.
-const HUB_NODE_TARGET := 44
-const POST_KEYSTONE_TARGETS := {
-	"tides": 54,
-	"tempest": 54,
-	"ember": 60,
-	"verdant": 64
+# The CSV is the single runtime source for all node definitions.
+# Branch presentation metadata is intentionally kept separate from node data.
+const DATA_PATH := "res://data/meta_upgrade_nodes.csv"
+const EXTERNAL_PREREQUISITE := "TBD (Central Hub)"
+const EXPECTED_BRANCH_COUNTS := {
+	"central_hub": 51,
+	"tides": 57,
+	"tempest": 57,
+	"ember": 64,
+	"verdant": 69
 }
-const PENDING_EFFECT := "Reserved tree position. Name, effect, and cost are awaiting design approval. This node has no gameplay effect assigned."
-
-const BRANCHES := {
+const BRANCH_PRESENTATION := {
 	"hub": {
 		"title": "CENTRAL AETHER CORE",
 		"subtitle": "Core enhancements available across every run.",
 		"theme": "CORE",
-		"color": Color("#C9A7FF"),
-		"nodes": [
-			{"id":"soul_vessel","name":"Soul Vessel","kind":"One-time","effect":"+50 Max HP (all runs)."},
-			{"id":"sturdy_frame","name":"Sturdy Frame","kind":"One-time","effect":"+10% incoming damage reduction."},
-			{"id":"artisans_touch","name":"Artisan's Touch","kind":"One-time","effect":"+20% permanent-currency gain from all sources."},
-			{"id":"runners_breath","name":"Runner's Breath","kind":"One-time","effect":"-10% base falling speed."},
-			{"id":"second_wind","name":"Second Wind","kind":"One-time","effect":"Revive once per run at 50% HP."},
-			{"id":"wealth_seeds","name":"Wealth Seeds","kind":"One-time","effect":"+10% starting run gold."},
-			{"id":"packing_prowess","name":"Packing Prowess","kind":"One-time","effect":"+3 Relic backpack slots."},
-			{"id":"gear_vault","name":"Gear Vault","kind":"One-time","effect":"+3 Tetris Equipment backpack slots."}
-		]
+		"color": Color("#C9A7FF")
 	},
 	"tides": {
-		"title":"TIDES","subtitle":"Water and earth • Defense and survival","theme":"SURVIVAL",
-		"color":Color("#55BDEB"), "keystone":{"id":"tidal_core","name":"Tidal Core","effect":"+25 Max HP and +15% damage reduction."},
-		"before":["tidal_resilience","tidal_ward"],"after":["fortify"],
-		"nodes":{
-			"tidal_resilience":{"name":"Tidal Resilience","kind":"Single","effect":"+20 Max HP."},
-			"tidal_ward":{"name":"Tidal Ward","kind":"Single","effect":"+5% damage reduction."},
-			"fortify":{"name":"Fortify","kind":"Repeatable • diminishing","effect":"+3% damage reduction per level, with diminishing returns."}
-		},
-		"fork":[
-			{"id":"basalt_bulwark","name":"Basalt Bulwark","kind":"Exclusive specialization","effect":"+15% damage reduction. Locks Living Spring and its dependent path."},
-			{"id":"living_spring","name":"Living Spring","kind":"Exclusive specialization","effect":"Heal 10 HP at the start of each battle. Locks Basalt Bulwark and its dependent path."}
-		]
+		"title": "TIDES",
+		"subtitle": "Water and earth • Defense and survival",
+		"theme": "SURVIVAL",
+		"color": Color("#55BDEB")
 	},
 	"tempest": {
-		"title":"TEMPEST","subtitle":"Wind and electric • Speed and action loop","theme":"MOMENTUM",
-		"color":Color("#8FD58B"), "keystone":{"id":"storm_heart","name":"Storm Heart","effect":"-15% base falling speed and +10% line-clear damage."},
-		"before":["swift_flow","quick_hands"],"after":["gale"],
-		"nodes":{
-			"swift_flow":{"name":"Swift Flow","kind":"Single","effect":"-5% falling speed."},
-			"quick_hands":{"name":"Quick Hands","kind":"Single","effect":"Line clears resolve 8% faster."},
-			"gale":{"name":"Gale","kind":"Repeatable • diminishing","effect":"-3% falling speed per level, with diminishing returns."}
-		},
-		"fork":[
-			{"id":"storm_surge","name":"Storm Surge","kind":"Exclusive specialization","effect":"Line clears grant +5% damage for 10 seconds (stacking). Locks Chrono Coil and its dependent path."},
-			{"id":"chrono_coil","name":"Chrono Coil","kind":"Exclusive specialization","effect":"-20% falling speed while no enemy has an active attack counter. Locks Storm Surge and its dependent path."}
-		]
+		"title": "TEMPEST",
+		"subtitle": "Wind and electric • Speed and action loop",
+		"theme": "MOMENTUM",
+		"color": Color("#8FD58B")
 	},
 	"ember": {
-		"title":"EMBER","subtitle":"Fire and chaos • Offense and reactions","theme":"DESTRUCTION",
-		"color":Color("#F08A62"), "keystone":{"id":"ember_soul","name":"Ember Soul","effect":"+30% reaction damage and +20% line-clear damage."},
-		"before":["ember_grasp","firelight","conflagration"],"after":["inferno"],
-		"nodes":{
-			"ember_grasp":{"name":"Ember Grasp","kind":"Single","effect":"+10% reaction damage."},
-			"firelight":{"name":"Firelight","kind":"Single","effect":"+10% reaction damage and +5% critical-hit chance."},
-			"conflagration":{"name":"Conflagration","kind":"Single","effect":"+10% line-clear damage."},
-			"inferno":{"name":"Inferno","kind":"Repeatable • diminishing","effect":"+6% reaction damage per level, with diminishing returns."}
-		},
-		"fork":[
-			{"id":"inferno_focus","name":"Inferno Focus","kind":"Exclusive specialization","effect":"+25% reaction damage. Locks Spark Discipline and its dependent path."},
-			{"id":"spark_discipline","name":"Spark Discipline","kind":"Exclusive specialization","effect":"+15% critical-hit chance. Locks Inferno Focus and its dependent path."}
-		]
+		"title": "EMBER",
+		"subtitle": "Fire and chaos • Offense and reactions",
+		"theme": "DESTRUCTION",
+		"color": Color("#F08A62")
 	},
 	"verdant": {
-		"title":"VERDANT","subtitle":"Healing and economy • Long-term growth","theme":"ABUNDANCE",
-		"color":Color("#B6D879"), "keystone":{"id":"verdant_bloom","name":"Verdant Bloom","effect":"+20% permanent-currency gain, +15% run gold, and heal 15 HP per node cleared."},
-		"before":["green_thumb","growth_spiral","bountiful","lifewell"],"after":["harvest"],
-		"nodes":{
-			"green_thumb":{"name":"Green Thumb","kind":"Single","effect":"+5% permanent-currency gain."},
-			"growth_spiral":{"name":"Growth Spiral","kind":"Single","effect":"+5% permanent-currency gain."},
-			"bountiful":{"name":"Bountiful","kind":"Single","effect":"+5% run gold."},
-			"lifewell":{"name":"Lifewell","kind":"Single","effect":"Heal 8 HP per node cleared."},
-			"harvest":{"name":"Harvest","kind":"Repeatable • diminishing","effect":"+4% run gold per level, with diminishing returns."}
-		},
-		"fork":[
-			{"id":"golden_harvest","name":"Golden Harvest","kind":"Exclusive specialization","effect":"+15% permanent-currency gain. Locks Eternal Roots and its dependent path."},
-			{"id":"eternal_roots","name":"Eternal Roots","kind":"Exclusive specialization","effect":"Heal 20 HP per node cleared. Locks Golden Harvest and its dependent path."}
-		]
+		"title": "VERDANT",
+		"subtitle": "Healing and economy • Long-term growth",
+		"theme": "ABUNDANCE",
+		"color": Color("#B6D879")
 	}
 }
+const BRANCH_ORDER := ["central_hub", "tides", "tempest", "ember", "verdant"]
+
+static var _loaded := false
+static var _load_errors: Array[String] = []
+static var _all_nodes: Array[Dictionary] = []
+static var _nodes_by_id: Dictionary = {}
+static var _nodes_by_branch: Dictionary = {}
+static var _ordered_by_branch: Dictionary = {}
+static var _before_by_branch: Dictionary = {}
+static var _keystone_by_branch: Dictionary = {}
+static var _forks_by_branch: Dictionary = {}
+
+static func _ensure_loaded() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var file := FileAccess.open(DATA_PATH, FileAccess.READ)
+	if file == null:
+		_load_errors.append("Could not open canonical catalogue: %s" % DATA_PATH)
+		return
+	var header := file.get_csv_line()
+	var expected_header := [
+		"node_id", "branch", "node_name", "node_type", "effect",
+		"prerequisite_ids", "refundable", "specialization_path",
+		"design_rationale", "design_status"
+	]
+	if header != expected_header:
+		_load_errors.append("CSV header does not match the canonical 10-column schema.")
+		file.close()
+		return
+	while not file.eof_reached():
+		var columns := file.get_csv_line()
+		if columns.size() == 1 and columns[0].is_empty():
+			continue
+		if columns.size() != expected_header.size():
+			_load_errors.append("CSV row has %d columns; expected 10." % columns.size())
+			continue
+		var node := _row_to_node(columns)
+		var node_id: String = node["id"]
+		if node_id.is_empty():
+			_load_errors.append("Catalogue contains an empty node ID.")
+			continue
+		if _nodes_by_id.has(node_id):
+			_load_errors.append("Duplicate node ID: %s" % node_id)
+			continue
+		_nodes_by_id[node_id] = node
+		_all_nodes.append(node)
+		var branch_id: String = node["branch"]
+		if not _nodes_by_branch.has(branch_id):
+			_nodes_by_branch[branch_id] = []
+		_nodes_by_branch[branch_id].append(node)
+	file.close()
+	_build_branch_indexes()
+
+
+static func _row_to_node(columns: PackedStringArray) -> Dictionary:
+	var prerequisites: Array[String] = []
+	for raw_id in str(columns[5]).split(";"):
+		var prerequisite_id := raw_id.strip_edges()
+		if not prerequisite_id.is_empty():
+			prerequisites.append(prerequisite_id)
+	var node_type := str(columns[3])
+	var kind := node_type
+	if node_type == "Grand Keystone":
+		kind = "Grand Keystone"
+	elif node_type == "Exclusive Fork":
+		kind = "Exclusive specialization"
+	elif node_type == "Repeatable":
+		kind = "Repeatable • diminishing"
+	return {
+		"id": str(columns[0]),
+		"branch": str(columns[1]),
+		"name": str(columns[2]),
+		"node_type": node_type,
+		"kind": kind,
+		"effect": str(columns[4]),
+		"prerequisite_ids": prerequisites,
+		"refundable": str(columns[6]).to_lower() == "true",
+		"specialization_path": str(columns[7]),
+		"design_rationale": str(columns[8]),
+		"design_status": str(columns[9])
+	}
+
+
+static func _build_branch_indexes() -> void:
+	for branch_key in BRANCH_ORDER:
+		var ui_branch := "hub" if branch_key == "central_hub" else branch_key
+		var branch_nodes: Array = _nodes_by_branch.get(branch_key, [])
+		var forks: Array[Dictionary] = []
+		var keystone: Dictionary = {}
+		var regular: Array[Dictionary] = []
+		for node in branch_nodes:
+			if node["node_type"] == "Exclusive Fork":
+				forks.append(node)
+			elif node["node_type"] == "Grand Keystone":
+				keystone = node
+			else:
+				regular.append(node)
+		_forks_by_branch[ui_branch] = forks
+		_keystone_by_branch[ui_branch] = keystone
+		if ui_branch == "hub":
+			_ordered_by_branch[ui_branch] = regular
+			_before_by_branch[ui_branch] = []
+			continue
+		var ancestors := _keystone_ancestors(keystone, branch_nodes)
+		var before: Array[Dictionary] = []
+		var after: Array[Dictionary] = []
+		for node in regular:
+			if ancestors.has(node["id"]):
+				before.append(node)
+			else:
+				after.append(node)
+		_before_by_branch[ui_branch] = _topological_sort(before)
+		_ordered_by_branch[ui_branch] = _topological_sort(after)
+
+
+static func _keystone_ancestors(keystone: Dictionary, branch_nodes: Array) -> Dictionary:
+	var result: Dictionary = {}
+	if keystone.is_empty():
+		return result
+	var local_ids: Dictionary = {}
+	for node in branch_nodes:
+		local_ids[node["id"]] = node
+	var pending: Array = keystone["prerequisite_ids"].duplicate()
+	while not pending.is_empty():
+		var current_id: String = pending.pop_back()
+		if result.has(current_id) or not local_ids.has(current_id):
+			continue
+		result[current_id] = true
+		var current: Dictionary = local_ids[current_id]
+		for prerequisite_id in current["prerequisite_ids"]:
+			pending.append(prerequisite_id)
+	return result
+
+
+static func _topological_sort(nodes: Array[Dictionary]) -> Array[Dictionary]:
+	var node_map: Dictionary = {}
+	var original_order: Dictionary = {}
+	for i in range(nodes.size()):
+		node_map[nodes[i]["id"]] = nodes[i]
+		original_order[nodes[i]["id"]] = i
+	var emitted: Dictionary = {}
+	var result: Array[Dictionary] = []
+	while result.size() < nodes.size():
+		var next_node: Dictionary = {}
+		var next_index := 2147483647
+		for node in nodes:
+			var node_id: String = node["id"]
+			if emitted.has(node_id):
+				continue
+			var ready := true
+			for prerequisite_id in node["prerequisite_ids"]:
+				if node_map.has(prerequisite_id) and not emitted.has(prerequisite_id):
+					ready = false
+					break
+			if ready and int(original_order[node_id]) < next_index:
+				next_node = node
+				next_index = int(original_order[node_id])
+		if next_node.is_empty():
+			# Keep remaining entries visible; validation reports the cycle separately.
+			for node in nodes:
+				if not emitted.has(node["id"]):
+					result.append(node)
+			break
+		emitted[next_node["id"]] = true
+		result.append(next_node)
+	return result
+
 
 static func get_branch_ids() -> Array[String]:
 	return ["hub", "tides", "tempest", "ember", "verdant"]
 
+
 static func get_branch(branch_id: String) -> Dictionary:
-	return BRANCHES.get(branch_id, {}).duplicate(true)
+	_ensure_loaded()
+	var ui_branch := "hub" if branch_id == "central_hub" else branch_id
+	if not BRANCH_PRESENTATION.has(ui_branch):
+		return {}
+	var result: Dictionary = BRANCH_PRESENTATION[ui_branch].duplicate(true)
+	var source_branch := "central_hub" if ui_branch == "hub" else ui_branch
+	var nodes: Dictionary = {}
+	for node in _nodes_by_branch.get(source_branch, []):
+		nodes[node["id"]] = node
+	result["before"] = get_before_nodes(ui_branch).map(func(n): return n["id"])
+	result["keystone"] = get_keystone(ui_branch)
+	result["after"] = get_post_nodes(ui_branch).map(func(n): return n["id"])
+	result["nodes"] = nodes
+	result["fork"] = get_fork(ui_branch)
+	return result
 
-static func get_post_keystone_target(branch_id: String) -> int:
-	return int(POST_KEYSTONE_TARGETS.get(branch_id, 0))
 
-static func get_total_node_count(branch_id: String) -> int:
-	if branch_id == "hub":
-		return HUB_NODE_TARGET
-	var branch: Dictionary = BRANCHES.get(branch_id, {})
-	if branch.is_empty():
-		return 0
-	return branch.get("before", []).size() + 1 + get_post_keystone_target(branch_id)
+static func get_before_nodes(branch_id: String) -> Array[Dictionary]:
+	_ensure_loaded()
+	return _before_by_branch.get(branch_id, []).duplicate(true)
+
+
+static func get_keystone(branch_id: String) -> Dictionary:
+	_ensure_loaded()
+	return _keystone_by_branch.get(branch_id, {}).duplicate(true)
+
+
+static func get_post_nodes(branch_id: String) -> Array[Dictionary]:
+	_ensure_loaded()
+	return _ordered_by_branch.get(branch_id, []).duplicate(true)
+
 
 static func get_ordered_nodes(branch_id: String) -> Array[Dictionary]:
-	var branch: Dictionary = BRANCHES.get(branch_id, {})
+	_ensure_loaded()
 	var result: Array[Dictionary] = []
-	if branch.is_empty():
-		return result
-
 	if branch_id == "hub":
-		for hub_node in branch.get("nodes", []):
-			result.append(hub_node.duplicate(true))
-		for index in range(result.size(), HUB_NODE_TARGET):
-			var number := index + 1
-			result.append({
-				"id": "core_reserved_%02d" % number,
-				"name": "Core Node %02d" % number,
-				"kind": "Design pending",
-				"effect": PENDING_EFFECT
-			})
-		return result
-
-	for node_id in branch.get("before", []):
-		var node: Dictionary = branch["nodes"][node_id].duplicate(true)
-		node["id"] = node_id
-		result.append(node)
-
-	var keystone: Dictionary = branch["keystone"].duplicate(true)
-	keystone["kind"] = "Grand Keystone"
-	result.append(keystone)
-
-	for node_id in branch.get("after", []):
-		var node: Dictionary = branch["nodes"][node_id].duplicate(true)
-		node["id"] = node_id
-		result.append(node)
-
-	# Fill the approved post-keystone size without inventing effects.
-	# Fork choices are displayed separately and count toward the target.
-	var fork_count := branch.get("fork", []).size()
-	var mainline_post_count := maxi(0, get_post_keystone_target(branch_id) - fork_count)
-	var existing_post_count := branch.get("after", []).size()
-	for index in range(existing_post_count, mainline_post_count):
-		var number := index + 1
-		result.append({
-			"id": "%s_reserved_%02d" % [branch_id, number],
-			"name": "%s Node %02d" % [branch_id.capitalize(), number],
-			"kind": "Design pending",
-			"effect": PENDING_EFFECT
-		})
+		return _ordered_by_branch.get(branch_id, []).duplicate(true)
+	result.append_array(get_before_nodes(branch_id))
+	var keystone := get_keystone(branch_id)
+	if not keystone.is_empty():
+		result.append(keystone)
+	result.append_array(get_post_nodes(branch_id))
 	return result
+
 
 static func get_fork(branch_id: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for node in BRANCHES.get(branch_id, {}).get("fork", []):
-		result.append(node.duplicate(true))
-	return result
+	_ensure_loaded()
+	return _forks_by_branch.get(branch_id, []).duplicate(true)
+
+
+static func get_post_keystone_target(branch_id: String) -> int:
+	if branch_id == "hub":
+		return 0
+	return get_post_nodes(branch_id).size() + get_fork(branch_id).size()
+
+
+static func get_total_node_count(branch_id: String) -> int:
+	return get_ordered_nodes(branch_id).size() + get_fork(branch_id).size()
+
+
+static func get_all_nodes() -> Array[Dictionary]:
+	_ensure_loaded()
+	return _all_nodes.duplicate(true)
+
+
+static func get_node(node_id: String) -> Dictionary:
+	_ensure_loaded()
+	return _nodes_by_id.get(node_id, {}).duplicate(true)
+
+
+static func get_load_errors() -> Array[String]:
+	_ensure_loaded()
+	return _load_errors.duplicate()
+
+
+static func validate_catalogue() -> Array[String]:
+	_ensure_loaded()
+	var errors := get_load_errors()
+	if _all_nodes.size() != 298:
+		errors.append("Expected 298 node rows; found %d." % _all_nodes.size())
+	for branch_id in BRANCH_ORDER:
+		var count := _nodes_by_branch.get(branch_id, []).size()
+		if count != int(EXPECTED_BRANCH_COUNTS[branch_id]):
+			errors.append("%s expected %d rows; found %d." % [branch_id, EXPECTED_BRANCH_COUNTS[branch_id], count])
+	for node in _all_nodes:
+		for prerequisite_id in node["prerequisite_ids"]:
+			if prerequisite_id == EXTERNAL_PREREQUISITE:
+				continue
+			if not _nodes_by_id.has(prerequisite_id):
+				errors.append("%s references missing prerequisite %s." % [node["id"], prerequisite_id])
+	var cycle_errors := _find_cycle_errors()
+	errors.append_array(cycle_errors)
+	return errors
+
+
+static func _find_cycle_errors() -> Array[String]:
+	var errors: Array[String] = []
+	var state: Dictionary = {}
+	for node in _all_nodes:
+		var node_id: String = node["id"]
+		if int(state.get(node_id, 0)) == 0 and _visit_node(node_id, state):
+			errors.append("Prerequisite graph contains a cycle reachable from %s." % node_id)
+			break
+	return errors
+
+
+static func _visit_node(node_id: String, state: Dictionary) -> bool:
+	state[node_id] = 1
+	var node: Dictionary = _nodes_by_id[node_id]
+	for prerequisite_id in node["prerequisite_ids"]:
+		if not _nodes_by_id.has(prerequisite_id):
+			continue
+		var prerequisite_state := int(state.get(prerequisite_id, 0))
+		if prerequisite_state == 1:
+			return true
+		if prerequisite_state == 0 and _visit_node(prerequisite_id, state):
+			return true
+	state[node_id] = 2
+	return false
