@@ -3,11 +3,11 @@ class_name MetaUpgradeTreeLayout
 
 # Deterministic, catalogue-driven layout. Positions are presentation data only;
 # the CSV remains the sole source of prerequisite relationships.
-const HUB_ROOT_RADIUS := 150.0
-const BRANCH_ROOT_RADIUS := 360.0
-const HUB_RADIAL_STEP := 48.0
-const BRANCH_RADIAL_STEP := 64.0
-const BRANCH_WEDGE := 82.0 * PI / 180.0
+const HUB_ROOT_RADIUS := 220.0
+const BRANCH_ROOT_RADIUS := 720.0
+const HUB_RADIAL_STEP := 72.0
+const BRANCH_RADIAL_STEP := 72.0
+const BRANCH_WEDGE := 70.0 * PI / 180.0
 const FORK_OFFSET := 12.0 * PI / 180.0
 const FORK_HALF_SECTOR := 5.0 * PI / 180.0
 
