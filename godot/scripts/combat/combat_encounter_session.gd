@@ -17,6 +17,8 @@ var attack_bonus_percent := 0.0
 var campaign_id := ""
 var campaign: Array[Dictionary] = []
 var encounter_index := 0
+var _settlement_in_progress := false
+var _pending_encounter_advance := false
 
 
 func _init(maximum_player_hp: int = 100, p_campaign_id: String = "") -> void:
@@ -64,15 +66,29 @@ func _load_encounter(index: int) -> void:
 
 
 func _on_enemy_defeated(_enemy_id: int) -> void:
-	# damage_enemy emits enemy_defeated after removing the target and before
-	# checking whether an empty formation should finish the run. Populate the
-	# next wave here so the same combat engine, HP, shield, and Tetris board
-	# persist across the campaign.
 	if not combat_engine.enemies.is_empty():
 		return
 	if encounter_index + 1 >= campaign.size():
 		return
 
+	# A tetromino may produce several reactions, and Burn can defeat an enemy
+	# during settlement. Keep the old formation empty until the whole
+	# settlement finishes so later reactions cannot spill into the next wave
+	# and new enemies do not lose a counter step immediately on arrival.
+	if _settlement_in_progress:
+		_pending_encounter_advance = true
+		return
+	_advance_encounter()
+
+
+func _advance_encounter() -> void:
+	if combat_engine.run_over or not combat_engine.enemies.is_empty():
+		return
+	if encounter_index + 1 >= campaign.size():
+		_pending_encounter_advance = false
+		return
+
+	_pending_encounter_advance = false
 	_load_encounter(encounter_index + 1)
 	var definition := get_current_encounter()
 	encounter_advanced.emit(
@@ -87,6 +103,8 @@ func _on_run_ended(victory: bool) -> void:
 
 
 func _on_reactions_resolved(reactions: Array) -> void:
+	# TetrisSession emits this before piece_locked, once per locked piece.
+	_settlement_in_progress = true
 	var results: Array[Dictionary] = combat_engine.resolve_reaction_events(
 		reactions,
 		attack_bonus_percent
@@ -95,7 +113,11 @@ func _on_reactions_resolved(reactions: Array) -> void:
 
 
 func _on_piece_locked(_piece_type: String, _lines_cleared: int) -> void:
-	# TetrisSession emits reactions_resolved before piece_locked, so statuses
-	# are applied before this settlement advances enemy counters and Burn.
+	# Reactions are applied before this signal. Advance counters and Burn
+	# exactly once, then move to the next wave only after the full settlement.
+	_settlement_in_progress = true
 	var events: Array[Dictionary] = combat_engine.on_piece_settled()
 	enemy_settlement_processed.emit(events)
+	_settlement_in_progress = false
+	if _pending_encounter_advance:
+		_advance_encounter()
