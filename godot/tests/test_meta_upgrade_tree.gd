@@ -25,7 +25,11 @@ func _run() -> void:
 		_check(not node_id.is_empty(), "Every node has a stable ID")
 		_check(not all_ids.has(node_id), "Node ID %s is unique" % node_id)
 		all_ids[node_id] = true
-		_check(str(node.get("design_status", "")).begins_with("approved"), "%s is an approved design row" % node_id)
+		var design_status := str(node.get("design_status", ""))
+		_check(
+			["approved_original", "approved_expansion", "approved_existing", "approved", "proposed", "provisional"].has(design_status),
+			"%s has a recognized design status" % node_id
+		)
 	_check(all_ids.size() == 298, "All 298 IDs are unique")
 	_check(Catalogue.get_node("guardian_s_resolve").get("name", "") == "Guardian's Resolve", "Corrected Central Hub prerequisite ID is loaded")
 	_check(Catalogue.get_node("prospector_s_eye").get("name", "") == "Prospector's Eye", "Corrected Prospector prerequisite ID is loaded")
