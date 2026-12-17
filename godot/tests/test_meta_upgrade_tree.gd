@@ -9,26 +9,38 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_check(Catalogue.get_load_errors().is_empty(), "Canonical CSV loads without parse errors")
+	_check(Catalogue.get_all_nodes().size() == 298, "Canonical catalogue contains 298 nodes")
+	_check(Catalogue.validate_catalogue().is_empty(), "All internal prerequisites resolve and graph is acyclic")
 	_check(Catalogue.get_branch_ids().size() == 5, "Hub plus four branches are present")
-	_check(Catalogue.get_ordered_nodes("hub").size() == 44, "Central Hub contains 44 node positions")
-	_check(Catalogue.get_total_node_count("hub") == 44, "Central Hub total count is 44")
-	_check_branch("tides", 2, "tidal_core", 54, 57)
-	_check_branch("tempest", 2, "storm_heart", 54, 57)
-	_check_branch("ember", 3, "ember_soul", 60, 64)
-	_check_branch("verdant", 4, "verdant_bloom", 64, 69)
+	_check_branch("hub", 51)
+	_check_branch("tides", 57)
+	_check_branch("tempest", 57)
+	_check_branch("ember", 64)
+	_check_branch("verdant", 69)
 
 	var all_ids: Dictionary = {}
-	var total := 0
-	for branch_id in Catalogue.get_branch_ids():
-		var nodes: Array[Dictionary] = Catalogue.get_ordered_nodes(branch_id)
-		var forks: Array[Dictionary] = Catalogue.get_fork(branch_id)
-		for node in nodes + forks:
-			var node_id := str(node.get("id", ""))
-			_check(not node_id.is_empty(), "%s node has a stable ID" % branch_id)
-			_check(not all_ids.has(node_id), "Node ID %s is unique across the full tree" % node_id)
-			all_ids[node_id] = true
-		total += nodes.size() + forks.size()
-	_check(total == 291, "Full tree contains 291 unique node positions")
+	for node in Catalogue.get_all_nodes():
+		var node_id := str(node.get("id", ""))
+		_check(not node_id.is_empty(), "Every node has a stable ID")
+		_check(not all_ids.has(node_id), "Node ID %s is unique" % node_id)
+		all_ids[node_id] = true
+		_check(str(node.get("design_status", "")).begins_with("approved"), "%s is an approved design row" % node_id)
+	_check(all_ids.size() == 298, "All 298 IDs are unique")
+	_check(Catalogue.get_node("guardian_s_resolve").get("name", "") == "Guardian's Resolve", "Corrected Central Hub prerequisite ID is loaded")
+	_check(Catalogue.get_node("prospector_s_eye").get("name", "") == "Prospector's Eye", "Corrected Prospector prerequisite ID is loaded")
+	_check(Catalogue.get_node("artisan_s_touch").get("name", "") == "Artisan's Touch", "Corrected Artisan prerequisite ID is loaded")
+	_check(Catalogue.get_node("organizer_s_trick").get("name", "") == "Organizer's Trick", "Corrected Organizer prerequisite ID is loaded")
+	_check(Catalogue.get_node("iron_constitution").get("prerequisite_ids", []).has("guardian_s_resolve"), "Iron Constitution links to Guardian's Resolve")
+	_check(Catalogue.get_node("battle_loot").get("prerequisite_ids", []).has("prospector_s_eye"), "Battle Loot links to Prospector's Eye")
+	_check(Catalogue.get_node("treasure_affinity").get("prerequisite_ids", []).has("artisan_s_touch"), "Treasure Affinity links to Artisan's Touch")
+	_check(Catalogue.get_node("sack_extension").get("prerequisite_ids", []).has("organizer_s_trick"), "Sack Extension links to Organizer's Trick")
+	_check(Catalogue.get_node("expedition_gear").get("prerequisite_ids", []).has("organizer_s_trick"), "Expedition Gear links to Organizer's Trick")
+
+	var external_roots := ["tidal_resilience", "tidal_ward", "ember_grasp", "green_thumb"]
+	for node_id in external_roots:
+		_check(Catalogue.get_node(node_id).get("prerequisite_ids", []).has("TBD (Central Hub)"), "%s retains its explicitly unresolved external Hub prerequisite" % node_id)
+
 	_check(Catalogue.get_total_node_count("unknown") == 0, "Unknown branch has no node count")
 	_check(Catalogue.get_ordered_nodes("unknown").is_empty(), "Unknown branch returns no nodes")
 
@@ -41,7 +53,7 @@ func _run() -> void:
 		screen.queue_free()
 
 	if failures.is_empty():
-		print("META UPGRADE TREE TESTS: PASS — 291 NODE POSITIONS")
+		print("META UPGRADE CATALOGUE TESTS: PASS — 298 CANONICAL NODES")
 		quit(0)
 	else:
 		for failure in failures:
@@ -49,16 +61,17 @@ func _run() -> void:
 		quit(1)
 
 
-func _check_branch(branch_id: String, prerequisite_count: int, keystone_id: String, post_keystone_count: int, total_count: int) -> void:
+func _check_branch(branch_id: String, expected_total: int) -> void:
 	var branch := Catalogue.get_branch(branch_id)
 	var ordered := Catalogue.get_ordered_nodes(branch_id)
 	var fork := Catalogue.get_fork(branch_id)
-	_check(branch.get("before", []).size() == prerequisite_count, "%s has %d pre-keystone nodes" % [branch_id, prerequisite_count])
-	_check(branch.get("keystone", {}).get("id", "") == keystone_id, "%s has the correct Grand Keystone" % branch_id)
-	_check(Catalogue.get_post_keystone_target(branch_id) == post_keystone_count, "%s has the approved post-keystone target" % branch_id)
-	_check(ordered.size() + fork.size() == total_count, "%s contains %d total node positions including its fork" % [branch_id, total_count])
-	_check(fork.size() == 2, "%s has two specialization choices included in its post-keystone target" % branch_id)
-	_check(ordered.size() - prerequisite_count - 1 + fork.size() == post_keystone_count, "%s post-keystone count includes its fork" % branch_id)
+	_check(not branch.is_empty(), "%s branch metadata is available" % branch_id)
+	_check(ordered.size() + fork.size() == expected_total, "%s has %d total nodes" % [branch_id, expected_total])
+	_check(Catalogue.get_total_node_count(branch_id) == expected_total, "%s total count API is accurate" % branch_id)
+	if branch_id != "hub":
+		_check(branch.get("keystone", {}).get("node_type", "") == "Grand Keystone", "%s has one Grand Keystone" % branch_id)
+		_check(fork.size() == 2, "%s has two exclusive fork choices" % branch_id)
+		_check(Catalogue.get_post_keystone_target(branch_id) == expected_total - branch.get("before", []).size() - 1, "%s post-keystone count includes its forks" % branch_id)
 
 
 func _check(condition: bool, message: String) -> void:
