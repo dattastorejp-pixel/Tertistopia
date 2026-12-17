@@ -21,10 +21,12 @@ func _run() -> void:
 	_check(layout.get("positions", {}).size() == 298, "Layout assigns a position to every catalogue node")
 	_check(layout.get("edges", []).size() == 322, "Layout emits exactly the 322 resolved prerequisite edges")
 	_check(layout.get("tbd_nodes", []).size() == 4, "Layout identifies exactly four unresolved Hub links")
-	_check(
-		[ "tidal_resilience", "tidal_ward", "ember_grasp", "green_thumb" ].all(func(id): return layout.tbd_nodes.has(id)),
-		"Only the four authoritative TBD nodes receive unresolved-link treatment"
-	)
+	var exact_tbd_ids := ["tidal_resilience", "tidal_ward", "ember_grasp", "green_thumb"]
+	var exact_tbd_match := true
+	for tbd_id in exact_tbd_ids:
+		if not layout.tbd_nodes.has(tbd_id):
+			exact_tbd_match = false
+	_check(exact_tbd_match, "Only the four authoritative TBD nodes receive unresolved-link treatment")
 
 	var hub_roots: Array[String] = []
 	var hub_affinity_roots := 0
