@@ -127,7 +127,7 @@ static func build_layout(nodes: Array[Dictionary]) -> Dictionary:
 				var angle := -PI * 0.5 + float(i) * slot_width
 				_assign_subtree(
 					roots[i], angle - slot_width * 0.5, angle + slot_width * 0.5,
-					branch_id, children_by_id, subtree_weights, result.depths, result.positions
+					branch_id, children_by_id, subtree_weights, result.depths, result.positions, nodes_by_id
 				)
 		else:
 			var axis: float = BRANCH_AXES[branch_id]
@@ -137,7 +137,7 @@ static func build_layout(nodes: Array[Dictionary]) -> Dictionary:
 				var sector_end := sector_start + slot_width
 				_assign_subtree(
 					roots[i], sector_start, sector_end,
-					branch_id, children_by_id, subtree_weights, result.depths, result.positions
+					branch_id, children_by_id, subtree_weights, result.depths, result.positions, nodes_by_id
 				)
 
 	return result
@@ -189,7 +189,8 @@ static func _assign_subtree(
 	children_by_id: Dictionary,
 	subtree_weights: Dictionary,
 	depths: Dictionary,
-	positions: Dictionary
+	positions: Dictionary,
+	nodes_by_id: Dictionary
 ) -> void:
 	var angle := (sector_start + sector_end) * 0.5
 	var depth := int(depths.get(node_id, 0))
@@ -207,9 +208,8 @@ static func _assign_subtree(
 	if is_fork_pair:
 		for child_value in children:
 			var child_id := str(child_value)
-			var child_node_type := ""
 			# Fork nodes are the only pair deliberately pinned to mirrored lanes.
-			if not _is_fork_node(child_id):
+			if str(nodes_by_id.get(child_id, {}).get("node_type", "")) != "Exclusive Fork":
 				is_fork_pair = false
 				break
 	if is_fork_pair:
@@ -219,12 +219,12 @@ static func _assign_subtree(
 		_assign_subtree(
 			str(sorted_children[0]), axis - FORK_OFFSET - FORK_HALF_SECTOR,
 			axis - FORK_OFFSET + FORK_HALF_SECTOR, branch_id,
-			children_by_id, subtree_weights, depths, positions
+			children_by_id, subtree_weights, depths, positions, nodes_by_id
 		)
 		_assign_subtree(
 			str(sorted_children[1]), axis + FORK_OFFSET - FORK_HALF_SECTOR,
 			axis + FORK_OFFSET + FORK_HALF_SECTOR, branch_id,
-			children_by_id, subtree_weights, depths, positions
+			children_by_id, subtree_weights, depths, positions, nodes_by_id
 		)
 		return
 
@@ -238,17 +238,7 @@ static func _assign_subtree(
 		var child_span := (sector_end - sector_start) * float(child_weight) / float(maxi(1, total_weight))
 		_assign_subtree(
 			child_id, cursor, cursor + child_span, branch_id,
-			children_by_id, subtree_weights, depths, positions
+			children_by_id, subtree_weights, depths, positions, nodes_by_id
 		)
 		cursor += child_span
 
-
-static func _is_fork_node(node_id: String) -> bool:
-	# IDs are resolved from the authoritative catalogue node type by the caller's
-	# graph structure; fork IDs are stable catalogue IDs, not visual guesses.
-	return [
-		"basalt_bulwark", "living_spring",
-		"storm_surge", "chrono_coil",
-		"inferno_focus", "spark_discipline",
-		"golden_harvest", "eternal_roots"
-	].has(node_id)
