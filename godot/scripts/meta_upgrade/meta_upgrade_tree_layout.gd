@@ -184,7 +184,7 @@ static func build_layout(nodes: Array[Dictionary]) -> Dictionary:
 			if result.positions.has(member_id):
 				cluster_radius = maxf(cluster_radius, anchor_pos.distance_to(result.positions[member_id]))
 		if cluster_radius >= 34.0:
-			result.clusters.append({"center": anchor_pos, "radius": cluster_radius + 34.0, "branch": str(nodes_by_id[anchor_id].get("branch", ""))})
+			result.clusters.append({"anchor_id": anchor_id, "center": anchor_pos, "radius": cluster_radius + 34.0, "branch": str(nodes_by_id[anchor_id].get("branch", ""))})
 
 	return result
 
