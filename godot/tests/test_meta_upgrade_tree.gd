@@ -71,6 +71,41 @@ func _run() -> void:
 		_check(not Catalogue.is_tbd_prerequisite(root_id), "%s is an independent Tempest root, not TBD" % root_id)
 		_check(Catalogue.get_node(root_id).get("prerequisite_ids", []).is_empty(), "%s has no upstream prerequisite" % root_id)
 
+	var expected_depths := {
+		"central_hub": 6,
+		"tides": 15,
+		"tempest": 16,
+		"ember": 28,
+		"verdant": 22
+	}
+	for branch_id in expected_depths:
+		var branch_max_depth := 0
+		for node in all_nodes:
+			if str(node.get("branch", "")) == branch_id:
+				branch_max_depth = maxi(branch_max_depth, int(layout.depths.get(str(node.get("id", "")), 0)))
+		_check(
+			branch_max_depth == int(expected_depths[branch_id]),
+			"%s preserves the expected prerequisite depth" % branch_id
+		)
+
+	var fork_pairs := [
+		["basalt_bulwark", "living_spring", -PI * 0.5],
+		["storm_surge", "chrono_coil", 0.0],
+		["inferno_focus", "spark_discipline", PI * 0.5],
+		["golden_harvest", "eternal_roots", PI]
+	]
+	for pair in fork_pairs:
+		var fork_angles: Array[float] = []
+		for fork_id in [str(pair[0]), str(pair[1])]:
+			var fork_position: Vector2 = layout.positions[fork_id]
+			fork_angles.append(wrapf(fork_position.angle() - float(pair[2]), -PI, PI))
+		fork_angles.sort()
+		_check(
+			is_equal_approx(fork_angles[0], -12.0 * PI / 180.0)
+			and is_equal_approx(fork_angles[1], 12.0 * PI / 180.0),
+			"%s and %s remain mirrored around their branch axis" % [pair[0], pair[1]]
+		)
+
 	var repeated_layout: Dictionary = TreeLayout.build_layout(all_nodes)
 	for node in all_nodes:
 		var node_id := str(node.get("id", ""))
