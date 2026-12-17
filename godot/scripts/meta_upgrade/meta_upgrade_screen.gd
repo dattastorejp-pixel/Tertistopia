@@ -12,6 +12,7 @@ const BRANCH_COLORS := {
 }
 
 var tree_canvas: MetaUpgradeTreeCanvas
+var tree_diagnostic: Label
 var search_field: LineEdit
 var detail_title: Label
 var detail_type: Label
@@ -118,12 +119,30 @@ func _build_interface() -> void:
 	map_frame.add_theme_stylebox_override("panel", _panel_style(Color("#0C0913"), Color("#40334F")))
 	map_column.add_child(map_frame)
 
+	# Use an explicit full-rect host so the canvas receives the map frame's
+	# final dimensions. Keep diagnostics outside the CanvasItem draw callback.
+	var map_view := Control.new()
+	map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_frame.add_child(map_view)
+
 	tree_canvas = TreeCanvas.new()
-	tree_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tree_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tree_canvas.custom_minimum_size = Vector2(600, 420)
+	tree_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tree_canvas.node_selected.connect(_on_node_selected)
-	map_frame.add_child(tree_canvas)
+	map_view.add_child(tree_canvas)
+
+	tree_diagnostic = Label.new()
+	tree_diagnostic.position = Vector2(12, 8)
+	tree_diagnostic.size = Vector2(720, 30)
+	tree_diagnostic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tree_diagnostic.z_index = 10
+	tree_diagnostic.add_theme_font_size_override("font_size", 16)
+	tree_diagnostic.add_theme_color_override("font_color", Color("#FFF0BD"))
+	tree_diagnostic.add_theme_color_override("font_shadow_color", Color("#000000"))
+	tree_diagnostic.add_theme_constant_override("shadow_offset_x", 1)
+	tree_diagnostic.add_theme_constant_override("shadow_offset_y", 1)
+	tree_diagnostic.text = "TREE VIEW INITIALIZING"
+	map_view.add_child(tree_diagnostic)
 
 	var details := PanelContainer.new()
 	details.custom_minimum_size.x = 270
@@ -187,6 +206,15 @@ func _initialize_tree() -> void:
 	await get_tree().process_frame
 	var nodes := Catalogue.get_all_nodes()
 	tree_canvas.set_catalogue(nodes)
+	tree_diagnostic.text = "CATALOGUE %d | CANVAS %s | VISIBLE %s" % [nodes.size(), str(tree_canvas.size), str(tree_canvas.is_visible_in_tree())]
+	await get_tree().process_frame
+	var diagnostics: Dictionary = tree_canvas.get_runtime_diagnostics()
+	tree_diagnostic.text = "CATALOGUE %d | POSITIONS %d | CANVAS %s | VISIBLE %s" % [
+		int(diagnostics.get("catalogue", 0)),
+		int(diagnostics.get("positions", 0)),
+		str(diagnostics.get("canvas_size", Vector2.ZERO)),
+		str(tree_canvas.is_visible_in_tree())
+	]
 	if not nodes.is_empty():
 		_on_node_selected(nodes[0])
 
