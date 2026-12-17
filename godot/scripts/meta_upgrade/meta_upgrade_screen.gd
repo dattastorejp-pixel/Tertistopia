@@ -218,9 +218,9 @@ func _initialize_tree() -> void:
 		str(tree_canvas.is_visible_in_tree())
 	]
 	if not load_errors.is_empty():
-		diagnostic_text += "\\nCATALOGUE LOAD ERROR: " + "; ".join(load_errors)
+		diagnostic_text += "\nCATALOGUE LOAD ERROR: " + "; ".join(load_errors)
 	elif nodes.is_empty():
-		diagnostic_text += "\\nCATALOGUE LOAD ERROR: No catalogue rows were loaded."
+		diagnostic_text += "\nCATALOGUE LOAD ERROR: No catalogue rows were loaded."
 	tree_diagnostic.text = diagnostic_text
 	if not nodes.is_empty():
 		_on_node_selected(nodes[0])
