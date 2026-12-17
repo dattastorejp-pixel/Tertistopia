@@ -175,8 +175,8 @@ func _run() -> void:
 		_check(screen.get("detail_effect") is Label, "Screen builds the node details effect panel")
 		_check(screen.get("tree_diagnostic") is Label, "Screen builds the parent-level tree diagnostic")
 		await process_frame
-		if canvas is MetaUpgradeTreeCanvas:
-			var runtime: Dictionary = canvas.get_runtime_diagnostics()
+		if canvas is Control and canvas.has_method("get_runtime_diagnostics"):
+			var runtime: Dictionary = canvas.call("get_runtime_diagnostics")
 			_check(int(runtime.get("catalogue", 0)) == 298, "Screen passes all 298 nodes into the canvas")
 			_check(int(runtime.get("positions", 0)) == 298, "Screen canvas lays out all 298 nodes")
 			var canvas_size: Vector2 = runtime.get("canvas_size", Vector2.ZERO)
