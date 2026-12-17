@@ -6,9 +6,9 @@ class_name MetaUpgradeTreeLayout
 const HUB_ROOT_RADIUS := 220.0
 const BRANCH_ROOT_RADIUS := 720.0
 const RADIAL_STEP := 72.0
-const BRANCH_WEDGE := deg_to_rad(70.0)
-const FORK_OFFSET := deg_to_rad(12.0)
-const FORK_HALF_SECTOR := deg_to_rad(5.0)
+const BRANCH_WEDGE := 70.0 * PI / 180.0
+const FORK_OFFSET := 12.0 * PI / 180.0
+const FORK_HALF_SECTOR := 5.0 * PI / 180.0
 
 const BRANCH_AXES := {
 	"tides": -PI * 0.5,
