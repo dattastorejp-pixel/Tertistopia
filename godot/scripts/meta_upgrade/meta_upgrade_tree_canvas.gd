@@ -223,7 +223,7 @@ func _build_highlight_chain(node_id: String) -> void:
 	_highlight_chain.clear()
 	var pending: Array[String] = [node_id]
 	while not pending.is_empty():
-		var current_id := pending.pop_back()
+		var current_id: String = str(pending.pop_back())
 		if _highlight_chain.has(current_id) or not _nodes_by_id.has(current_id):
 			continue
 		_highlight_chain[current_id] = true
