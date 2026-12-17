@@ -160,7 +160,7 @@ func _draw_cluster_halos() -> void:
 	for cluster in _clusters:
 		var center_world: Vector2 = cluster.get("center", Vector2.ZERO)
 		var center := _world_to_screen(center_world)
-		var radius := float(cluster.get("radius", 0.0)) * _zoom
+		var radius: float = float(cluster.get("radius", 0.0)) * _zoom
 		if radius < 12.0 or center.x + radius < 0.0 or center.y + radius < 0.0 or center.x - radius > size.x or center.y - radius > size.y:
 			continue
 		var branch := _ui_branch(str(cluster.get("branch", "")))
