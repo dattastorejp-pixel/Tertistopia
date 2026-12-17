@@ -134,6 +134,7 @@ func _node_radius(node: Dictionary) -> float:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND, true)
 	_draw_background_detail()
+	_draw_atmosphere()
 	_draw_cluster_halos()
 	_draw_connections()
 	_draw_nodes()
@@ -154,6 +155,27 @@ func _draw_background_detail() -> void:
 	while y < size.y:
 		draw_line(Vector2(0, y), Vector2(size.x, y), grid_color, 1.0)
 		y += spacing
+
+
+func _draw_atmosphere() -> void:
+	var hub_screen := _world_to_screen(Vector2.ZERO)
+	for world_radius in [280.0, 520.0, 760.0]:
+		draw_arc(hub_screen, world_radius * _zoom, 0.0, TAU, 96, Color("#D8CBB0", 0.075), 1.0, true)
+	var branch_axes := {
+		"tides": -3.0 * PI / 4.0,
+		"tempest": -PI / 4.0,
+		"ember": PI / 4.0,
+		"verdant": 3.0 * PI / 4.0
+	}
+	for branch_id in branch_axes:
+		var axis: float = branch_axes[branch_id]
+		var center_world := Vector2(cos(axis), sin(axis)) * 1500.0
+		var center := _world_to_screen(center_world)
+		var radius := 900.0 * _zoom
+		if center.x + radius < 0.0 or center.y + radius < 0.0 or center.x - radius > size.x or center.y - radius > size.y:
+			continue
+		var accent: Color = BRANCH_COLORS[branch_id]
+		draw_circle(center, radius, Color(accent, 0.018))
 
 
 func _draw_cluster_halos() -> void:
