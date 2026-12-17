@@ -296,6 +296,11 @@ static func get_node(node_id: String) -> Dictionary:
 	return _nodes_by_id.get(node_id, {}).duplicate(true)
 
 
+static func is_tbd_prerequisite(node_id: String) -> bool:
+	var node := get_node(node_id)
+	return node.get("prerequisite_ids", []).has(EXTERNAL_PREREQUISITE)
+
+
 static func get_load_errors() -> Array[String]:
 	_ensure_loaded()
 	return _load_errors.duplicate()
