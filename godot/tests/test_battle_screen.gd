@@ -42,6 +42,18 @@ func _run() -> void:
 	if not _expect(screen.gravity_timer.is_stopped() == false, "battle gravity timer starts with the encounter"):
 		return
 
+	var defeated_id: int = screen.combat.enemies[0].enemy_id
+	var survivor_id: int = screen.combat.enemies[1].enemy_id
+	var survivor_sprite: AnimatedSprite2D = screen.enemy_sprites[survivor_id]
+	var previous_survivor_position: Vector2 = survivor_sprite.position
+	screen.combat.damage_enemy(defeated_id, 9999)
+	if not _expect(screen.enemy_sprites.has(defeated_id) and screen.enemy_sprites[defeated_id].animation == "die", "defeated enemy keeps its death animation"):
+		return
+	if not _expect(screen.enemy_sprites[survivor_id].position != previous_survivor_position, "surviving enemy sprite moves when the first enemy dies"):
+		return
+	if not _expect(screen.enemy_sprites[survivor_id].position == screen.ENEMY_CARD_ORIGIN + Vector2(72.0, 132.0), "surviving enemy sprite occupies the first formation slot"):
+		return
+
 	for enemy in screen.combat.enemies.duplicate():
 		screen.combat.damage_enemy(enemy.enemy_id, 9999)
 	if not _expect(screen.encounter.encounter_index == 1 and screen.combat.enemies.size() == 2, "defeating the first formation loads the elite encounter"):
