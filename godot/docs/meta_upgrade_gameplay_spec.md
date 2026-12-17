@@ -348,3 +348,17 @@ Any AI or developer assisting with this system must:
 
 ---
 **Current implementation status:** Design documentation only. The full Meta Upgrade purchase/economy/persistence/refund/effect system is not yet implemented or validated in-game.
+
+
+## 15. Tempest-specific approved decisions
+
+The project owner has approved the Storm Surge decisions recorded in [tempest_branch_decisions.md](tempest_branch_decisions.md):
+
+- Storm Surge damage applies to **both reaction damage and line-clear damage**.
+- Storm Surge has **unlimited stacks**; no base maximum stack cap exists.
+- Each stack has its own independent 10-second timer. Timers use gameplay time and **pause while gameplay is paused or suspended**.
+- Unexpired stacks and their remaining timers persist across wave transitions; all stacks are cleared at battle end.
+- SS-01 increases the per-stack bonus from +5% to +7% for both damage scopes.
+- SS-12 (Surge Capacitor)'s former +2 maximum-stack-cap effect is obsolete. Keep SS-12 in its existing position, but leave its replacement effect TBD until the full node set is complete. It must not enforce a stack cap.
+
+Implementation must test both damage scopes, unlimited stacking, independent timers, pause/resume, wave persistence and battle-end cleanup. These are approved design rules, not implemented gameplay. The full Tempest node catalogue and remaining implementation details must be integrated and validated separately.
