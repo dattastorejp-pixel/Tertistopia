@@ -28,7 +28,7 @@ The current full-tree planning targets are:
 | Verdant | 69 |
 | **Total planned capacity** | **298** |
 
-The current catalogue contains Central Hub (51) and Tides (57), for 108 documented nodes. Tempest, Ember and Verdant are future design work; their targets are planning targets, not completed designs.
+The current unified catalogue contains Central Hub (51), Tides (57), Tempest (57) and Ember (64), for 229 documented nodes. Verdant (69) remains the only branch-design target not yet integrated into the catalogue.
 
 All branches must use the exact shared 10-column schema defined in `meta_upgrade_node.md`. New branches and nodes must not introduce a second incompatible data format.
 
@@ -163,7 +163,7 @@ The Meta Upgrade system is permanent progression, not a per-run upgrade shop.
 The following require separate technical specifications/approval before their nodes are implemented:
 
 - Percentage damage-reduction stacking and ordering. All nodes marked provisional for percentage DR remain blocked until the global formula is approved.
-- Critical-hit chance, critical damage and hit-roll behavior.
+- Critical-hit implementation remains provisional: the Ember catalogue records the approved design formula (1.5 baseline, additive critical-damage bonuses, one roll per event and floor rounding), but implementation-level event integration and tests must be finalized before activation.
 - Combo state, combo timer and combo-step calculation.
 - Score calculation and line-clear score modifiers.
 - High-stack threshold definition and evaluation timing.
@@ -267,7 +267,7 @@ With Basalt Bulwark's BB-04, BB-17 and BB-20 all active while Shield is present,
 - Fork selection must clearly show the selected path and locked competing path after purchase.
 - BB-16 and LS-12 must explain that their bonus requires S6 ownership without making S6 a purchase prerequisite.
 - Costs remain TBD; do not show invented prices or enable purchases until approved cost data exists.
-- Touch targets and scrolling/zoom/navigation must work on Android landscape. The full 291-node planned tree must not be forced into one tiny static screen; use branch navigation and readable scrolling/zooming/compact views as needed.
+- Touch targets and scrolling/zoom/navigation must work on Android landscape. The full 298-node planned tree must not be forced into one tiny static screen; use branch navigation and readable scrolling/zooming/compact views as needed.
 - Tree presentation must not alter the prerequisite graph or unlock rules.
 
 ## 11. Data validation and automated tests
@@ -322,7 +322,7 @@ Do not guess the following:
 - Exact permanent-currency source catalogue and earning amounts.
 - Fortify repeatable cost progression and diminishing-return formula.
 - Global percentage damage-reduction formula, ordering and cap (if any).
-- Critical-hit implementation details.
+- Critical-hit implementation-level integration and tests; the approved provisional Ember formula is recorded in Section 16.
 - Combo timing/state and combo-step details.
 - Scoring formula and score-modifier order.
 - High-stack threshold and evaluation timing.
@@ -362,3 +362,52 @@ The project owner has approved the Storm Surge decisions recorded in [tempest_br
 - SS-12 (Surge Capacitor)'s former +2 maximum-stack-cap effect is obsolete. Keep SS-12 in its existing position, but leave its replacement effect TBD until the full node set is complete. It must not enforce a stack cap.
 
 Implementation must test both damage scopes, unlimited stacking, independent timers, pause/resume, wave persistence and battle-end cleanup. These are approved design rules, not implemented gameplay. The full Tempest node catalogue and remaining implementation details must be integrated and validated separately.
+
+## 16. Ember-specific mechanics contracts
+
+These owner-approved rules are authoritative for the Ember branch. They describe design behavior only; they do not claim that the corresponding combat systems are implemented.
+
+### 16.1 Inferno repeatable progression
+
+For each owned Inferno level L (L ≥ 1), add the following percentage points to reaction \`attack_bonus_percent\`:
+
+\`level_bonus(L) = 6% * (0.90^(L - 1))\`
+
+The total bonus is the sum of the contributions for levels 1 through the owned level. Examples: L1 = 6.00%, L2 = 5.40%, L3 = 4.86%, L4 = 4.374%. Purchase-cost progression remains TBD and must not be inferred from the effect curve.
+
+### 16.2 Critical-hit design formula (provisional)
+
+- Baseline critical multiplier: \`1.5\` (150% of pre-critical event damage).
+- Applicable critical-damage percentage bonuses add together as percentage points:
+  \`crit_multiplier = 1.5 + (sum(crit_damage_bonus_pct) / 100)\`.
+  For example, +15% and +20% critical damage produce a multiplier of 1.85.
+- Compute the event's base damage first and floor according to its base formula. Reaction damage uses \`floor(B * A * P * M)\`; line-clear damage uses its approved line-clear formula and floor.
+- Roll once per damage event against applicable additive critical-hit chance, clamped to [0%, 100%]. One AoE event has one shared critical result for all targets.
+- On a critical hit, calculate \`floor(base_event_damage * crit_multiplier)\`. Apply enemy resistance/weakness/affinity and other downstream damage steps afterward.
+- Critical hits do not recursively cause another critical roll or trigger bonus-damage chains.
+- Chance bonuses add within their applicable reaction, line-clear or general scope. Critical-damage bonuses add together.
+- This is an approved design formula but remains **provisional pending implementation-level critical-hit specification and tests**. Do not activate critical-hit nodes using guessed integration behavior.
+
+### 16.3 Enemy outgoing-attack reductions
+
+IF-07 Scorching Gale applies a separate 10% next-attack reduction (factor 0.90). Existing Attack Weaken remains a distinct 25% reduction (factor 0.75). If both are active for the same enemy attack action:
+
+\`reduced_enemy_attack = floor(base_attack_damage * weaken_factor * scorching_gale_factor)\`
+
+Use factor 0.75 when Attack Weaken is active, otherwise 1.0. Use factor 0.90 when Scorching Gale is active, otherwise 1.0. Multiply the factors; do not add the percentages. Floor once after all enemy-side percentage reductions, then pass the result to player-side flat DR, Shield absorption and HP damage (minimum 0). Consume both effects after that enemy's single attack action. Scorching Gale refreshes without stacking and does not suppress settlement counters.
+
+### 16.4 Timed reaction-damage buffs
+
+EM-13, IF-02, IF-10 and IF-15 each maintain an independent gameplay-time timer. A retrigger refreshes only that source's timer to its full duration. Multiple different active reaction-damage buffs add percentage points within reaction attack bonus A; they do not multiply each other or mutate base stats. Timers pause during gameplay pause/suspension and are cleared at battle end. These sources are battle-scoped and do not survive battle end.
+
+### 16.5 Heat, settlement and bonus-damage boundaries
+
+- Heat is battle-scoped, capped at 5, and reset at battle end. Generation: IF-01 +1 per reaction; IF-10 +1 per reaction-triggering settlement; IF-12 +1 per Burn tick per enemy; IF-15 up to +2 at each Wave 2+ start.
+- IF-04 consumes all 5 Heat when triggered and can trigger once per battle. IF-13 grants +4% line-clear damage per Heat, up to +20%. IF-16 checks for at least 3 Heat but does not consume it.
+- Finish all effects caused by a player settlement before campaign wave progression or next-wave enemy initialization. Preserve reaction-before-line-clear ordering.
+- Bonus damage resolves as a separate, non-recursive event after its origin event and required formation compaction. It cannot trigger reactions, statuses or other bonus-damage nodes.
+- Single-settlement effects are consumed at the end of their designated settlement even if their qualifying event does not happen.
+- IF-14 triggers once per surviving status-recipient enemy for each reaction event, after reaction damage, status application and formation compaction.
+- SD-09 only refreshes an existing Slow/Skip suppression token on a non-boss target after a reaction critical hit. It does not create or stack tokens; Boss immunity remains unchanged.
+- Ember flat Shield grants are absolute amounts and expire after the next single enemy attack action.
+
