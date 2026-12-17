@@ -1,0 +1,307 @@
+# Meta Upgrade Gameplay Specification
+
+**Status:** System-level gameplay specification; design reference, not implementation authorization.  
+**Target:** Godot 4.3, Android landscape.  
+**Branch:** `feature/tertistopia-foundation`  
+**Companion catalogue:** [meta_upgrade_node.md](meta_upgrade_node.md)
+
+## 1. Purpose and authority
+
+This document defines the shared gameplay rules and implementation contracts for Tertistopia's Meta Upgrade system.
+
+- `meta_upgrade_node.md` is the authoritative node catalogue: IDs, names, types, effects, prerequisites, refund flags, specialization paths, rationale/dependencies and design status.
+- This file defines how the system should interpret and execute those definitions.
+- The catalogue and this specification must be read together. Neither authorizes changing an approved node's identity, effect, prerequisite or topology.
+- If a node effect is marked provisional or its implementation dependency is unresolved, do not invent a final mechanic. Keep it explicitly blocked/configurable until approved.
+- This specification records design intent. It does not claim that the purchase system, effect application, save persistence, refund logic or UI is implemented or tested.
+
+## 2. Scope and planned capacity
+
+The current full-tree planning targets are:
+
+| Section | Target nodes |
+|---|---:|
+| Central Aether Core Hub | 44 |
+| Tides | 57 |
+| Tempest | 57 |
+| Ember | 64 |
+| Verdant | 69 |
+| **Total planned capacity** | **291** |
+
+The current catalogue contains Central Hub (44) and Tides (57), for 101 documented nodes. Tempest, Ember and Verdant are future design work; their targets are planning targets, not completed designs.
+
+All branches must use the exact shared 10-column schema defined in `meta_upgrade_node.md`. New branches and nodes must not introduce a second incompatible data format.
+
+## 3. Currency and economy separation
+
+### 3.1 Permanent currency
+
+- Meta Upgrade purchases use **permanent currency only**.
+- Permanent currency is distinct from run gold.
+- Permanent currency is the currency used to unlock permanent Meta Upgrade progression.
+- Permanent-currency gain bonuses in the catalogue affect permanent-currency sources, not run gold, unless a node explicitly says otherwise.
+
+### 3.2 Run gold
+
+- Run gold belongs to the current run's economy.
+- Run gold must never be accepted as payment for Meta Upgrade purchases.
+- Run-gold bonuses affect run-gold sources/starting run gold as stated by their node effects; they do not silently modify permanent currency.
+
+### 3.3 Costs and insufficient funds
+
+- Central Hub unlock costs and individual node purchase costs are currently **TBD**.
+- Do not invent costs, scaling, discounts, refunds in currency amounts, or a conversion rate between currencies.
+- A purchase must be rejected if the player's permanent-currency balance is below the approved cost.
+- A rejected purchase must not change ownership, specialization locks, save data or currency.
+- Currency deduction and ownership update must be atomic: never deduct currency if the purchase cannot be committed.
+
+## 4. Node types and purchase behavior
+
+Interpret node types as follows:
+
+| Type | Intended behavior |
+|---|---|
+| `Single` | One-time purchase. Cannot be purchased again after owned. |
+| `Repeatable` | Can be purchased multiple times, subject to its defined level/cost/effect rules. |
+| `Grand Keystone` | One-time major branch unlock, subject to all listed prerequisites. |
+| `Exclusive Fork` | One-time specialization choice; activates one path and locks its competing path. Refund behavior is explicitly defined below. |
+
+General rules:
+
+- A node is purchasable only when all prerequisites are owned, the node is not already owned (unless Repeatable), its path is not locked, the player can afford it with permanent currency, and any other explicit purchase conditions are met.
+- Prerequisite lists are AND requirements: every listed prerequisite must be satisfied.
+- A node must not become purchasable merely because it is visible in the tree.
+- Ownership and purchase eligibility are separate states.
+- Unknown node types, missing prerequisite IDs, duplicate IDs and invalid graph references must fail validation rather than silently receive fallback behavior.
+- Repeatable nodes require an explicit level count in saved state. Fortify is currently the only approved Repeatable node in the documented Hub/Tides design. Its diminishing-return formula and purchase-cost progression remain unspecified; do not invent them.
+- No universal repeatable-node maximum is assumed. A maximum exists only if an approved node definition specifies one.
+
+## 5. Prerequisite graph and specialization paths
+
+- The node catalogue is the source of truth for prerequisite IDs.
+- The graph must be acyclic (DAG). Circular prerequisite chains are invalid.
+- Every prerequisite reference must resolve to a node in the same branch, except explicitly documented external links such as Tides' two TBD Central Hub entry prerequisites.
+- External prerequisite links must remain configurable until their final Hub connections are approved.
+- Branch display order/column position is presentation data; it must not replace prerequisite validation.
+- Optional nodes must remain optional. Do not add implicit prerequisites simply to make the graph look linear.
+
+### 5.1 Tides specialization
+
+- Both `basalt_bulwark` and `living_spring` require S3 (`Forking Current`).
+- Purchasing Basalt Bulwark locks Living Spring and LS-01–LS-20.
+- Purchasing Living Spring locks Basalt Bulwark and BB-01–BB-20.
+- The two specialization choices are mutually exclusive.
+- Shared trunk nodes Fortify and S4–S11 are optional relative to reaching S3 and selecting a specialization.
+- Internal Tier 3 sub-lanes within each specialization are non-exclusive. Both lanes are required to reach that specialization's final capstone, according to the catalogue prerequisites.
+- BB-16 and LS-12 enhance S6 (Steady Rhythm) but do not make S6 a hard prerequisite. If S6 is not owned, those enhancement effects remain inactive. The UI must communicate this dependency clearly.
+
+## 6. Refund and specialization-lock rules
+
+- Ordinary Single nodes and Repeatable branch upgrades are non-refundable.
+- A branch-defining Exclusive Fork purchase is refundable for **100% of that fork node's purchase cost**.
+- Refunding the selected fork automatically refunds every dependent node in the locked specialization path for 100% of each dependent node's actual purchase cost, restores the competing path, and leaves independent nodes unaffected.
+- Refund processing must be atomic: either the entire valid refund operation succeeds or no ownership, lock or currency state changes.
+- Do not refund unrelated shared-trunk or other independent purchases.
+- The catalogue's `refundable` field identifies the fork choice itself. Dependent-path refund behavior is governed by this section and graph dependency/branch membership, not by marking every dependent node refundable.
+- No specialization-consequence preview is required before committing to a fork; the approved design says the restriction is discovered after purchase. The UI must still clearly show the current lock after the purchase.
+- Do not add extra refund fees, penalties, partial refunds or lock persistence after the fork is refunded.
+
+## 7. Persistence and run lifecycle
+
+The Meta Upgrade system is permanent progression, not a per-run upgrade shop.
+
+- Purchased node ownership and Repeatable node levels must persist across application restarts and future runs.
+- Permanent-currency balance must persist.
+- The selected Tides specialization and its lock state must persist consistently with the owned fork node.
+- A new run must not reset Meta Upgrade ownership, levels, permanent currency or specialization choice.
+- A run reset may reset run-scoped values such as run gold, current HP, temporary Shield, active buffs and current encounter state; it must not reset permanent Meta Upgrade progression.
+- Save loading must validate node IDs against the current catalogue. Unknown/removed IDs must not be silently mapped to another node.
+- Save writes must be safe against partial purchase/refund updates. Prefer one versioned Meta Upgrade save section or equivalent atomic save transaction.
+- Save schema versioning/migration strategy remains an implementation task; preserve unknown data safely where feasible and never discard player progression without an explicit migration decision.
+
+## 8. Effect application and gameplay integration
+
+### 8.1 General contract
+
+- Node ownership is the source of truth for whether a Meta Upgrade effect is active.
+- Effects should be applied through a centralized, testable Meta Upgrade effect/stat provider rather than scattering node-ID checks throughout unrelated UI scripts.
+- Combat, Tetris, encounter, inventory and economy systems should request the relevant derived stats/modifiers or receive well-defined event callbacks.
+- Do not permanently mutate base enemy/player definitions to represent a Meta Upgrade bonus. Keep base values and owned-upgrade modifiers separable to prevent double application across waves, battles or reloads.
+- Recompute derived modifiers deterministically from owned nodes/levels, or use an equivalently safe mechanism that guarantees each effect is applied exactly once.
+- Effects must respect their stated scope: all runs, battle, wave, enemy attack action, reaction event, player piece settlement, line clear, revive, inventory capacity or economy source.
+- Trigger-based effects must execute once at their specified event boundary. Secondary effects must not recursively retrigger the same originating event unless the node explicitly says so.
+- Clamp HP healing to missing HP unless a node explicitly defines another behavior.
+- Shield expiration and stacking must follow the node effect and the approved combat rules; do not infer that Shield persists across attacks or waves.
+
+### 8.2 Unresolved or gated systems
+
+The following require separate technical specifications/approval before their nodes are implemented:
+
+- Percentage damage-reduction stacking and ordering. All nodes marked provisional for percentage DR remain blocked until the global formula is approved.
+- Critical-hit chance, critical damage and hit-roll behavior.
+- Combo state, combo timer and combo-step calculation.
+- Score calculation and line-clear score modifiers.
+- High-stack threshold definition and evaluation timing.
+- Temporary Shield from Overhealth and its interaction with existing Shield.
+- Timed buffs and their clocks, pause behavior, stacking/refresh rules and expiration.
+- Perfect Clear detection and its damage event.
+- Repeatable Fortify diminishing-return and cost formulas.
+- Any other catalogue entry whose `design_rationale` says its implementation dependency is unresolved.
+
+A provisional effect may be displayed as planned, but must not be treated as active gameplay or silently assigned a guessed formula.
+
+## 9. Tides-specific mechanics contracts
+
+These rules are locked design clarifications recorded in the Tides catalogue and must be preserved during implementation.
+
+### 9.1 Reaction Shield bonus calculation
+
+- Add all applicable percentage reaction-Shield bonuses together.
+- Multiply the base reaction Shield by (1 +) the summed percentage bonus.
+- Floor the result.
+- Apply flat Shield bonuses after percentage calculation and flooring.
+- Standard single-attack Shield expiration applies: Shield expires immediately after the next single enemy attack action and does not persist across attacks or waves.
+- Separate reaction events retain the normal Shield replacement behavior unless a specific node explicitly changes same-event stacking.
+- When LS-13 and LS-20 both grant Shield from one reaction event, combine their amounts into one `apply_shield()` call.
+
+### 9.2 Reaction healing bonus calculation
+
+- Add all applicable percentage reaction-healing bonuses together.
+- Multiply base reaction healing by (1 +) the summed percentage bonus.
+- Floor the result.
+- Add applicable flat reaction-healing bonuses afterward.
+- Clamp final HP restoration to missing HP.
+- Capture one `pre_reaction_hp` snapshot immediately before the reaction event's healing effects.
+- Evaluate S10, LS-15 and LS-20 HP thresholds against that same snapshot.
+- Process all effects for that reaction event exactly once. Secondary healing and Shield grants do not recursively trigger the same event or duplicate node effects.
+
+### 9.3 Wave-start healing snapshot
+
+- Capture one `pre_wave_hp` snapshot immediately before any wave-start healing occurs.
+- Evaluate all wave-start HP-threshold conditions against this same snapshot, so earlier heals cannot change eligibility for later effects.
+- Determine all eligible threshold-based heals before applying the wave-start heal group.
+- Apply eligible heals and clamp aggregate healing to `Max HP - pre_wave_hp`.
+- Wave-start recovery nodes do not trigger at Wave 1/battle start unless their own effect explicitly says battle start.
+
+### 9.4 S6 battle-wide settlement counter
+
+- Count player Tetris piece settlements across the entire battle, including consecutive waves.
+- Trigger S6 on every sixth settlement.
+- Reset the counter only when the entire battle ends, not when an intermediate wave ends.
+- S6 grants +6 Shield with standard next-single-enemy-attack expiration.
+- BB-16 increases that S6 grant to a total of 10 Shield when owned.
+- LS-12 additionally heals 5 HP when that S6 grant triggers, when owned.
+- BB-16 and LS-12 effects are dormant unless S6 is also owned; S6 is not a hard prerequisite for purchasing either enhancement.
+
+### 9.5 Attack-resolution effects
+
+- Flat damage reduction must be applied at the explicitly stated point in the enemy attack-resolution sequence.
+- BB-04 applies only when Shield is active, before Shield absorbs the attack.
+- BB-12 applies only when Shield is absent, immediately before HP damage.
+- BB-17 applies unconditionally to each enemy attack action.
+- BB-20 applies an additional 4 flat reduction while Shield is active and stacks additively with BB-04 and BB-17.
+- Flat reduction cannot reduce attack damage below zero.
+- LS-08 heals +3 only after an enemy attack action that caused positive HP loss and only if the player remains above 0 HP after damage. It cannot prevent defeat.
+- BB-18 evaluates remaining Shield after combined attack damage/flat reduction absorption and before Shield expires; healing is floor(remaining Shield / 2), capped at missing HP.
+
+### 9.6 Tides provisional percentage DR
+
+The following remain provisional until a global percentage damage-reduction implementation and stacking formula is approved: Tidal Ward, Tidal Core's DR component, Fortify, S5, S9, S11, Basalt Bulwark, BB-03, BB-05, BB-10, BB-13, BB-19 and LS-10.
+
+Do not activate these effects using an invented additive/multiplicative formula. Flat damage-reduction nodes are separate from this unresolved percentage-DR formula.
+
+### 9.7 Tides balance warning
+
+With Basalt Bulwark's BB-04, BB-17 and BB-20 all active while Shield is present, flat damage reduction can total 11 per enemy attack action. This is explicitly flagged for balance testing, especially against low-damage attacks and its interaction with BB-18 Aegis Overflow. Do not change the approved values without owner approval.
+
+## 10. UI/UX requirements
+
+- The Meta Upgrade screen must expose Central Hub and each branch as navigable sections.
+- The tree must communicate node identity, effect, type, prerequisites, ownership/purchase state, cost (when defined), and whether a node is currently available.
+- Locked nodes must show why they are locked (missing prerequisites, competing specialization lock, insufficient permanent currency, or unresolved/disabled implementation status).
+- Clearly distinguish owned, available, locked, provisional/disabled and refundable fork states. Do not use color alone; pair color with labels/icons/text.
+- Show the permanent-currency balance. Never present run gold as Meta Upgrade purchasing currency.
+- Fork selection must clearly show the selected path and locked competing path after purchase.
+- BB-16 and LS-12 must explain that their bonus requires S6 ownership without making S6 a purchase prerequisite.
+- Costs remain TBD; do not show invented prices or enable purchases until approved cost data exists.
+- Touch targets and scrolling/zoom/navigation must work on Android landscape. The full 291-node planned tree must not be forced into one tiny static screen; use branch navigation and readable scrolling/zooming/compact views as needed.
+- Tree presentation must not alter the prerequisite graph or unlock rules.
+
+## 11. Data validation and automated tests
+
+Before loading the catalogue into the game, validate:
+
+1. All node IDs are unique across the full catalogue.
+2. Every node uses the canonical 10-column schema.
+3. Branch and node types are recognized.
+4. Every prerequisite ID resolves, except explicitly marked configurable external TBD links.
+5. The prerequisite graph is acyclic.
+6. Exclusive fork definitions are paired and their locked paths are valid.
+7. Repeatable nodes have defined repeatable behavior before purchases are enabled.
+8. Provisional nodes cannot be activated as if finalized.
+9. All node effects have a known implementation handler or remain explicitly disabled.
+10. No node uses run gold for Meta Upgrade purchases.
+
+Automated gameplay tests should cover at least:
+
+- Purchase success, insufficient currency, duplicate Single purchase, missing prerequisite and atomic failure.
+- Permanent-currency deduction and strict separation from run gold.
+- Persistence across save/load, application restart and new run.
+- Repeatable purchase level tracking and cost/effect calculation once approved.
+- Exclusive fork purchase, opposite-path lock, full dependent refund, competing-path restoration and independent-node preservation.
+- Graph validation and invalid/missing IDs.
+- Each event-triggered effect firing exactly once at the correct scope.
+- Tides reaction healing/Shield math, snapshot thresholds, non-recursion, Shield expiration, S6 counter across waves and attack-resolution ordering.
+- Regression tests confirming that unowned nodes have no effect and owned effects are not applied twice.
+
+## 12. Implementation sequence
+
+Recommended implementation order:
+
+1. Finalize and validate the unified node catalogue and all required effect specifications.
+2. Implement catalogue loading, schema validation and prerequisite graph model.
+3. Implement persistent ownership/levels and permanent-currency transaction handling.
+4. Implement purchase eligibility and purchase flow.
+5. Implement refundable exclusive forks and dependent-path refund transactions.
+6. Implement a centralized effect provider and integrate approved effects with gameplay systems.
+7. Implement the tree UI, node details, currency display and lock explanations.
+8. Add automated tests for data, purchases, saves, refunds and effects.
+9. Run Godot CI/export validation.
+10. Install and test the APK on Android before marking the feature user-tested.
+
+Do not jump to effect integration while the relevant effect formulas or event hooks are still unresolved.
+
+## 13. Explicitly unresolved decisions
+
+Do not guess the following:
+
+- Central Hub unlock cost and individual node costs.
+- Exact permanent-currency source catalogue and earning amounts.
+- Fortify repeatable cost progression and diminishing-return formula.
+- Global percentage damage-reduction formula, ordering and cap (if any).
+- Critical-hit implementation details.
+- Combo timing/state and combo-step details.
+- Scoring formula and score-modifier order.
+- High-stack threshold and evaluation timing.
+- Overhealth temporary Shield behavior and interaction with existing Shield.
+- Timed-buff clock/pause/stack/refresh rules.
+- Final tree layout/zoom interaction beyond the readability and Android requirements.
+- Save migration details and backward compatibility implementation.
+
+Each unresolved item must be resolved by an explicit design decision before implementation depends on it.
+
+## 14. AI/developer handoff rules
+
+Any AI or developer assisting with this system must:
+
+- Read this specification and `meta_upgrade_node.md` before proposing or implementing changes.
+- Treat the repository documents as the current source of truth, not older chat summaries or uncommitted proposals.
+- Preserve the shared CSV schema exactly.
+- Never invent node costs, effects, formulas, prerequisites, caps, currency conversions or refund exceptions.
+- Clearly label proposals versus approved decisions, implemented code, CI-validated behavior and Android-user-tested behavior.
+- Ask the project owner before changing approved node data or making a major gameplay/economy decision.
+- Update the catalogue and this specification when an owner-approved rule changes.
+- Keep `main` untouched and work on `feature/tertistopia-foundation` unless the owner directs otherwise.
+
+---
+**Current implementation status:** Design documentation only. The full Meta Upgrade purchase/economy/persistence/refund/effect system is not yet implemented or validated in-game.
