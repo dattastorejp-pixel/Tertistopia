@@ -70,7 +70,7 @@ static func _ensure_loaded() -> void:
 		"prerequisite_ids", "refundable", "specialization_path",
 		"design_rationale", "design_status"
 	]
-	if header != expected_header:
+	if Array(header) != expected_header:
 		_load_errors.append("CSV header does not match the canonical 10-column schema.")
 		file.close()
 		return
