@@ -38,6 +38,8 @@ jobs:
         run: godot --headless --path godot --script res://tests/test_battle_screen.gd
       - name: Run encounter campaign tests
         run: godot --headless --path godot --script res://tests/test_encounter_campaign.gd
+      - name: Run Meta Upgrade tree tests
+        run: godot --headless --path godot --script res://tests/test_meta_upgrade_tree.gd
 
   android-debug-apk:
     name: Export Android ARM64 debug APK
