@@ -36,7 +36,7 @@ var _highlight_chain: Dictionary = {}
 var _layout_errors: Array = []
 var _selected_id := ""
 var _zoom := 0.32
-const MIN_ZOOM := 0.16
+const MIN_ZOOM := 0.08
 const MAX_ZOOM := 3.0
 var _offset := Vector2.ZERO
 var _dragging := false
@@ -67,6 +67,7 @@ func set_catalogue(nodes: Array[Dictionary]) -> void:
 func focus_node(node_id: String) -> void:
 	if not _positions.has(node_id):
 		return
+	_zoom = maxf(_zoom, 0.72)
 	_offset = size * 0.5 - Vector2(_positions[node_id]) * _zoom
 	queue_redraw()
 
@@ -239,7 +240,7 @@ func _draw_nodes() -> void:
 		var center := _world_to_screen(_positions[node_id])
 		if center.x < -60 or center.y < -60 or center.x > size.x + 60 or center.y > size.y + 60:
 			continue
-		var radius := maxf(_node_radius(node) * _zoom, 5.0)
+		var radius := maxf(_node_radius(node) * _zoom, 2.5)
 		var branch := _ui_branch(str(node.get("branch", "")))
 		var accent: Color = BRANCH_COLORS.get(branch, Color.WHITE)
 		var pending := ["proposed", "provisional"].has(str(node.get("design_status", "")))
@@ -264,18 +265,20 @@ func _draw_nodes() -> void:
 			draw_polyline(octagon, Color("#E9D39A"), 2.0, true)
 			draw_arc(center, radius + 5.0, 0.0, TAU, 48, Color(accent, 0.58), 1.6, true)
 			draw_circle(center, radius * 0.34, Color(accent.lightened(0.3), 0.55))
-		elif kind == "Exclusive Fork" or kind == "Repeatable" or is_cluster_anchor:
+		elif kind == "Exclusive Fork":
 			draw_arc(center, radius - 4.0, 0.0, TAU, 32, accent.lightened(0.25), 2.0, true)
 			draw_line(center + Vector2(-5, 0), center + Vector2(5, 0), accent, 2.0)
 			draw_line(center + Vector2(0, -5), center + Vector2(0, 5), accent, 2.0)
-			if is_cluster_anchor:
-				draw_arc(center, radius + 5.0, 0.0, TAU, 40, Color(accent, 0.45), 1.5, true)
-				draw_circle(center, radius * 0.28, Color(accent.lightened(0.3), 0.48))
-			if kind == "Repeatable" and node_id.ends_with("_affinity"):
+		elif kind == "Repeatable":
+			draw_arc(center, radius + 2.5, 0.0, TAU, 32, Color(accent, 0.42), 1.2, true)
+			draw_string(ThemeDB.fallback_font, center + Vector2(-4, 5), "✦", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, accent)
+			if node_id.ends_with("_affinity"):
 				draw_arc(center, radius + 7.0, 0.0, TAU, 40, Color("#E8DCC4", 0.62), 1.2, true)
+		elif is_cluster_anchor:
+			draw_arc(center, radius + 5.0, 0.0, TAU, 40, Color(accent, 0.45), 1.5, true)
+			draw_circle(center, radius * 0.28, Color(accent.lightened(0.3), 0.48))
 		else:
-			var glyph := "✦" if kind == "Repeatable" else "•"
-			draw_string(ThemeDB.fallback_font, center + Vector2(-4, 5), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, accent)
+			draw_circle(center, radius * 0.22, accent)
 		if _highlight_chain.has(node_id):
 			draw_arc(center, radius + 4.5, 0.0, TAU, 36, Color(accent.lightened(0.25), 0.72), 1.4, true)
 		if node_id == _selected_id:
