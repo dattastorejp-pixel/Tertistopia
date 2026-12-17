@@ -235,9 +235,17 @@ static func get_branch(branch_id: String) -> Dictionary:
 	return result
 
 
+static func _duplicate_dictionary_array(source: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for item in source:
+		if item is Dictionary:
+			result.append(item.duplicate(true))
+	return result
+
+
 static func get_before_nodes(branch_id: String) -> Array[Dictionary]:
 	_ensure_loaded()
-	return _before_by_branch.get(branch_id, []).duplicate(true)
+	return _duplicate_dictionary_array(_before_by_branch.get(branch_id, []))
 
 
 static func get_keystone(branch_id: String) -> Dictionary:
@@ -247,14 +255,14 @@ static func get_keystone(branch_id: String) -> Dictionary:
 
 static func get_post_nodes(branch_id: String) -> Array[Dictionary]:
 	_ensure_loaded()
-	return _ordered_by_branch.get(branch_id, []).duplicate(true)
+	return _duplicate_dictionary_array(_ordered_by_branch.get(branch_id, []))
 
 
 static func get_ordered_nodes(branch_id: String) -> Array[Dictionary]:
 	_ensure_loaded()
 	var result: Array[Dictionary] = []
 	if branch_id == "hub":
-		return _ordered_by_branch.get(branch_id, []).duplicate(true)
+		return _duplicate_dictionary_array(_ordered_by_branch.get(branch_id, []))
 	result.append_array(get_before_nodes(branch_id))
 	var keystone := get_keystone(branch_id)
 	if not keystone.is_empty():
@@ -265,7 +273,7 @@ static func get_ordered_nodes(branch_id: String) -> Array[Dictionary]:
 
 static func get_fork(branch_id: String) -> Array[Dictionary]:
 	_ensure_loaded()
-	return _forks_by_branch.get(branch_id, []).duplicate(true)
+	return _duplicate_dictionary_array(_forks_by_branch.get(branch_id, []))
 
 
 static func get_post_keystone_target(branch_id: String) -> int:
@@ -280,7 +288,7 @@ static func get_total_node_count(branch_id: String) -> int:
 
 static func get_all_nodes() -> Array[Dictionary]:
 	_ensure_loaded()
-	return _all_nodes.duplicate(true)
+	return _duplicate_dictionary_array(_all_nodes)
 
 
 static func get_node(node_id: String) -> Dictionary:
