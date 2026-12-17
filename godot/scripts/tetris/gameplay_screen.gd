@@ -429,6 +429,9 @@ func _on_enemy_defeated(enemy_id: int) -> void:
 	battle_message = "Enemy %d defeated." % enemy_id
 	if enemy_sprites.has(enemy_id):
 		enemy_sprites[enemy_id].play("die")
+	# Keep the defeated sprite in its death animation, but immediately pack
+	# surviving enemies into the leftmost formation slots.
+	_sync_enemy_sprites()
 	queue_redraw()
 
 
