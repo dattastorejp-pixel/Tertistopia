@@ -15,6 +15,7 @@ var detail_effect: Label
 var detail_hint: Label
 var branch_title: Label
 var branch_subtitle: Label
+var branch_count_label: Label
 var tree_scroll: ScrollContainer
 
 
@@ -100,6 +101,11 @@ func _build_interface() -> void:
 	branch_subtitle.add_theme_color_override("font_color", Color("#B7ABC9"))
 	tree_column.add_child(branch_subtitle)
 
+	branch_count_label = Label.new()
+	branch_count_label.add_theme_font_size_override("font_size", 14)
+	branch_count_label.add_theme_color_override("font_color", Color("#D6B56E"))
+	tree_column.add_child(branch_count_label)
+
 	var divider := HSeparator.new()
 	tree_column.add_child(divider)
 
@@ -168,6 +174,17 @@ func _show_branch(branch_id: String) -> void:
 		return
 	branch_title.text = str(branch.get("title", ""))
 	branch_subtitle.text = str(branch.get("subtitle", ""))
+	var ordered_nodes: Array[Dictionary] = Catalogue.get_ordered_nodes(branch_id)
+	var fork_nodes: Array[Dictionary] = Catalogue.get_fork(branch_id)
+	var pending_count := 0
+	for node in ordered_nodes + fork_nodes:
+		if str(node.get("kind", "")) == "Design pending":
+			pending_count += 1
+	var total_count := Catalogue.get_total_node_count(branch_id)
+	if branch_id == "hub":
+		branch_count_label.text = "%d NODE POSITIONS  •  %d DEFINED  •  %d DESIGN PENDING" % [total_count, total_count - pending_count, pending_count]
+	else:
+		branch_count_label.text = "%d NODE POSITIONS  •  %d POST-KEYSTONE (FORK INCLUDED)  •  %d DESIGN PENDING" % [total_count, Catalogue.get_post_keystone_target(branch_id), pending_count]
 	_clear_children(node_list)
 	node_buttons.clear()
 	selected_node.clear()
@@ -206,10 +223,12 @@ func _add_node_button(node: Dictionary, accent: Color) -> void:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.text = str(node.get("name", "Unknown")) + "\n" + str(node.get("kind", "Upgrade"))
 	button.add_theme_font_size_override("font_size", 17)
-	button.add_theme_color_override("font_color", Color("#F0E8F8"))
-	button.add_theme_stylebox_override("normal", _panel_style(Color("#29203A"), accent))
-	button.add_theme_stylebox_override("hover", _panel_style(Color("#38294D"), accent))
-	button.add_theme_stylebox_override("pressed", _panel_style(Color("#46315F"), accent))
+	var is_pending := str(node.get("kind", "")) == "Design pending"
+	button.add_theme_color_override("font_color", Color("#C4B9D0") if is_pending else Color("#F0E8F8"))
+	var node_accent := Color("#655A70") if is_pending else accent
+	button.add_theme_stylebox_override("normal", _panel_style(Color("#211B2A") if is_pending else Color("#29203A"), node_accent))
+	button.add_theme_stylebox_override("hover", _panel_style(Color("#30263B") if is_pending else Color("#38294D"), node_accent))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color("#3A2E49") if is_pending else Color("#46315F"), node_accent))
 	button.set_meta("node_data", node)
 	button.pressed.connect(_select_node.bind(node))
 	node_list.add_child(button)
