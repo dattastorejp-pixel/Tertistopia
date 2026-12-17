@@ -26,6 +26,12 @@ func _run() -> void:
 		return
 	if not _expect(screen.combat.enemies.size() == 2, "prototype campaign loads the first two-enemy formation"):
 		return
+	if not _expect(screen.hero_sprite != null, "approved adventurer sprite loads"):
+		return
+	if not _expect(screen.hero_sprite.sprite_frames.has_animation("idle") and screen.hero_sprite.sprite_frames.has_animation("attack") and screen.hero_sprite.sprite_frames.has_animation("hurt") and screen.hero_sprite.sprite_frames.has_animation("die"), "hero has all four core animations"):
+		return
+	if not _expect(screen.enemy_sprites.size() == 2, "initial enemy formation receives core sprites"):
+		return
 	var enemy_id: int = screen.combat.get_leftmost_enemy_id()
 	if not _expect(screen.combat.get_enemy(enemy_id).hp == 80, "encounter data supplies the first enemy HP"):
 		return

@@ -3,6 +3,7 @@ extends Control
 const EncounterScript = preload("res://scripts/combat/combat_encounter_session.gd")
 const PieceData = preload("res://scripts/tetris/tetris_piece_data.gd")
 const BoardScript = preload("res://scripts/tetris/tetris_board.gd")
+const SpriteLibrary = preload("res://scripts/visual/core_unit_sprite_library.gd")
 
 const CAMPAIGN_ID := "prototype_gauntlet"
 
@@ -23,6 +24,9 @@ var last_clear_count := 0
 var battle_message := "Place pieces to trigger elemental reactions."
 var battle_finished := false
 var battle_result := ""
+var core_sprite_frames: Dictionary = {}
+var hero_sprite: AnimatedSprite2D
+var enemy_sprites: Dictionary = {}
 
 @onready var gravity_timer: Timer = $GravityTimer
 @onready var left_button: Button = $LeftButton
@@ -37,6 +41,10 @@ func _ready() -> void:
 	encounter = EncounterScript.new(100, CAMPAIGN_ID)
 	session = encounter.tetris_session
 	combat = encounter.combat_engine
+
+	core_sprite_frames = SpriteLibrary.load_core_frames()
+	_setup_hero_sprite()
+	_sync_enemy_sprites()
 
 	session.updated.connect(queue_redraw)
 	session.piece_locked.connect(_on_piece_locked)
@@ -62,6 +70,87 @@ func _ready() -> void:
 	gravity_timer.timeout.connect(session.gravity_step)
 	gravity_timer.start()
 	queue_redraw()
+
+
+
+func _setup_hero_sprite() -> void:
+	if not core_sprite_frames.has("adventurer"):
+		return
+	hero_sprite = AnimatedSprite2D.new()
+	hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hero_sprite.sprite_frames = core_sprite_frames["adventurer"]
+	hero_sprite.position = Vector2(158.0, 318.0)
+	hero_sprite.scale = Vector2(2.0, 2.0)
+	hero_sprite.z_index = 1
+	hero_sprite.animation_finished.connect(_on_hero_animation_finished)
+	add_child(hero_sprite)
+	hero_sprite.play("idle")
+
+
+func _on_hero_animation_finished() -> void:
+	if is_instance_valid(hero_sprite) and hero_sprite.animation in ["attack", "hurt"]:
+		hero_sprite.play("idle")
+
+
+func _sync_enemy_sprites() -> void:
+	var active_ids: Dictionary = {}
+	for index in range(mini(combat.enemies.size(), 4)):
+		var enemy = combat.enemies[index]
+		var enemy_id: int = enemy.enemy_id
+		active_ids[enemy_id] = true
+		var card_position := ENEMY_CARD_ORIGIN + Vector2(index * (ENEMY_CARD_SIZE.x + ENEMY_CARD_GAP), 0.0)
+		var sprite: AnimatedSprite2D
+		if enemy_sprites.has(enemy_id):
+			sprite = enemy_sprites[enemy_id]
+		else:
+			var sprite_key := _sprite_key_for_enemy(enemy.display_name, enemy.enemy_type)
+			if not core_sprite_frames.has(sprite_key):
+				continue
+			sprite = AnimatedSprite2D.new()
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sprite.sprite_frames = core_sprite_frames[sprite_key]
+			sprite.scale = Vector2(1.3, 1.3)
+			sprite.z_index = 1
+			sprite.animation_finished.connect(_on_enemy_animation_finished.bind(enemy_id))
+			add_child(sprite)
+			enemy_sprites[enemy_id] = sprite
+			sprite.play("idle")
+		sprite.position = card_position + Vector2(72.0, 132.0)
+
+	for existing_id in enemy_sprites.keys():
+		if not active_ids.has(existing_id):
+			var old_sprite: AnimatedSprite2D = enemy_sprites[existing_id]
+			if old_sprite.animation != "die":
+				old_sprite.queue_free()
+				enemy_sprites.erase(existing_id)
+
+
+func _on_enemy_animation_finished(enemy_id: int) -> void:
+	if not enemy_sprites.has(enemy_id):
+		return
+	var sprite: AnimatedSprite2D = enemy_sprites[enemy_id]
+	if sprite.animation == "die":
+		sprite.queue_free()
+		enemy_sprites.erase(enemy_id)
+	elif sprite.animation in ["attack", "hurt"]:
+		sprite.play("idle")
+
+
+func _sprite_key_for_enemy(display_name: String, enemy_type: String) -> String:
+	var normalized := display_name.to_lower().replace(" ", "_")
+	if normalized == "outpost_guard":
+		return "stone_trainee"
+	if core_sprite_frames.has(normalized):
+		return normalized
+	match enemy_type:
+		"elite":
+			return "elite_warden"
+		"mini_boss":
+			return "gate_champion"
+		"boss":
+			return "gate_sovereign"
+		_:
+			return "stone_trainee"
 
 
 func _draw() -> void:
@@ -110,22 +199,6 @@ func _draw_player_panel() -> void:
 	if combat.player_shield > 0:
 		draw_string(font, Vector2(40, 190), "SHIELD  %d" % combat.player_shield, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#70C9FF"))
 
-	# Placeholder vector avatar: keeps the battle composition readable until
-	# character art and class-specific visuals are designed.
-	draw_circle(Vector2(158, 302), 55, Color("#263D5B"))
-	draw_circle(Vector2(158, 264), 29, Color("#E8C6A8"))
-	draw_rect(Rect2(123, 292, 70, 94), Color("#3C79A6"))
-	draw_colored_polygon(
-		PackedVector2Array([
-			Vector2(123, 310), Vector2(92, 386), Vector2(118, 398),
-			Vector2(144, 350), Vector2(158, 388), Vector2(173, 350),
-			Vector2(199, 398), Vector2(222, 386), Vector2(193, 310)
-		]),
-		Color("#315C7D")
-	)
-	draw_circle(Vector2(148, 262), 3, Color("#20202A"))
-	draw_circle(Vector2(168, 262), 3, Color("#20202A"))
-	draw_line(Vector2(149, 278), Vector2(167, 278), Color("#9B5F5A"), 2.0)
 	draw_string(font, Vector2(40, 455), "ATTACK BONUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#AAB8D0"))
 	draw_string(font, Vector2(40, 480), "%+d%%" % int(round(encounter.attack_bonus_percent)), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("#F5D58A"))
 	draw_string(font, Vector2(40, 548), "Tetris is your weapon.", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#B8C6DA"))
@@ -206,7 +279,6 @@ func _draw_enemy_formation() -> void:
 		draw_rect(card_rect, Color("#425776"), false, 2.0)
 		draw_string(font, card_position + Vector2(10, 27), enemy.display_name, HORIZONTAL_ALIGNMENT_LEFT, 124, 14, Color.WHITE)
 		draw_string(font, card_position + Vector2(10, 49), enemy.enemy_type.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#9FB6D4"))
-		_draw_enemy_avatar(card_position + Vector2(72, 132), enemy.enemy_type)
 		_draw_bar(
 			Rect2(card_position.x + 10, card_position.y + 190, 125, 13),
 			enemy.hp,
@@ -251,24 +323,6 @@ func _draw_enemy_formation() -> void:
 			statuses.append("WEAKEN")
 		if not statuses.is_empty():
 			draw_string(font, card_position + Vector2(10, 324), ", ".join(PackedStringArray(statuses)), HORIZONTAL_ALIGNMENT_LEFT, 130, 10, Color("#F0B978"))
-
-
-func _draw_enemy_avatar(center: Vector2, enemy_type: String) -> void:
-	var body_color := Color("#70A58B")
-	match enemy_type:
-		"elite":
-			body_color = Color("#B58AE0")
-		"mini_boss":
-			body_color = Color("#D18B53")
-		"boss":
-			body_color = Color("#D65F73")
-	draw_circle(center, 43, Color("#263750"))
-	draw_circle(center, 29, body_color)
-	draw_circle(center + Vector2(-10, -5), 4, Color("#111827"))
-	draw_circle(center + Vector2(10, -5), 4, Color("#111827"))
-	draw_line(center + Vector2(-9, 10), center + Vector2(9, 10), Color("#1C2433"), 3.0)
-	draw_line(center + Vector2(-17, -23), center + Vector2(-27, -36), body_color.lightened(0.2), 5.0)
-	draw_line(center + Vector2(17, -23), center + Vector2(27, -36), body_color.lightened(0.2), 5.0)
 
 
 func _draw_battle_footer() -> void:
@@ -343,9 +397,17 @@ func _on_piece_locked(_piece_type: String, lines_cleared: int) -> void:
 
 
 func _on_reactions_processed(results: Array) -> void:
+	var any_resolved := false
 	for result: Dictionary in results:
 		if result.get("resolved", false):
+			any_resolved = true
 			battle_message = "%s  •  %d damage" % [result.get("reaction_name", "Reaction"), result.get("damage", 0)]
+			for target_id_value in result.get("target_ids", []):
+				var target_id := int(target_id_value)
+				if combat.get_enemy(target_id) != null and enemy_sprites.has(target_id):
+					enemy_sprites[target_id].play("hurt")
+	if any_resolved and is_instance_valid(hero_sprite):
+		hero_sprite.play("attack")
 	queue_redraw()
 
 
@@ -365,6 +427,8 @@ func _on_enemy_updated(_enemy_id: int) -> void:
 
 func _on_enemy_defeated(enemy_id: int) -> void:
 	battle_message = "Enemy %d defeated." % enemy_id
+	if enemy_sprites.has(enemy_id):
+		enemy_sprites[enemy_id].play("die")
 	queue_redraw()
 
 
@@ -373,11 +437,17 @@ func _on_enemy_attack_resolved(event: Dictionary) -> void:
 		event.get("player_damage", 0),
 		event.get("shield_absorbed", 0)
 	]
+	var attacker_id := int(event.get("enemy_id", -1))
+	if enemy_sprites.has(attacker_id):
+		enemy_sprites[attacker_id].play("attack")
+	if is_instance_valid(hero_sprite):
+		hero_sprite.play("hurt")
 	queue_redraw()
 
 
 func _on_encounter_advanced(encounter_index: int, encounter_count: int, encounter_title: String) -> void:
 	battle_message = "Wave %d / %d cleared. %s approaches." % [encounter_index, encounter_count, encounter_title]
+	_sync_enemy_sprites()
 	queue_redraw()
 
 
@@ -385,6 +455,8 @@ func _on_run_ended(victory: bool) -> void:
 	battle_finished = true
 	battle_result = "VICTORY" if victory else "DEFEAT"
 	battle_message = "Encounter complete." if victory else "Your HP reached zero."
+	if not victory and is_instance_valid(hero_sprite):
+		hero_sprite.play("die")
 	gravity_timer.stop()
 	_set_combat_controls_enabled(false)
 	queue_redraw()
