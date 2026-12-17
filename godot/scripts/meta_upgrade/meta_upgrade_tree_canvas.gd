@@ -39,6 +39,7 @@ var _zoom := 0.32
 const MIN_ZOOM := 0.08
 const MAX_ZOOM := 3.0
 var _offset := Vector2.ZERO
+var _camera_initialized := false
 var _dragging := false
 var _last_pointer := Vector2.ZERO
 var _touches: Dictionary = {}
@@ -54,13 +55,19 @@ func _ready() -> void:
 	queue_redraw()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and not _camera_initialized and is_inside_tree():
+		call_deferred("_fit_initial_camera")
+
+
 func set_catalogue(nodes: Array[Dictionary]) -> void:
 	_nodes = nodes
 	_nodes_by_id.clear()
 	for node in _nodes:
 		_nodes_by_id[str(node.get("id", ""))] = node
 	_build_positions()
-	_fit_all_nodes()
+	_camera_initialized = false
+	call_deferred("_fit_initial_camera")
 	queue_redraw()
 
 
@@ -91,6 +98,12 @@ func _build_positions() -> void:
 			push_error("Meta Upgrade tree layout: %s" % error)
 
 
+func _fit_initial_camera() -> void:
+	if _camera_initialized:
+		return
+	_fit_all_nodes()
+
+
 func _fit_all_nodes() -> void:
 	if _positions.is_empty() or size.x <= 0.0 or size.y <= 0.0:
 		return
@@ -108,6 +121,8 @@ func _fit_all_nodes() -> void:
 	var fit_y := size.y / maxf(bounds.size.y, 1.0)
 	_zoom = clampf(minf(fit_x, fit_y), MIN_ZOOM, 0.72)
 	_offset = size * 0.5 - bounds.get_center() * _zoom
+	_camera_initialized = true
+	queue_redraw()
 
 
 func _world_to_screen(point: Vector2) -> Vector2:
@@ -138,6 +153,7 @@ func _draw() -> void:
 	_draw_cluster_halos()
 	_draw_connections()
 	_draw_nodes()
+	_draw_runtime_diagnostics()
 
 
 func _draw_background_detail() -> void:
@@ -308,6 +324,15 @@ func _draw_nodes() -> void:
 		if _zoom >= 0.82:
 			var font_size := 10 if _zoom < 1.05 else 12
 			draw_string(ThemeDB.fallback_font, center + Vector2(radius + 5, 4), str(node.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, 190.0, font_size, Color("#D9D1E4"))
+
+
+func _draw_runtime_diagnostics() -> void:
+	var status := "CATALOGUE %d  |  POSITIONS %d  |  CANVAS %.0f x %.0f  |  ZOOM %.2f" % [_nodes.size(), _positions.size(), size.x, size.y, _zoom]
+	draw_string(ThemeDB.fallback_font, Vector2(12.0, 22.0), status, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#F0E7D6"))
+	if not _layout_errors.is_empty():
+		draw_string(ThemeDB.fallback_font, Vector2(12.0, 40.0), "LAYOUT ERROR: " + str(_layout_errors[0]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 12, Color("#FF8A72"))
+	elif _nodes.size() != _positions.size():
+		draw_string(ThemeDB.fallback_font, Vector2(12.0, 40.0), "NODE POSITION MISMATCH - inspect layout output", HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 12, Color("#FF8A72"))
 
 
 func _pick_node(screen_point: Vector2) -> Dictionary:
