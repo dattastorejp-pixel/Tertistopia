@@ -81,6 +81,9 @@ static func build_layout(nodes: Array[Dictionary]) -> Dictionary:
 		if nodes_by_id.has(node_id):
 			_resolve_depth(node_id, parents_by_id, depth_state, result.depths, result.errors)
 
+	if not result.errors.is_empty():
+		return result
+
 	for node in nodes:
 		var node_id := str(node.get("id", ""))
 		if not nodes_by_id.has(node_id):
