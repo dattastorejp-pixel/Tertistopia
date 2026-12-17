@@ -134,14 +134,40 @@ static func build_layout(nodes: Array[Dictionary]) -> Dictionary:
 				)
 		else:
 			var axis: float = BRANCH_AXES[branch_id]
-			var slot_width := BRANCH_WEDGE / float(roots.size())
-			for i in range(roots.size()):
-				var sector_start := axis - BRANCH_WEDGE * 0.5 + float(i) * slot_width
-				var sector_end := sector_start + slot_width
+			var keystone_id := ""
+			for candidate in branch_nodes:
+				if str(candidate.get("node_type", "")) == "Grand Keystone":
+					keystone_id = str(candidate.get("id", ""))
+					break
+			var keystone_prerequisites: Array = nodes_by_id.get(keystone_id, {}).get("prerequisite_ids", [])
+			var roots_feed_keystone := roots.size() == 2 and not keystone_id.is_empty()
+			for root_id in roots:
+				if not keystone_prerequisites.has(root_id):
+					roots_feed_keystone = false
+					break
+
+			if roots_feed_keystone:
+				# Two independent entry roots converge on one Keystone. Keep both
+				# roots visible at the entry ring and lay the shared trunk centrally.
+				var sorted_roots: Array = roots.duplicate()
+				sorted_roots.sort()
+				for i in range(sorted_roots.size()):
+					var root_angle := axis + (-FORK_OFFSET if i == 0 else FORK_OFFSET)
+					var root_radius := BRANCH_ROOT_RADIUS
+					result.positions[sorted_roots[i]] = Vector2(cos(root_angle), sin(root_angle)) * root_radius
 				_assign_subtree(
-					roots[i], sector_start, sector_end,
+					keystone_id, axis - BRANCH_WEDGE * 0.5, axis + BRANCH_WEDGE * 0.5,
 					branch_id, children_by_id, subtree_weights, result.depths, result.positions, nodes_by_id
 				)
+			else:
+				var slot_width := BRANCH_WEDGE / float(roots.size())
+				for i in range(roots.size()):
+					var sector_start := axis - BRANCH_WEDGE * 0.5 + float(i) * slot_width
+					var sector_end := sector_start + slot_width
+					_assign_subtree(
+						roots[i], sector_start, sector_end,
+						branch_id, children_by_id, subtree_weights, result.depths, result.positions, nodes_by_id
+					)
 
 	return result
 
