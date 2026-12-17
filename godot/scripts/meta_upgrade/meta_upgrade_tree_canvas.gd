@@ -85,6 +85,16 @@ func set_selected_node(node_id: String) -> void:
 	queue_redraw()
 
 
+func get_runtime_diagnostics() -> Dictionary:
+	return {
+		"catalogue": _nodes.size(),
+		"positions": _positions.size(),
+		"canvas_size": size,
+		"zoom": _zoom,
+		"layout_errors": _layout_errors.duplicate()
+	}
+
+
 func _build_positions() -> void:
 	var layout: Dictionary = TreeLayout.build_layout(_nodes)
 	_positions = layout.get("positions", {})
