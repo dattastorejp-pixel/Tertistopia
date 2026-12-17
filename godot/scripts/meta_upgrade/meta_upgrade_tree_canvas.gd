@@ -164,7 +164,6 @@ func _draw() -> void:
 	_draw_cluster_halos()
 	_draw_connections()
 	_draw_nodes()
-	_draw_runtime_diagnostics()
 
 
 func _draw_background_detail() -> void:
@@ -335,15 +334,6 @@ func _draw_nodes() -> void:
 		if _zoom >= 0.82:
 			var font_size := 10 if _zoom < 1.05 else 12
 			draw_string(ThemeDB.fallback_font, center + Vector2(radius + 5, 4), str(node.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, 190.0, font_size, Color("#D9D1E4"))
-
-
-func _draw_runtime_diagnostics() -> void:
-	var status := "CATALOGUE %d  |  POSITIONS %d  |  CANVAS %.0f x %.0f  |  ZOOM %.2f" % [_nodes.size(), _positions.size(), size.x, size.y, _zoom]
-	draw_string(ThemeDB.fallback_font, Vector2(12.0, 22.0), status, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Color("#F0E7D6"))
-	if not _layout_errors.is_empty():
-		draw_string(ThemeDB.fallback_font, Vector2(12.0, 40.0), "LAYOUT ERROR: " + str(_layout_errors[0]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 12, Color("#FF8A72"))
-	elif _nodes.size() != _positions.size():
-		draw_string(ThemeDB.fallback_font, Vector2(12.0, 40.0), "NODE POSITION MISMATCH - inspect layout output", HORIZONTAL_ALIGNMENT_LEFT, size.x - 24.0, 12, Color("#FF8A72"))
 
 
 func _pick_node(screen_point: Vector2) -> Dictionary:
