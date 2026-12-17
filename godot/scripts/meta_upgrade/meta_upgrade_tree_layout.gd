@@ -3,18 +3,19 @@ class_name MetaUpgradeTreeLayout
 
 # Deterministic, catalogue-driven layout. Positions are presentation data only;
 # the CSV remains the sole source of prerequisite relationships.
-const HUB_ROOT_RADIUS := 220.0
-const BRANCH_ROOT_RADIUS := 720.0
-const RADIAL_STEP := 72.0
-const BRANCH_WEDGE := 70.0 * PI / 180.0
+const HUB_ROOT_RADIUS := 150.0
+const BRANCH_ROOT_RADIUS := 360.0
+const HUB_RADIAL_STEP := 48.0
+const BRANCH_RADIAL_STEP := 64.0
+const BRANCH_WEDGE := 82.0 * PI / 180.0
 const FORK_OFFSET := 12.0 * PI / 180.0
 const FORK_HALF_SECTOR := 5.0 * PI / 180.0
 
 const BRANCH_AXES := {
-	"tides": -PI * 0.5,
-	"tempest": 0.0,
-	"ember": PI * 0.5,
-	"verdant": PI
+	"tides": -3.0 * PI / 4.0,
+	"tempest": -PI / 4.0,
+	"ember": PI / 4.0,
+	"verdant": 3.0 * PI / 4.0
 }
 
 const TBD_PREREQUISITE := "TBD (Central Hub)"
@@ -26,6 +27,7 @@ static func build_layout(nodes: Array[Dictionary]) -> Dictionary:
 		"depths": {},
 		"edges": [],
 		"tbd_nodes": [],
+		"clusters": [],
 		"errors": []
 	}
 	var nodes_by_id: Dictionary = {}
@@ -169,6 +171,21 @@ static func build_layout(nodes: Array[Dictionary]) -> Dictionary:
 						branch_id, children_by_id, subtree_weights, result.depths, result.positions, nodes_by_id
 					)
 
+	# Decorative cluster bounds are derived from genuine graph junctions.
+	# They never add, remove, or alter prerequisite relationships.
+	for anchor_id in children_by_id:
+		var member_ids: Array = children_by_id[anchor_id]
+		if member_ids.size() < 2 or not result.positions.has(anchor_id):
+			continue
+		var anchor_pos: Vector2 = result.positions[anchor_id]
+		var cluster_radius := 0.0
+		for member_value in member_ids:
+			var member_id := str(member_value)
+			if result.positions.has(member_id):
+				cluster_radius = maxf(cluster_radius, anchor_pos.distance_to(result.positions[member_id]))
+		if cluster_radius >= 34.0:
+			result.clusters.append({"center": anchor_pos, "radius": cluster_radius + 34.0, "branch": str(nodes_by_id[anchor_id].get("branch", ""))})
+
 	return result
 
 
@@ -224,7 +241,8 @@ static func _assign_subtree(
 	var angle := (sector_start + sector_end) * 0.5
 	var depth := int(depths.get(node_id, 0))
 	var root_radius := HUB_ROOT_RADIUS if branch_id == "central_hub" else BRANCH_ROOT_RADIUS
-	var radius := root_radius + float(depth) * RADIAL_STEP
+	var step := HUB_RADIAL_STEP if branch_id == "central_hub" else BRANCH_RADIAL_STEP
+	var radius := root_radius + float(depth) * step
 	positions[node_id] = Vector2(cos(angle), sin(angle)) * radius
 
 	var children: Array = children_by_id.get(node_id, [])
