@@ -133,7 +133,8 @@ func _build_interface() -> void:
 
 	tree_diagnostic = Label.new()
 	tree_diagnostic.position = Vector2(12, 8)
-	tree_diagnostic.size = Vector2(720, 30)
+	tree_diagnostic.size = Vector2(720, 72)
+	tree_diagnostic.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tree_diagnostic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tree_diagnostic.z_index = 10
 	tree_diagnostic.add_theme_font_size_override("font_size", 16)
@@ -209,12 +210,18 @@ func _initialize_tree() -> void:
 	tree_diagnostic.text = "CATALOGUE %d | CANVAS %s | VISIBLE %s" % [nodes.size(), str(tree_canvas.size), str(tree_canvas.is_visible_in_tree())]
 	await get_tree().process_frame
 	var diagnostics: Dictionary = tree_canvas.get_runtime_diagnostics()
-	tree_diagnostic.text = "CATALOGUE %d | POSITIONS %d | CANVAS %s | VISIBLE %s" % [
+	var load_errors := Catalogue.get_load_errors()
+	var diagnostic_text := "CATALOGUE %d | POSITIONS %d | CANVAS %s | VISIBLE %s" % [
 		int(diagnostics.get("catalogue", 0)),
 		int(diagnostics.get("positions", 0)),
 		str(diagnostics.get("canvas_size", Vector2.ZERO)),
 		str(tree_canvas.is_visible_in_tree())
 	]
+	if not load_errors.is_empty():
+		diagnostic_text += "\\nCATALOGUE LOAD ERROR: " + "; ".join(load_errors)
+	elif nodes.is_empty():
+		diagnostic_text += "\\nCATALOGUE LOAD ERROR: No catalogue rows were loaded."
+	tree_diagnostic.text = diagnostic_text
 	if not nodes.is_empty():
 		_on_node_selected(nodes[0])
 
