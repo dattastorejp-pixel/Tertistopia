@@ -1635,3 +1635,128 @@ Implemented on `feature/tertistopia-foundation`:
 - The first two CI attempts exposed and fixed backward-compatibility and typed-empty-array issues. Final validation of commit `894219bd3c2d9efd070fe37dc9713feeb43fb66e` passed in GitHub Actions run [49928941877](https://github.com/dattastorejp-pixel/Tertistopia/actions/runs/49928941877): project import, Tetris core, elemental reaction engine, combat foundation, reaction-to-combat integration, battle-screen progression through all three encounters, encounter campaign tests, Android ARM64 debug APK export, and artifact upload all passed.
 - Android debug APK artifact: `Tertistopia-Android-debug` (run 49928941877; artifact retention 14 days). The user tested the multi-wave Android build and confirmed all four checks passed: Training Yard advances to Elite Outpost; Elite Outpost advances to Boss Gate; player HP and Shield persist between encounters; defeating the final boss shows Victory. These are user-confirmed Android results, in addition to the earlier 5/5 single-enemy battle-screen checks.
 - Keep `main` untouched.
+
+## 42. Meta Upgrade tree — full design (approved 2026-12-16)
+
+This section records the complete Meta Upgrade tree design supplied and approved by the user. It is the authoritative reference for node names, themes, structure, prerequisite order, effects, specialization forks, and shared rules. It finalizes the structure approved in Section 25 and the path-length decision in Section 27.4. All numerical effect values below are initial design values subject to balance tuning; node names, themes, and structure are approved.
+
+### 42.1 Central Hub — one-time major upgrades
+
+The Central Hub is unlocked by a one-time paid unlock; its cost remains TBD. Every Central Hub upgrade is a one-time purchase with a major effect. There are no repeatable Central Hub levels. All Central Hub upgrades can eventually be purchased; none are mutually exclusive.
+
+| Node | Effect (major, one-time) |
+|---|---|
+| Soul Vessel | +50 Max HP (all runs) |
+| Sturdy Frame | +10% incoming damage reduction |
+| Artisan's Touch | +20% permanent-currency gain from all sources |
+| Runner's Breath | -10% base falling speed |
+| Second Wind | Revive once per run at 50% HP |
+| Wealth Seeds | +10% starting run gold |
+| Packing Prowess | +3 Relic backpack slots |
+| Gear Vault | +3 Tetris Equipment backpack slots |
+
+### 42.2 Grand Keystones — four branch gateways
+
+Each Grand Keystone is a one-time major upgrade and the gateway to its corresponding independent branch.
+
+| Grand Keystone | Gateway to | Effect (major, one-time) |
+|---|---|---|
+| Tidal Core | Tides | +25 Max HP, +15% damage reduction |
+| Storm Heart | Tempest | -15% base falling speed, +10% line-clear damage |
+| Ember Soul | Ember | +30% reaction damage, +20% line-clear damage |
+| Verdant Bloom | Verdant | +20% permanent-currency gain, +15% run gold, heal 15 HP per node cleared |
+
+### 42.3 Grand Keystone prerequisite path lengths
+
+The number of prerequisite nodes before each Grand Keystone differs by branch:
+
+| Branch | Prerequisite nodes before Grand Keystone |
+|---|---:|
+| Tides | 2 |
+| Tempest | 2 |
+| Ember | 3 |
+| Verdant | 4 |
+
+These counts resolve the earlier equal-versus-different path-length question. They describe the prerequisite path leading to each Grand Keystone, not the approximate post-keystone branch sizes recorded in Section 34.6.
+
+### 42.4 Tides — defense and survival
+
+Nodes are listed in prerequisite order.
+
+| Node | Type | Effect |
+|---|---|---|
+| Tidal Resilience | Single | +20 Max HP |
+| Tidal Ward | Single | +5% damage reduction |
+| Fortify | Repeatable, diminishing returns | +3% damage reduction per level (diminishing returns) |
+
+Exclusive specialization is refundable. Choose one; purchasing it locks the competing path and its dependents:
+
+- **Basalt Bulwark** — +15% damage reduction. Locks the HP/healing path (Living Spring and dependents).
+- **Living Spring** — heal 10 HP at the start of each battle. Locks the damage-reduction path (Basalt Bulwark and dependents).
+
+### 42.5 Tempest — speed and action loop
+
+Nodes are listed in prerequisite order.
+
+| Node | Type | Effect |
+|---|---|---|
+| Swift Flow | Single | -5% falling speed |
+| Quick Hands | Single | Line clears resolve 8% faster |
+| Gale | Repeatable, diminishing returns | -3% falling speed per level (diminishing returns) |
+
+Exclusive specialization is refundable. Choose one; purchasing it locks the competing path and its dependents:
+
+- **Storm Surge** — line clears grant +5% damage for 10 seconds (stacking). Locks the control path (Chrono Coil and dependents).
+- **Chrono Coil** — -20% falling speed while no enemy has an active attack counter. Locks the surge path (Storm Surge and dependents).
+
+### 42.6 Ember — offense and reactions
+
+Nodes are listed in prerequisite order.
+
+| Node | Type | Effect |
+|---|---|---|
+| Ember Grasp | Single | +10% reaction damage |
+| Firelight | Single | +10% reaction damage, +5% critical-hit chance |
+| Conflagration | Single | +10% line-clear damage |
+| Inferno | Repeatable, diminishing returns | +6% reaction damage per level (diminishing returns) |
+
+Exclusive specialization is refundable. Choose one; purchasing it locks the competing path and its dependents:
+
+- **Inferno Focus** — +25% reaction damage. Locks the critical path (Spark Discipline and dependents).
+- **Spark Discipline** — +15% critical-hit chance. Locks the raw-damage path (Inferno Focus and dependents).
+
+### 42.7 Verdant — economy and meta-growth
+
+Nodes are listed in prerequisite order.
+
+| Node | Type | Effect |
+|---|---|---|
+| Green Thumb | Single | +5% permanent-currency gain |
+| Growth Spiral | Single | +5% permanent-currency gain |
+| Bountiful | Single | +5% run gold |
+| Lifewell | Single | Heal 8 HP per node cleared |
+| Harvest | Repeatable, diminishing returns | +4% run gold per level (diminishing returns) |
+
+Exclusive specialization is refundable. Choose one; purchasing it locks the competing path and its dependents:
+
+- **Golden Harvest** — +15% permanent-currency gain. Locks the sustain path (Eternal Roots and dependents).
+- **Eternal Roots** — heal 20 HP per node cleared. Locks the economy path (Golden Harvest and dependents).
+
+### 42.8 Shared rules
+
+- Ordinary and repeatable branch upgrades are non-refundable.
+- A branch-defining exclusive upgrade is refundable for 100% of its purchase cost.
+- Refunding a branch-defining exclusive upgrade automatically refunds all dependent upgrades in the locked path/branch for 100% of their purchase costs and restores access to the competing path. Independent upgrades are unaffected.
+- Do not show a specialization-consequence preview before committing. The restriction is discovered after purchase.
+- Repeatable nodes have increasing costs and diminishing returns. There is no universal maximum level unless a specific node defines one.
+- The four branch themes are: Tides = water/earth survival; Tempest = wind/electric speed; Ember = fire/chaos offense; Verdant = heal/economy.
+- Branch backgrounds are static. Each branch has its own theme, palette, emblem, node art, and static background.
+- The Central Hub uses a generic core symbol and has no dedicated emblem.
+
+### 42.9 Costs, balance, and implementation status
+
+- The Central Hub one-time unlock price and individual node purchase costs remain TBD; this design does not authorize inventing costs.
+- All numerical effect values in this section are initial design values subject to balance tuning. Preserve the approved node names, themes, structure, prerequisite order, and specialization relationships unless the user approves a revision.
+- This section records approved design only. It does not mean the Meta Upgrade tree, purchase logic, currency integration, save persistence, refund logic, or tree UI has been implemented or tested.
+- This complete section supersedes older Handoff statements that exact Meta Upgrade node names, branch themes, effects, or Grand Keystone prerequisite lengths remain to be designed or approved, including the stale continuation notes in Sections 27.3, 33.5, and the unresolved-content wording in Section 34.6. Retain those older sections as historical records; use this Section 42 as the current authority for the full tree design.
+
