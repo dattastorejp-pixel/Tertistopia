@@ -1,0 +1,410 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="sans-serif">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#141828"/>
+      <stop offset="100%" stop-color="#080B14"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+
+  <g fill="#FFF" opacity="0.35">
+    <circle cx="180" cy="280" r="1"/>
+    <circle cx="420" cy="180" r="0.6"/>
+    <circle cx="1050" cy="280" r="0.8"/>
+    <circle cx="220" cy="820" r="0.7"/>
+    <circle cx="1180" cy="700" r="0.6"/>
+  </g>
+
+  <circle cx="380" cy="240" r="500" fill="#2E7D8C" opacity="0.06"/>
+  <circle cx="900" cy="240" r="500" fill="#6C5CE7" opacity="0.06"/>
+  <circle cx="900" cy="900" r="500" fill="#E4572E" opacity="0.06"/>
+  <circle cx="380" cy="900" r="500" fill="#4C9A5A" opacity="0.06"/>
+
+  <defs>
+    <clipPath id="mapClip"><rect x="0" y="60" width="1280" height="1020"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#mapClip)">
+
+    <!-- HUB at (640, 570) -->
+    <circle cx="640" cy="570" r="55" fill="none" stroke="#A89F87" stroke-width="1.2" opacity="0.35"/>
+    <circle cx="640" cy="570" r="35" fill="none" stroke="#E8DCC4" stroke-width="0.8" opacity="0.3"/>
+    <polygon points="640,554 654,562 654,578 640,586 626,578 626,562" fill="none" stroke="#E8DCC4" stroke-width="1.2" opacity="0.6"/>
+
+    <!-- 8 non-affinity Hub roots with outgoing spines -->
+    <g stroke="#A89F87" stroke-width="1" opacity="0.5">
+      <line x1="672" y1="585" x2="700" y2="597"/>
+      <line x1="645" y1="610" x2="660" y2="638"/>
+      <line x1="620" y1="605" x2="605" y2="632"/>
+      <line x1="590" y1="575" x2="570" y2="584"/>
+      <line x1="595" y1="560" x2="583" y2="530"/>
+      <line x1="638" y1="535" x2="633" y2="500"/>
+      <line x1="670" y1="545" x2="686" y2="518"/>
+      <line x1="676" y1="560" x2="705" y2="543"/>
+    </g>
+    <g fill="#A89F87" fill-opacity="0.35" stroke="#A89F87" stroke-width="1.5">
+      <circle cx="705" cy="597" r="6"/>
+      <circle cx="663" cy="641" r="6"/>
+      <circle cx="602" cy="635" r="6"/>
+      <circle cx="566" cy="585" r="6"/>
+      <circle cx="580" cy="526" r="6"/>
+      <circle cx="632" cy="496" r="6"/>
+      <circle cx="689" cy="514" r="6"/>
+      <circle cx="708" cy="540" r="6"/>
+    </g>
+
+    <!-- 7 Affinity isolated nodes (within the 15 roots) -->
+    <g>
+      <circle cx="715" cy="570" r="5" fill="#6FC8D6" fill-opacity="0.3" stroke="#6FC8D6" stroke-width="1.5"/>
+      <circle cx="723" cy="570" r="1.5" fill="#6FC8D6"/>
+      <circle cx="690" cy="626" r="5" fill="#8BD97E" fill-opacity="0.3" stroke="#8BD97E" stroke-width="1.5"/>
+      <circle cx="695" cy="633" r="1.5" fill="#8BD97E"/>
+      <circle cx="632" cy="645" r="5" fill="#F5B75A" fill-opacity="0.3" stroke="#F5B75A" stroke-width="1.5"/>
+      <circle cx="631" cy="653" r="1.5" fill="#F5B75A"/>
+      <circle cx="580" cy="614" r="5" fill="#8FB9FF" fill-opacity="0.3" stroke="#8FB9FF" stroke-width="1.5"/>
+      <circle cx="576" cy="620" r="1.5" fill="#8FB9FF"/>
+      <circle cx="567" cy="554" r="5" fill="#6FC8D6" fill-opacity="0.3" stroke="#6FC8D6" stroke-width="1.5"/>
+      <circle cx="560" cy="550" r="1.5" fill="#6FC8D6"/>
+      <circle cx="603" cy="505" r="5" fill="#8BD97E" fill-opacity="0.3" stroke="#8BD97E" stroke-width="1.5"/>
+      <circle cx="599" cy="500" r="1.5" fill="#8BD97E"/>
+      <circle cx="663" cy="499" r="5" fill="#F5B75A" fill-opacity="0.3" stroke="#F5B75A" stroke-width="1.5"/>
+      <circle cx="668" cy="494" r="1.5" fill="#F5B75A"/>
+    </g>
+
+    <!-- TIDES (NW) - TBD stubs for tidal_resilience, tidal_ward -->
+    <line x1="504" y1="507" x2="567" y2="536" stroke="#E0A100" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <line x1="576" y1="434" x2="606" y2="497" stroke="#E0A100" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+    <g transform="translate(504, 507)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#2E7D8C" fill-opacity="0.15" stroke="#2E7D8C" stroke-width="1.5"/></g>
+    <text x="478" y="500" font-size="6" fill="#E0A100" font-family="monospace" font-weight="bold">TBD</text>
+    <g transform="translate(576, 434)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#2E7D8C" fill-opacity="0.15" stroke="#2E7D8C" stroke-width="1.5"/></g>
+    <text x="588" y="430" font-size="6" fill="#E0A100" font-family="monospace" font-weight="bold">TBD</text>
+
+    <line x1="504" y1="507" x2="499" y2="429" stroke="#2E7D8C" stroke-width="2" opacity="0.8"/>
+    <line x1="576" y1="434" x2="499" y2="429" stroke="#2E7D8C" stroke-width="2" opacity="0.8"/>
+
+    <circle cx="499" cy="429" r="22" fill="#2E7D8C" opacity="0.12"/>
+    <g transform="translate(499, 429)">
+      <polygon points="0,-16 6,-11 11,-6 16,0 11,6 6,11 0,16 -6,11 -11,6 -16,0 -11,-6 -6,-11" fill="#2E7D8C" fill-opacity="0.45" stroke="#6FC8D6" stroke-width="2.5"/>
+      <path d="M0,-8 Q5,-8 5,-3 Q5,2 0,2 Q-5,2 -5,-3 Q-5,-8 0,-8" fill="none" stroke="#6FC8D6" stroke-width="1"/>
+    </g>
+    <text x="499" y="405" font-size="7" fill="#6FC8D6" text-anchor="middle" font-weight="bold">Tidal Core</text>
+    <circle cx="499" cy="429" r="26" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.85"/>
+
+    <line x1="499" y1="429" x2="448" y2="409" stroke="#2E7D8C" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(448, 409)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#2E7D8C" fill-opacity="0.45" stroke="#2E7D8C" stroke-width="1.5"/></g>
+
+    <line x1="499" y1="429" x2="497" y2="365" stroke="#2E7D8C" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(497, 365)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#2E7D8C" fill-opacity="0.15" stroke="#2E7D8C" stroke-width="1.5"/><polygon points="0,6 3,3 0,1 -3,3" fill="#2E7D8C" fill-opacity="0.5"/></g>
+    <text x="497" y="380" font-size="6" fill="#6FC8D6" text-anchor="middle">Lv 1</text>
+
+    <line x1="499" y1="429" x2="423" y2="445" stroke="#2E7D8C" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(423, 445)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#2E7D8C" fill-opacity="0.45" stroke="#2E7D8C" stroke-width="1.5"/></g>
+
+    <line x1="499" y1="429" x2="414" y2="344" stroke="#2E7D8C" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(414, 344)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#2E7D8C" fill-opacity="0.45" stroke="#2E7D8C" stroke-width="1.5"/></g>
+
+    <line x1="414" y1="344" x2="449" y2="277" stroke="#2E7D8C" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(449, 277)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#2E7D8C" fill-opacity="0.45" stroke="#2E7D8C" stroke-width="1.5"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#2E7D8C" fill-opacity="0.1" stroke="#2E7D8C" stroke-width="1.5" stroke-dasharray="2,2"/>
+    </g>
+    <text x="449" y="260" font-size="6" fill="#6FC8D6" text-anchor="middle">Basalt Bulwark</text>
+
+    <line x1="414" y1="344" x2="347" y2="379" stroke="#2E7D8C" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(347, 379)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#2E7D8C" fill-opacity="0.1" stroke="#2E7D8C" stroke-width="1.5" stroke-dasharray="2,2"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#2E7D8C" fill-opacity="0.45" stroke="#2E7D8C" stroke-width="1.5"/>
+    </g>
+    <text x="347" y="403" font-size="6" fill="#6FC8D6" text-anchor="middle">Living Spring</text>
+
+    <line x1="449" y1="277" x2="447" y2="210" stroke="#2E7D8C" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(447, 210)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#2E7D8C" fill-opacity="0.15" stroke="#2E7D8C" stroke-width="1.5"/></g>
+
+    <line x1="447" y1="210" x2="384" y2="174" stroke="#2E7D8C" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(384, 174)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#2E7D8C" fill-opacity="0.45" stroke="#6FC8D6" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="384" y="158" font-size="6" fill="#6FC8D6" text-anchor="middle">Sovereign Bulwark</text>
+
+    <line x1="347" y1="379" x2="293" y2="352" stroke="#2E7D8C" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(293, 352)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#2E7D8C" fill-opacity="0.45" stroke="#6FC8D6" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="293" y="340" font-size="6" fill="#6FC8D6" text-anchor="middle">Eternal Spring</text>
+
+    <text x="270" y="140" font-size="15" fill="#6FC8D6" font-weight="bold" opacity="0.5" letter-spacing="4">TIDES</text>
+
+    <!-- TEMPEST (NE) - swift_flow, quick_hands are INDEPENDENT roots: NO stubs -->
+    <g transform="translate(703, 434)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#6C5CE7" fill-opacity="0.45" stroke="#6C5CE7" stroke-width="1.5"/></g>
+    <text x="703" y="456" font-size="5" fill="#8FB9FF" text-anchor="middle">swift_flow</text>
+    <g transform="translate(776, 507)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#6C5CE7" fill-opacity="0.45" stroke="#6C5CE7" stroke-width="1.5"/></g>
+    <text x="776" y="529" font-size="5" fill="#8FB9FF" text-anchor="middle">quick_hands</text>
+
+    <line x1="703" y1="434" x2="781" y2="429" stroke="#6C5CE7" stroke-width="2" opacity="0.8"/>
+    <line x1="776" y1="507" x2="781" y2="429" stroke="#6C5CE7" stroke-width="2" opacity="0.8"/>
+
+    <circle cx="781" cy="429" r="22" fill="#6C5CE7" opacity="0.12"/>
+    <g transform="translate(781, 429)">
+      <polygon points="0,-16 6,-11 11,-6 16,0 11,6 6,11 0,16 -6,11 -11,6 -16,0 -11,-6 -6,-11" fill="#6C5CE7" fill-opacity="0.45" stroke="#8FB9FF" stroke-width="2.5"/>
+      <path d="M0,-10 L4,-2 L1,-2 L3,6 L-1,0 L-3,0 L-1,-10 Z" fill="#8FB9FF" opacity="0.85"/>
+    </g>
+    <text x="781" y="405" font-size="7" fill="#8FB9FF" text-anchor="middle" font-weight="bold">Storm Heart</text>
+
+    <line x1="781" y1="429" x2="831" y2="409" stroke="#6C5CE7" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(831, 409)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#6C5CE7" fill-opacity="0.15" stroke="#6C5CE7" stroke-width="1.5"/><polygon points="0,6 3,3 0,1 -3,3" fill="#6C5CE7" fill-opacity="0.5"/></g>
+    <text x="831" y="425" font-size="6" fill="#8FB9FF" text-anchor="middle">Lv 1</text>
+
+    <line x1="781" y1="429" x2="783" y2="365" stroke="#6C5CE7" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(783, 365)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#6C5CE7" fill-opacity="0.45" stroke="#6C5CE7" stroke-width="1.5"/></g>
+
+    <line x1="783" y1="365" x2="866" y2="344" stroke="#6C5CE7" stroke-width="1.5" opacity="0.6"/>
+    <line x1="831" y1="409" x2="866" y2="344" stroke="#6C5CE7" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(866, 344)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#6C5CE7" fill-opacity="0.45" stroke="#6C5CE7" stroke-width="1.5"/></g>
+
+    <line x1="866" y1="344" x2="934" y2="379" stroke="#6C5CE7" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(934, 379)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#6C5CE7" fill-opacity="0.45" stroke="#6C5CE7" stroke-width="1.5"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#6C5CE7" fill-opacity="0.1" stroke="#6C5CE7" stroke-width="1.5" stroke-dasharray="2,2"/>
+    </g>
+    <text x="934" y="403" font-size="6" fill="#8FB9FF" text-anchor="middle">Storm Surge</text>
+
+    <line x1="866" y1="344" x2="831" y2="277" stroke="#6C5CE7" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(831, 277)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#6C5CE7" fill-opacity="0.1" stroke="#6C5CE7" stroke-width="1.5" stroke-dasharray="2,2"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#6C5CE7" fill-opacity="0.45" stroke="#6C5CE7" stroke-width="1.5"/>
+    </g>
+    <text x="831" y="260" font-size="6" fill="#8FB9FF" text-anchor="middle">Chrono Coil</text>
+
+    <line x1="934" y1="379" x2="1035" y2="317" stroke="#6C5CE7" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(1035, 317)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#6C5CE7" fill-opacity="0.45" stroke="#8FB9FF" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="1035" y="303" font-size="6" fill="#8FB9FF" text-anchor="middle">Supercell Ascendant</text>
+
+    <line x1="831" y1="277" x2="731" y2="228" stroke="#6C5CE7" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(731, 228)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#6C5CE7" fill-opacity="0.45" stroke="#8FB9FF" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="731" y="215" font-size="6" fill="#8FB9FF" text-anchor="middle">Sovereign Chronos</text>
+
+    <text x="990" y="140" font-size="15" fill="#8FB9FF" font-weight="bold" opacity="0.5" letter-spacing="4">TEMPEST</text>
+
+    <!-- EMBER (SE) - TBD stub for ember_grasp -->
+    <line x1="726" y1="693" x2="686" y2="636" stroke="#E0A100" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+    <g transform="translate(726, 693)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#E4572E" fill-opacity="0.15" stroke="#E4572E" stroke-width="1.5"/></g>
+    <text x="740" y="700" font-size="6" fill="#E0A100" font-family="monospace" font-weight="bold">TBD</text>
+
+    <line x1="726" y1="693" x2="764" y2="694" stroke="#E4572E" stroke-width="1.5" opacity="0.7"/>
+    <g transform="translate(764, 694)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#E4572E" fill-opacity="0.45" stroke="#E4572E" stroke-width="1.5"/></g>
+
+    <circle cx="781" cy="711" r="22" fill="#E4572E" opacity="0.12"/>
+    <g transform="translate(781, 711)">
+      <polygon points="0,-16 6,-11 11,-6 16,0 11,6 6,11 0,16 -6,11 -11,6 -16,0 -11,-6 -6,-11" fill="#E4572E" fill-opacity="0.45" stroke="#F5B75A" stroke-width="2.5"/>
+      <g stroke="#F5B75A" stroke-width="1.2" opacity="0.85">
+        <line x1="0" y1="-10" x2="0" y2="10"/>
+        <line x1="-10" y1="0" x2="10" y2="0"/>
+        <line x1="-7" y1="-7" x2="7" y2="7"/>
+        <line x1="-7" y1="7" x2="7" y2="-7"/>
+        <circle cx="0" cy="0" r="3" fill="#F5B75A"/>
+      </g>
+    </g>
+    <text x="781" y="738" font-size="7" fill="#F5B75A" text-anchor="middle" font-weight="bold">Ember Soul</text>
+
+    <line x1="781" y1="711" x2="801" y2="761" stroke="#E4572E" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(801, 761)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#E4572E" fill-opacity="0.15" stroke="#E4572E" stroke-width="1.5"/><polygon points="0,6 3,3 0,1 -3,3" fill="#E4572E" fill-opacity="0.5"/></g>
+    <text x="801" y="777" font-size="6" fill="#F5B75A" text-anchor="middle">Lv 1</text>
+
+    <line x1="781" y1="711" x2="762" y2="732" stroke="#E4572E" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(762, 732)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#E4572E" fill-opacity="0.45" stroke="#E4572E" stroke-width="1.5"/></g>
+
+    <line x1="801" y1="761" x2="866" y2="796" stroke="#E4572E" stroke-width="1.5" opacity="0.6"/>
+    <line x1="762" y1="732" x2="866" y2="796" stroke="#E4572E" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(866, 796)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#E4572E" fill-opacity="0.45" stroke="#E4572E" stroke-width="1.5"/></g>
+
+    <line x1="866" y1="796" x2="934" y2="761" stroke="#E4572E" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(934, 761)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#E4572E" fill-opacity="0.45" stroke="#E4572E" stroke-width="1.5"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#E4572E" fill-opacity="0.1" stroke="#E4572E" stroke-width="1.5" stroke-dasharray="2,2"/>
+    </g>
+    <text x="934" y="738" font-size="6" fill="#F5B75A" text-anchor="middle">Inferno Focus</text>
+
+    <line x1="866" y1="796" x2="831" y2="864" stroke="#E4572E" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(831, 864)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#E4572E" fill-opacity="0.1" stroke="#E4572E" stroke-width="1.5" stroke-dasharray="2,2"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#E4572E" fill-opacity="0.45" stroke="#E4572E" stroke-width="1.5"/>
+    </g>
+    <text x="831" y="888" font-size="6" fill="#F5B75A" text-anchor="middle">Spark Discipline</text>
+
+    <line x1="934" y1="761" x2="1035" y2="822" stroke="#E4572E" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(1035, 822)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#E4572E" fill-opacity="0.45" stroke="#F5B75A" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="1035" y="840" font-size="6" fill="#F5B75A" text-anchor="middle">Cataclysmic Inferno</text>
+
+    <line x1="831" y1="864" x2="731" y2="913" stroke="#E4572E" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(731, 913)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#E4572E" fill-opacity="0.45" stroke="#F5B75A" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="731" y="931" font-size="6" fill="#F5B75A" text-anchor="middle">Sovereign Spark</text>
+
+    <text x="990" y="930" font-size="15" fill="#F5B75A" font-weight="bold" opacity="0.5" letter-spacing="4">EMBER</text>
+
+    <!-- VERDANT (SW) - TBD stub for green_thumb -->
+    <line x1="517" y1="656" x2="575" y2="616" stroke="#E0A100" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+    <g transform="translate(517, 656)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#4C9A5A" fill-opacity="0.15" stroke="#4C9A5A" stroke-width="1.5"/></g>
+    <text x="496" y="655" font-size="6" fill="#E0A100" font-family="monospace" font-weight="bold">TBD</text>
+
+    <circle cx="499" cy="711" r="22" fill="#4C9A5A" opacity="0.12"/>
+    <g transform="translate(499, 711)">
+      <polygon points="0,-16 6,-11 11,-6 16,0 11,6 6,11 0,16 -6,11 -11,6 -16,0 -11,-6 -6,-11" fill="#4C9A5A" fill-opacity="0.45" stroke="#8BD97E" stroke-width="2.5"/>
+      <path d="M0,-10 Q6,-5 4,2 Q2,8 -2,8 Q-6,6 -6,0 Q-6,-6 0,-10 Z" fill="#8BD97E" opacity="0.85"/>
+      <line x1="0" y1="-8" x2="0" y2="6" stroke="#4C9A5A" stroke-width="1"/>
+    </g>
+    <text x="499" y="738" font-size="7" fill="#8BD97E" text-anchor="middle" font-weight="bold">Verdant Bloom</text>
+
+    <line x1="499" y1="711" x2="479" y2="761" stroke="#4C9A5A" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(479, 761)"><polygon points="0,-6 5,-3 5,3 0,6 -5,3 -5,-3" fill="#4C9A5A" fill-opacity="0.15" stroke="#4C9A5A" stroke-width="1.5"/><polygon points="0,6 3,3 0,1 -3,3" fill="#4C9A5A" fill-opacity="0.5"/></g>
+    <text x="479" y="777" font-size="6" fill="#8BD97E" text-anchor="middle">Lv 1</text>
+
+    <line x1="499" y1="711" x2="520" y2="732" stroke="#4C9A5A" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(520, 732)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#4C9A5A" fill-opacity="0.45" stroke="#4C9A5A" stroke-width="1.5"/></g>
+
+    <line x1="479" y1="761" x2="414" y2="796" stroke="#4C9A5A" stroke-width="1.5" opacity="0.6"/>
+    <line x1="520" y1="732" x2="414" y2="796" stroke="#4C9A5A" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(414, 796)"><polygon points="0,-5 4,-2 4,2 0,5 -4,2 -4,-2" fill="#4C9A5A" fill-opacity="0.45" stroke="#4C9A5A" stroke-width="1.5"/></g>
+
+    <line x1="414" y1="796" x2="347" y2="761" stroke="#4C9A5A" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(347, 761)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#4C9A5A" fill-opacity="0.45" stroke="#4C9A5A" stroke-width="1.5"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#4C9A5A" fill-opacity="0.1" stroke="#4C9A5A" stroke-width="1.5" stroke-dasharray="2,2"/>
+    </g>
+    <text x="347" y="738" font-size="6" fill="#8BD97E" text-anchor="middle">Golden Harvest</text>
+
+    <line x1="414" y1="796" x2="449" y2="864" stroke="#4C9A5A" stroke-width="2" opacity="0.8"/>
+    <g transform="translate(449, 864)">
+      <polygon points="0,-11 5,-6 5,0 0,6 -5,0 -5,-6" fill="#4C9A5A" fill-opacity="0.1" stroke="#4C9A5A" stroke-width="1.5" stroke-dasharray="2,2"/>
+      <polygon points="0,11 5,6 5,0 0,-6 -5,0 -5,6" fill="#4C9A5A" fill-opacity="0.45" stroke="#4C9A5A" stroke-width="1.5"/>
+    </g>
+    <text x="449" y="888" font-size="6" fill="#8BD97E" text-anchor="middle">Eternal Roots</text>
+
+    <line x1="347" y1="761" x2="245" y2="822" stroke="#4C9A5A" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(245, 822)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#4C9A5A" fill-opacity="0.45" stroke="#8BD97E" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="245" y="840" font-size="6" fill="#8BD97E" text-anchor="middle">Sovereign Harvest</text>
+
+    <line x1="449" y1="864" x2="549" y2="913" stroke="#4C9A5A" stroke-width="1.5" opacity="0.6"/>
+    <g transform="translate(549, 913)"><polygon points="0,-7 6,-3 6,3 0,7 -6,3 -6,-3" fill="#4C9A5A" fill-opacity="0.45" stroke="#8BD97E" stroke-width="1.5" filter="url(#glow)"/></g>
+    <text x="549" y="931" font-size="6" fill="#8BD97E" text-anchor="middle">Eternal World-Tree</text>
+
+    <text x="270" y="930" font-size="15" fill="#8BD97E" font-weight="bold" opacity="0.5" letter-spacing="4">VERDANT</text>
+
+  </g>
+
+  <!-- TOP BAR -->
+  <rect x="0" y="0" width="1920" height="60" fill="#080B14" opacity="0.97"/>
+  <line x1="0" y1="60" x2="1920" y2="60" stroke="#2A2F3E" stroke-width="1"/>
+
+  <rect x="20" y="12" width="380" height="36" rx="18" fill="#14171F" stroke="#3A3F4D" stroke-width="1"/>
+  <circle cx="42" cy="30" r="6" fill="none" stroke="#6F7585" stroke-width="1.5"/>
+  <line x1="46" y1="34" x2="51" y2="39" stroke="#6F7585" stroke-width="1.5"/>
+  <text x="64" y="35" font-size="13" fill="#6F7585">Search nodes...</text>
+
+  <g font-size="11" font-weight="bold" text-anchor="middle">
+    <rect x="420" y="14" width="80" height="32" rx="16" fill="#2E7D8C" fill-opacity="0.15" stroke="#2E7D8C" stroke-width="1.5"/>
+    <text x="460" y="34" fill="#6FC8D6">TIDES</text>
+    <rect x="510" y="14" width="100" height="32" rx="16" fill="#6C5CE7" fill-opacity="0.15" stroke="#6C5CE7" stroke-width="1.5"/>
+    <text x="560" y="34" fill="#8FB9FF">TEMPEST</text>
+    <rect x="620" y="14" width="80" height="32" rx="16" fill="#E4572E" fill-opacity="0.15" stroke="#E4572E" stroke-width="1.5"/>
+    <text x="660" y="34" fill="#F5B75A">EMBER</text>
+    <rect x="710" y="14" width="90" height="32" rx="16" fill="#4C9A5A" fill-opacity="0.15" stroke="#4C9A5A" stroke-width="1.5"/>
+    <text x="755" y="34" fill="#8BD97E">VERDANT</text>
+    <rect x="810" y="14" width="70" height="32" rx="16" fill="#A89F87" fill-opacity="0.15" stroke="#A89F87" stroke-width="1.5"/>
+    <text x="845" y="34" fill="#E8DCC4">HUB</text>
+  </g>
+
+  <text x="1900" y="35" font-size="11" fill="#3A3F4D" text-anchor="end">298 nodes · 322 links · 4 TBD</text>
+
+  <!-- MINIMAP -->
+  <g transform="translate(20, 920)">
+    <rect width="120" height="120" rx="6" fill="#080B14" opacity="0.92" stroke="#3A3F4D" stroke-width="1"/>
+    <circle cx="35" cy="35" r="18" fill="#2E7D8C" opacity="0.35"/>
+    <circle cx="85" cy="35" r="18" fill="#6C5CE7" opacity="0.35"/>
+    <circle cx="85" cy="85" r="18" fill="#E4572E" opacity="0.35"/>
+    <circle cx="35" cy="85" r="18" fill="#4C9A5A" opacity="0.35"/>
+    <circle cx="60" cy="60" r="5" fill="#E8DCC4" opacity="0.7"/>
+    <rect x="22" y="22" width="76" height="76" fill="none" stroke="#FFF" stroke-width="1" opacity="0.8"/>
+  </g>
+
+  <!-- ZOOM -->
+  <g transform="translate(1188, 966)">
+    <rect width="48" height="48" rx="24" fill="#14171F" stroke="#3A3F4D" stroke-width="1"/>
+    <text x="24" y="32" font-size="22" fill="#A89F87" text-anchor="middle">−</text>
+  </g>
+  <g transform="translate(1188, 1016)">
+    <rect width="48" height="48" rx="24" fill="#14171F" stroke="#3A3F4D" stroke-width="1"/>
+    <text x="24" y="32" font-size="22" fill="#A89F87" text-anchor="middle">+</text>
+  </g>
+
+  <!-- INSPECTION PANEL -->
+  <rect x="1280" y="60" width="640" height="1020" fill="#080B14" opacity="0.97"/>
+  <line x1="1280" y1="60" x2="1280" y2="1080" stroke="#2A2F3E" stroke-width="1"/>
+
+  <g transform="translate(1304, 90)">
+    <text y="0" font-size="22" fill="#E8DCC4" font-weight="bold">Tidal Core</text>
+    <text y="20" font-size="11" fill="#6F7585" font-family="monospace">tidal_core · Grand Keystone</text>
+
+    <rect y="32" width="70" height="24" rx="12" fill="#2E7D8C" fill-opacity="0.15" stroke="#2E7D8C" stroke-width="1.2"/>
+    <text x="35" y="48" font-size="11" fill="#6FC8D6" text-anchor="middle" font-weight="bold">TIDES</text>
+
+    <rect x="80" y="32" width="90" height="24" rx="12" fill="#6FC8D6" fill-opacity="0.15" stroke="#6FC8D6" stroke-width="1.2"/>
+    <text x="125" y="48" font-size="11" fill="#6FC8D6" text-anchor="middle" font-weight="bold">ALLOCATED</text>
+
+    <rect x="180" y="32" width="100" height="24" rx="12" fill="#E0A100" fill-opacity="0.15" stroke="#E0A100" stroke-width="1.2"/>
+    <text x="230" y="48" font-size="11" fill="#E0A100" text-anchor="middle" font-weight="bold">PROVISIONAL</text>
+  </g>
+
+  <line x1="1304" y1="158" x2="1896" y2="158" stroke="#2A2F3E" stroke-width="1"/>
+
+  <g transform="translate(1304, 180)">
+    <text font-size="10" fill="#6F7585" font-weight="bold" letter-spacing="1">EFFECT</text>
+    <text y="22" font-size="13" fill="#E8DCC4">+25 Max HP; +15% damage reduction.</text>
+    <text y="42" font-size="11" fill="#E0A100" font-style="italic">The +15% DR component is provisional pending</text>
+    <text y="56" font-size="11" fill="#E0A100" font-style="italic">the global DR stacking formula.</text>
+  </g>
+
+  <line x1="1304" y1="256" x2="1896" y2="256" stroke="#2A2F3E" stroke-width="1"/>
+
+  <g transform="translate(1304, 280)">
+    <text font-size="10" fill="#6F7585" font-weight="bold" letter-spacing="1">PREREQUISITES</text>
+    <rect y="14" width="150" height="32" rx="6" fill="#14171F" stroke="#2E7D8C" stroke-width="1.5"/>
+    <text x="75" y="34" font-size="12" fill="#6FC8D6" text-anchor="middle">Tidal Resilience</text>
+    <rect x="160" y="14" width="130" height="32" rx="6" fill="#14171F" stroke="#2E7D8C" stroke-width="1.5"/>
+    <text x="225" y="34" font-size="12" fill="#6FC8D6" text-anchor="middle">Tidal Ward</text>
+  </g>
+
+  <line x1="1304" y1="344" x2="1896" y2="344" stroke="#2A2F3E" stroke-width="1"/>
+
+  <g transform="translate(1304, 368)">
+    <text font-size="10" fill="#6F7585" font-weight="bold" letter-spacing="1">DESIGN RATIONALE</text>
+    <text y="22" font-size="12" fill="#A89F87">Approved Keystone; requires both prerequisites.</text>
+    <text y="40" font-size="12" fill="#A89F87">Modifier math and line-clear integration</text>
+    <text y="58" font-size="12" fill="#A89F87">require implementation.</text>
+  </g>
+
+  <line x1="1304" y1="446" x2="1896" y2="446" stroke="#2A2F3E" stroke-width="1"/>
+
+  <g transform="translate(1304, 470)">
+    <text font-size="10" fill="#6F7585" font-weight="bold" letter-spacing="1">STATUS</text>
+    <text y="24" font-size="12" fill="#E8DCC4">Design status</text>
+    <text x="200" y="24" font-size="12" fill="#6FC8D6" font-weight="bold">approved_existing</text>
+    <text y="46" font-size="12" fill="#E8DCC4">Specialization path</text>
+    <text x="200" y="46" font-size="12" fill="#6F7585">none</text>
+    <text y="68" font-size="12" fill="#E8DCC4">Refundable</text>
+    <text x="200" y="68" font-size="12" fill="#6F7585">No</text>
+  </g>
+
+  <line x1="1304" y1="558" x2="1896" y2="558" stroke="#2A2F3E" stroke-width="1"/>
+
+  <g transform="translate(1304, 582)">
+    <text font-size="10" fill="#6F7585" font-weight="bold" letter-spacing="1">ACTIONS</text>
+    <rect y="16" width="180" height="48" rx="8" fill="#14171F" stroke="#3A3F4D" stroke-width="1.5"/>
+    <text x="90" y="45" font-size="14" fill="#6F7585" text-anchor="middle">Allocate (maxed)</text>
+    <rect x="192" y="16" width="140" height="48" rx="8" fill="#14171F" stroke="#2E7D8C" stroke-width="1.5"/>
+    <text x="262" y="45" font-size="14" fill="#6FC8D6" text-anchor="middle">Focus</text>
+  </g>
+
+  <text x="1304" y="1060" font-size="10" fill="#3A3F4D">Tap nodes to inspect · Drag to pan · Pinch to zoom</text>
+
+</svg>
