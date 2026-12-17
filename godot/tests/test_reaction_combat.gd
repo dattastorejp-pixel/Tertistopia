@@ -136,5 +136,29 @@ func _run() -> void:
 	if not _expect(encounter.combat_engine.get_enemy(encounter_enemy_id).attack_counter == 4, "piece lock advances enemy settlement after reaction processing"):
 		return
 
+	# A wave must not advance halfway through one piece's reaction batch.
+	# The second reaction must not hit the newly loaded wave, and the new
+	# enemies must retain their full initial attack counters on arrival.
+	var campaign_encounter = EncounterScript.new(100, "prototype_gauntlet")
+	var campaign_combat = campaign_encounter.combat_engine
+	var first_wave_enemy_id: int = campaign_combat.enemies[0].enemy_id
+	campaign_combat.damage_enemy(first_wave_enemy_id, 9999)
+	var last_wave_enemy_id: int = campaign_combat.get_leftmost_enemy_id()
+	campaign_combat.get_enemy(last_wave_enemy_id).hp = 1
+	campaign_encounter.tetris_session.reactions_resolved.emit([
+		_reaction("Fire+Water", 2),
+		_reaction("Water+Water+Water", 3),
+	])
+	if not _expect(campaign_encounter.encounter_index == 0 and campaign_combat.enemies.is_empty(), "wave transition waits until the full reaction batch finishes"):
+		return
+	campaign_encounter.tetris_session.piece_locked.emit("I", 0)
+	if not _expect(campaign_encounter.encounter_index == 1, "next wave loads after settlement completes"):
+		return
+	for new_enemy in campaign_combat.enemies:
+		if not _expect(new_enemy.hp == new_enemy.max_hp, "later reactions in the same batch cannot damage the next wave"):
+			return
+		if not _expect(new_enemy.attack_counter == new_enemy.attack_interval, "new wave attack counters do not advance on the clearing piece"):
+			return
+
 	print("Tertistopia reaction-to-combat checks passed.")
 	quit(0)
