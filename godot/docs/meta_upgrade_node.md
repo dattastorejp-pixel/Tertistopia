@@ -161,3 +161,8 @@ LS-20,tides,Capstone: Eternal Spring,Single,"At each new wave after Wave 1, heal
 - Expected totals: 44 Central Hub + 57 Tides = 101.
 - CSV columns: 10; all rows serialized against the same header.
 - This document records design only. It does not claim Godot implementation, gameplay integration, CI validation, or Android testing.
+
+
+## Companion gameplay specification
+
+See [meta_upgrade_gameplay_spec.md](meta_upgrade_gameplay_spec.md) for shared purchase, currency, prerequisite, specialization, refund, persistence, effect-integration, UI, validation and AI/developer handoff rules. Read both documents together; the node catalogue remains authoritative for individual node definitions.
