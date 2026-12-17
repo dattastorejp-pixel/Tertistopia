@@ -163,7 +163,9 @@ func _run() -> void:
 
 	var screen_scene := load("res://scenes/meta_upgrade_shell.tscn") as PackedScene
 	_check(screen_scene != null, "Meta Upgrade scene resource loads")
-	var screen: Control = screen_scene.instantiate() if screen_scene != null else null
+	var screen: Control = null
+	if screen_scene != null:
+		screen = screen_scene.instantiate() as Control
 	_check(screen != null, "Meta Upgrade scene instantiates")
 	if screen != null:
 		root.add_child(screen)
@@ -176,10 +178,10 @@ func _run() -> void:
 		_check(screen.get("tree_diagnostic") is Label, "Screen builds the parent-level tree diagnostic")
 		await process_frame
 		if canvas is Control and canvas.has_method("get_runtime_diagnostics"):
-			var runtime: Dictionary = canvas.call("get_runtime_diagnostics")
+			var runtime = canvas.call("get_runtime_diagnostics")
 			_check(int(runtime.get("catalogue", 0)) == 298, "Screen passes all 298 nodes into the canvas")
 			_check(int(runtime.get("positions", 0)) == 298, "Screen canvas lays out all 298 nodes")
-			var canvas_size: Vector2 = runtime.get("canvas_size", Vector2.ZERO)
+			var canvas_size := Vector2(runtime.get("canvas_size", Vector2.ZERO))
 			_check(canvas_size.x > 0.0 and canvas_size.y > 0.0, "Screen gives the tree canvas a non-zero viewport")
 		screen.queue_free()
 
