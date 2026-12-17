@@ -73,6 +73,7 @@ func focus_node(node_id: String) -> void:
 
 func set_selected_node(node_id: String) -> void:
 	_selected_id = node_id
+	_build_highlight_chain(node_id)
 	queue_redraw()
 
 
@@ -248,17 +249,30 @@ func _draw_nodes() -> void:
 		draw_circle(center, radius, fill)
 		draw_arc(center, radius, 0.0, TAU, 40, rim, 2.0 if _zoom > 0.55 else 1.2, true)
 		var kind := str(node.get("node_type", ""))
+		var is_cluster_anchor := false
+		for cluster in _clusters:
+			if str(cluster.get("anchor_id", "")) == node_id:
+				is_cluster_anchor = true
+				break
 		if kind == "Grand Keystone":
-			var diamond := PackedVector2Array([
-				center + Vector2(0, -radius + 4), center + Vector2(radius - 4, 0),
-				center + Vector2(0, radius - 4), center + Vector2(-radius + 4, 0)
-			])
-			draw_colored_polygon(diamond, accent.darkened(0.18))
-			draw_arc(center, radius + 5.0, 0.0, TAU, 40, Color("#E9D39A"), 2.0, true)
-		elif kind == "Exclusive Fork":
+			var octagon := PackedVector2Array()
+			for side in range(8):
+				var angle := -PI * 0.5 + TAU * float(side) / 8.0
+				octagon.append(center + Vector2(cos(angle), sin(angle)) * (radius - 2.0))
+			draw_colored_polygon(octagon, Color(accent, 0.30))
+			octagon.append(octagon[0])
+			draw_polyline(octagon, Color("#E9D39A"), 2.0, true)
+			draw_arc(center, radius + 5.0, 0.0, TAU, 48, Color(accent, 0.58), 1.6, true)
+			draw_circle(center, radius * 0.34, Color(accent.lightened(0.3), 0.55))
+		elif kind == "Exclusive Fork" or kind == "Repeatable" or is_cluster_anchor:
 			draw_arc(center, radius - 4.0, 0.0, TAU, 32, accent.lightened(0.25), 2.0, true)
 			draw_line(center + Vector2(-5, 0), center + Vector2(5, 0), accent, 2.0)
 			draw_line(center + Vector2(0, -5), center + Vector2(0, 5), accent, 2.0)
+			if is_cluster_anchor:
+				draw_arc(center, radius + 5.0, 0.0, TAU, 40, Color(accent, 0.45), 1.5, true)
+				draw_circle(center, radius * 0.28, Color(accent.lightened(0.3), 0.48))
+			if kind == "Repeatable" and node_id.ends_with("_affinity"):
+				draw_arc(center, radius + 7.0, 0.0, TAU, 40, Color("#E8DCC4", 0.62), 1.2, true)
 		else:
 			var glyph := "✦" if kind == "Repeatable" else "•"
 			draw_string(ThemeDB.fallback_font, center + Vector2(-4, 5), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, accent)
