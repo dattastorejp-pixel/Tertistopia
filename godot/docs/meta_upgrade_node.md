@@ -2,18 +2,18 @@
 
 **Status:** Design reference; not implementation authorization.  
 **Branch:** `feature/tertistopia-foundation`  
-**Master schema:** One shared 10-column schema is used by Central Hub, Tides, Tempest and Ember. Every node appears once in the unified table below.
+**Master schema:** One shared 10-column schema is used by Central Hub, Tides, Tempest, Ember and Verdant. Every node appears once in the unified table below.
 
 ## Canonical CSV schema
 
 The unified table below uses this one header: `node_id, branch, node_name, node_type, effect, prerequisite_ids, refundable, specialization_path, design_rationale, design_status`.
 
 - `node_id`: stable unique identifier.
-- `branch`: `central_hub`, `tides`, `tempest` or `ember`.
+- `branch`: `central_hub`, `tides`, `tempest`, `ember` or `verdant`.
 - `node_name`, `node_type`, `effect`: approved node identity and behavior.
 - `prerequisite_ids`: semicolon-separated node IDs; `TBD (Central Hub)` means the external Hub connection is intentionally unresolved.
-- `refundable`: `true` only for the refundable exclusive fork choices in Tides, Tempest and Ember.
-- `specialization_path`: `none`, `basalt_bulwark`, `living_spring`, `storm_surge`, `chrono_coil`, `inferno_focus` or `spark_discipline`.
+- `refundable`: `true` only for the refundable exclusive fork choices in Tides, Tempest, Ember and Verdant.
+- `specialization_path`: `none`, `basalt_bulwark`, `living_spring`, `storm_surge`, `chrono_coil`, `inferno_focus`, `spark_discipline`, `golden_harvest` or `eternal_roots`.
 - `design_rationale`: implementation dependencies, timing/calculation rules, provisional status explanations, fork locks and balance warnings. This field preserves branch-specific detail without changing the shared schema.
 - `design_status`: `approved_original`, `approved_expansion`, `approved_existing`, `approved`, `proposed`, or `provisional`.
 
@@ -101,9 +101,51 @@ Tempest contains 2 prerequisites, 1 Grand Keystone, 12 shared-trunk/optional nod
 - Critical-hit implementation remains provisional. All node costs remain TBD.
 - Design only: no Ember gameplay code, purchase integration, persistence, refunds, CI validation or Android testing is claimed.
 
+## Verdant — 69 nodes
+
+**Status:** Owner-approved branch design. Verdant contains 4 prerequisites, 1 Grand Keystone, 20 shared post-Keystone nodes, 2 mutually exclusive refundable specialization choices, 21 Golden Harvest dependent nodes and 21 Eternal Roots dependent nodes.
+
+### Verdant topology and fork rules
+
+- Prerequisite chain: `green_thumb` → `growth_spiral` → `bountiful` → `lifewell` → `verdant_bloom`. The external Central Hub prerequisite for `green_thumb` remains configurable/TBD.
+- Mandatory shared spine: `verdant_bloom` → VD-01 → VD-03 → VD-06 → VD-10 → VD-15 → VD-19. Both forks require VD-19; the other 14 shared nodes, including Harvest, are optional.
+- `golden_harvest` and `eternal_roots` are mutually exclusive and refundable for 100%. Each locks the opposite fork and its 21 dependent nodes. Refunding a fork refunds its locked dependent path; shared/independent nodes are unaffected.
+- Golden Harvest retains two original internal lanes (GH-07–GH-09 and GH-10–GH-12) plus an additional prerequisite branch GH-16 → GH-21. GH-17 (from GH-09), GH-18 (from GH-12) and GH-21 (from GH-16) are three prerequisite arms converging at GH-19 → GH-20. The added arm is a side branch, not a wholly independent third lane.
+- Eternal Roots retains two original internal lanes (ER-07–ER-09 and ER-10–ER-12) plus an additional prerequisite branch ER-16 → ER-21. ER-17 (from ER-09), ER-18 (from ER-12) and ER-21 (from ER-16) are three prerequisite arms converging at ER-19 → ER-20. The added arm is a side branch, not a wholly independent third lane.
+
+### Verdant-wide mechanics
+
+- **Currency separation:** permanent currency and run gold are separate. Meta Upgrade purchases use permanent currency only. Percentage modifiers add within their eligible source scope; run gold never converts into permanent currency.
+- **Harvest diminishing returns:** each level L contributes `4% * (0.90^(L - 1))` percentage points to run-gold gain; contributions sum. L1 4.00%, L2 3.60%, L3 3.24%. Costs remain TBD.
+- **GH-10 Relic Steward:** victory activates +8% permanent-currency gain for eligible awards during the immediately following battle, not the battle just won. It expires at that next battle's end or run reset; never affects run gold.
+- **GH-12 Vault Keeper:** increment a battle counter at most once per settlement that triggers a reaction and clears at least one line. On victory only, pay `6 * counter` flat permanent currency once at victory payout after percentage modifiers on eligible percentage-based awards. Defeat pays nothing. Reset at every battle end, including defeat. No recursive reward modifiers.
+- **GH-15 Gilded Tide:** at Wave 2+ start, grant +12 run gold and activate +8% permanent-currency gain for awards during that wave only. The bonus adds to other applicable percentage bonuses and expires at wave end if unused.
+- **GH-20 Sovereign Harvest:** global +25% applies to standard eligible permanent-currency sources. Battle-victory permanent-currency base reward receives +25% global and +15% victory bonuses additively (+40%) once, then eligible flat grants. +25% run-gold applies only to run-gold sources; +20 victory grant is run gold. No recursive rewards.
+- **GH-21 Harvest Ledger:** +8 run gold per node clear. Every fourth node cleared in a run adds another +6 percentage points to permanent-currency gain for the rest of that run (+6% at 4, +12% at 8, etc.). Milestones accumulate; counter and bonuses reset on new run.
+- **Wave-start HP:** all Verdant wave-start healing shares Tides' `pre_wave_hp` snapshot. Capture once before heals, evaluate all thresholds against it, then apply eligible heals and clamp aggregate healing to missing HP.
+- **Wave-start Shield lifecycle (owner-approved):** after the prior settlement fully resolves, expire any Shield carried from the previous wave before new Wave 2+ Shield effects. Capture `pre_wave_hp`, evaluate/apply eligible healing, aggregate simultaneous flat grants from ER-10 (+6), ER-15 (+6), ER-18 (+8) and ER-20 (+10) into one grant, then apply it before/at next-wave enemy initialization. Do not carry previous-wave Shield forward. New Shield expires after the next single enemy attack or battle end.
+- **ER-12 Heartwood Guard:** current-Shield amplification is `S_new = S_current + floor(S_current * 15 / 100)`; no effect at zero and retains existing expiration. Under the approved wave-start order, previous-wave Shield has already expired; do not invent ordering to force this effect to trigger.
+- **ER-16 Elderwood Boon:** when a reaction heals while Shield is active, add +5 to held Shield: `S_new = S_current + 5`. It does not replace Shield, triggers once per reaction event, is non-recursive and preserves expiration.
+- **Reaction healing:** sum percentage bonuses, multiply base healing, floor, add flat bonuses, then clamp to missing HP. Use one `pre_reaction_hp` snapshot for all thresholds; secondary effects do not recurse.
+- **Node-clear effects:** resolve once per qualifying node-clear event. VD-05 is combat-only; if current Shield is zero, grant +4 flat Shield, expiring after the next single enemy attack or battle end. Node-clear rewards/heals/bonus damage are non-recursive.
+- **Shared counters and settlement:** VD-07 and GH-16 share the battle-wide player settlement counter used by Tides S6 and Tempest TM-04/CC-10; reset only at battle end. Complete all settlement effects before wave progression.
+- **Timed buff:** VD-12 grants +5% reaction damage for 8 gameplay-time seconds, pauses while paused/suspended, refreshes its own timer and clears at battle end.
+- **Bonus damage:** resolve after origin event and formation compaction; do not recursively trigger reactions, statuses or other bonus-damage nodes.
+- **Unresolved implementation dependencies:** costs, base reward tables, Harvest cost progression, timed buffs, line-clear damage, reward settlement, node-clear hooks, counters, additive Shield modification and wave-start aggregation require implementation contracts/tests.
+
+### Verdant validation snapshot
+
+- 69 unique IDs: 4 prerequisites, 1 Keystone, 20 shared post-Keystone, 2 forks and 21 nodes in each specialization.
+- Shared mandatory spine reaches both forks; 14 other shared nodes remain optional.
+- Forks are mutually exclusive/refundable and lock the opposite fork plus its 21 dependent nodes.
+- Each specialization retains two original internal lanes plus an additional side branch; three prerequisite arms converge at its pre-capstone node.
+- GH-12 victory-only payout and every-battle reset; GH-20 +40% victory permanent-currency calculation; GH-21 accumulating run milestones; wave Shield expiry/aggregation; ER-16 additive Shield are recorded above.
+- Internal graph is acyclic; `green_thumb` retains unresolved external Central Hub link. Costs remain TBD.
+- Design only; no Verdant gameplay implementation, CI validation or Android testing is claimed.
+
 ## Unified canonical node table
 
-This is the single source-of-truth data table for all current branches. Rows are grouped by branch in this order: Central Hub, Tides, Tempest, Ember. The 10-column header appears once. Keep branch-specific mechanics and implementation notes in the detail sections above; do not create separate branch CSV tables.
+This is the single source-of-truth data table for all five branches. Rows are grouped by branch in this order: Central Hub, Tides, Tempest, Ember, Verdant. The 10-column header appears once. Keep branch-specific mechanics and implementation notes in the detail sections above; do not create separate branch CSV tables.
 
 ```csv
 node_id,branch,node_name,node_type,effect,prerequisite_ids,refundable,specialization_path,design_rationale,design_status
@@ -336,6 +378,75 @@ SD-17,ember,Grandmaster's Aim,Single,+12% critical-hit chance and +20% critical 
 SD-18,ember,Sundering Strike,Single,+15% line-clear damage and +20% line-clear critical damage.,SD-17,false,spark_discipline,Critical-hit system provisional.,provisional
 SD-19,ember,Heart of the Spark,Single,"+15% critical-hit chance, +25% critical damage and +15% line-clear damage.",SD-17;SD-18,false,spark_discipline,Requires both specialization sub-lanes; critical-hit system provisional.,provisional
 SD-20,ember,Capstone: Sovereign Spark,Single,Critical hits gain +35% critical damage; each reaction or line-clear critical hit deals +15 bonus AoE damage.,SD-19,false,spark_discipline,Critical-hit system provisional; bonus damage is non-recursive.,provisional
+green_thumb,verdant,Green Thumb,Single,+5% permanent-currency gain.,TBD (Central Hub),false,none,Approved original Verdant prerequisite 1/4; permanent-currency sources only.,approved_existing
+growth_spiral,verdant,Growth Spiral,Single,+5% permanent-currency gain.,green_thumb,false,none,Approved original Verdant prerequisite 2/4; permanent-currency sources only.,approved_existing
+bountiful,verdant,Bountiful,Single,+5% run gold.,growth_spiral,false,none,Approved original Verdant prerequisite 3/4; run-gold sources only.,approved_existing
+lifewell,verdant,Lifewell,Single,Heal 8 HP per node cleared.,bountiful,false,none,Approved original Verdant prerequisite 4/4; clamp to missing HP; non-recursive.,approved_existing
+verdant_bloom,verdant,Verdant Bloom,Grand Keystone,"+20% permanent-currency gain, +15% run gold, and heal 15 HP per node cleared.",lifewell,false,none,Approved original Grand Keystone; separate currency scopes; node-clear heal clamps to missing HP.,approved_existing
+VD-01,verdant,Sprouting Trunk,Single,+6% permanent-currency gain.,verdant_bloom,false,none,Mandatory spine 1/6; permanent-currency sources only.,approved
+harvest,verdant,Harvest,Repeatable,+4% run gold at level 1; each level L contributes 4% * (0.90^(L - 1)) percentage points; contributions sum across owned levels.,verdant_bloom,false,none,Optional shared repeatable; L1 4%; L2 3.6%; L3 3.24%; costs TBD.,approved_existing
+VD-02,verdant,Mossy Cache,Single,"When a node is cleared, gain +5 run gold (run-scoped; no permanent currency).",verdant_bloom,false,none,Optional shared node; run-gold reward only; non-recursive.,approved
+VD-03,verdant,Deep Sap,Single,+6% run gold.,VD-01,false,none,Mandatory spine 2/6; run-gold sources only.,approved
+VD-04,verdant,Verdant Mending,Single,"At the start of each new wave after Wave 1, heal +5 HP; use shared pre_wave_hp snapshot and aggregate wave-start healing clamp.",VD-01,false,none,Optional shared node; wave-start trigger only after prior settlement boundary completes.,approved
+VD-05,verdant,Bramble Ward,Single,"When a battle node is cleared in combat and current Shield is 0, grant +4 flat Shield for the next single enemy attack action; expires after that attack or at battle end; does not trigger outside combat.",VD-02,false,none,Combat-only node-clear trigger; +4 flat Shield; standard single-attack expiration and battle-end cleanup.,approved
+VD-06,verdant,Rooted Cadence,Single,+8% permanent-currency gain and +6% run gold.,VD-03,false,none,Spine 3/6; modifiers apply separately to their respective currency sources.,approved
+VD-07,verdant,Canopy Breeze,Single,Every 6th player piece settlement in a battle grants +4 flat Shield; uses shared battle-wide settlement counter reset at battle end.,VD-04,false,none,Optional node; shares counter with Tides S6 and Tempest TM-04/CC-10; standard Shield expiration.,approved
+VD-08,verdant,Timber Yield,Single,"When a battle is won, gain +15 run gold (run-scoped).",harvest,false,none,Optional battle-victory run-gold grant; never permanent currency.,approved
+VD-09,verdant,Grove Pulse,Single,"When a reaction heals the player, add +3 flat HP after percentage healing bonuses and flooring; clamp to missing HP; once per reaction event; no recursion.",VD-05,false,none,Optional node; shared pre_reaction_hp snapshot and standard reaction-heal order.,approved
+VD-10,verdant,Verdant Conduit,Single,+8% permanent-currency gain.,VD-06,false,none,Mandatory spine 4/6; permanent-currency sources only.,approved
+VD-11,verdant,Fertile Soil,Single,"When a piece settlement clears 2 or more lines at once, gain +6 run gold once per settlement.",VD-07,false,none,Optional node; run-scoped reward.,approved
+VD-12,verdant,Dewdrop Veil,Single,"When a Wave 2+ start heal triggers, gain +5% reaction damage for 8 gameplay-time seconds; pauses while paused/suspended, refreshes on retrigger, clears at battle end.",VD-08,false,none,Optional timed reaction-damage buff; depends on shared timed-buff system.,approved
+VD-13,verdant,Sylvan Reserve,Single,"At Wave 2+ start, if shared pre_wave_hp is below 60% Max HP, heal +6 HP; aggregate wave-start healing clamps to missing HP.",VD-09,false,none,Optional threshold heal evaluated against shared pre_wave_hp snapshot.,approved
+VD-14,verdant,Briar Thorns,Single,"When a settlement clears a line, deal +5 bonus damage to the leftmost living enemy once per line-clear event.",VD-11,false,none,Optional separate non-recursive bonus-damage event after formation compaction.,approved
+VD-15,verdant,Overgrowth Heart,Single,+10% run gold and +8% permanent-currency gain.,VD-10,false,none,Mandatory spine 5/6; separate currency scopes.,approved
+VD-16,verdant,Sunlit Glade,Single,"When a battle is won, grant +5% permanent-currency gain for the immediately following battle only; consume at that next battle's end.",VD-12,false,none,Optional next-battle modifier; permanent-currency sources only.,approved
+VD-17,verdant,Ancient Bark,Single,"While current HP is at least 50% Max HP, gain +6% line-clear damage.",VD-13,false,none,Optional conditional line-clear damage modifier evaluated when damage resolves.,approved
+VD-18,verdant,Wildflower Bloom,Single,"When a reaction triggers, gain +4 run gold once per reaction event.",VD-14,false,none,Optional run-scoped reward; does not trigger reactions or rewards recursively.,approved
+VD-19,verdant,Verdant Threshold,Single,+10% permanent-currency gain and +10% run gold.,VD-15,false,none,Mandatory spine 6/6 and gateway to both exclusive forks; separate currency scopes.,approved
+golden_harvest,verdant,Golden Harvest,Exclusive Fork,+15% permanent-currency gain; locks Eternal Roots and ER-01–ER-21.,VD-19,true,golden_harvest,Exclusive refundable fork; locks opposing fork and 21 dependent nodes; 100% refund with locked dependent path.,approved_existing
+eternal_roots,verdant,Eternal Roots,Exclusive Fork,Heal 20 HP per node cleared; locks Golden Harvest and GH-01–GH-21.,VD-19,true,eternal_roots,Exclusive refundable fork; locks opposing fork and 21 dependent nodes; 100% refund with locked dependent path.,approved_existing
+GH-01,verdant,Gilded Sprout,Single,+12% permanent-currency gain; when a node is cleared gain +6 run gold.,golden_harvest,false,golden_harvest,Golden Harvest foundation; separate permanent-currency and run-gold scopes.,approved
+GH-02,verdant,Bountiful Yield,Single,+12% run gold from battle-victory run-gold rewards.,GH-01,false,golden_harvest,Battle-victory run-gold source modifier.,approved
+GH-03,verdant,Tithing Vessel,Single,+10% permanent currency from battle-victory permanent-currency rewards.,GH-01,false,golden_harvest,Battle-victory permanent-currency source modifier.,approved
+GH-04,verdant,Prosperous Wave,Single,"At each Wave 2+ start, gain +8 run gold after the prior settlement boundary completes.",GH-02,false,golden_harvest,Run-scoped wave-start reward.,approved
+GH-05,verdant,Aether Seed,Single,Every 5th node cleared in a run grants +10% permanent-currency gain for the remainder of that run; counter and bonus reset on new run.,GH-03,false,golden_harvest,Run-scoped milestone bonus; permanent-currency sources only.,approved
+GH-06,verdant,Golden Granary,Single,+14% run gold and +10% permanent-currency gain.,GH-04;GH-05,false,golden_harvest,Combines separate run-gold and permanent-currency modifiers.,approved
+GH-07,verdant,Merchant's Ledger,Single,"When a settlement clears 3 or more lines, gain +10 run gold once per settlement.",GH-06,false,golden_harvest,Internal lane A; run-gold reward.,approved
+GH-08,verdant,Tax Collector,Single,"When a reaction defeats an enemy, gain +3 run gold once per enemy defeated by that reaction.",GH-07,false,golden_harvest,Internal lane A; run-gold reward after formation compaction; non-recursive.,approved
+GH-09,verdant,Abundant Harvest,Single,"When a node is cleared while player HP equals Max HP, gain +10 run gold once per node clear.",GH-08,false,golden_harvest,Internal lane A; full-HP condition checked at node-clear event.,approved
+GH-10,verdant,Relic Steward,Single,"When a battle is won, grant +8% permanent-currency gain for the NEXT battle only; applies to eligible permanent-currency awards earned during that next battle and expires at its end or run reset.",GH-06,false,golden_harvest,Internal lane B; does not modify the battle just won; stacks additively with active permanent-currency percentage bonuses; never affects run gold.,approved
+GH-11,verdant,Chronicle Scribe,Single,Every 3rd battle won in a run grants +12% permanent-currency gain for the remainder of that run; counter and bonus reset on new run.,GH-10,false,golden_harvest,Run-scoped battle-win milestone; permanent-currency sources only.,approved
+GH-12,verdant,Vault Keeper,Single,"Each settlement that triggers a reaction and clears at least one line increments a battle-scoped counter by at most 1; when the battle is won, grant +6 flat permanent currency per increment once at victory payout; reset counter at every battle end including defeat.",GH-11,false,golden_harvest,Victory-only flat permanent-currency payout after percentage multipliers; no run gold; non-recursive.,approved
+GH-13,verdant,Opulent Surge,Single,"While current run gold is at least 50, gain +8% line-clear damage.",GH-07,false,golden_harvest,Conditional line-clear modifier evaluated when line-clear damage resolves.,approved
+GH-14,verdant,Tithe of Flame,Single,"When reaction damage resolves while player Shield is active, gain +5 run gold once per reaction event.",GH-10,false,golden_harvest,Run-gold reward; no recursion.,approved
+GH-15,verdant,Gilded Tide,Single,"At each Wave 2+ start, gain +12 run gold and enable +8% permanent-currency gain for permanent-currency awards during that wave; expires at wave end if unused.",GH-09;GH-13,false,golden_harvest,Wave-scoped permanent-currency bonus adds with other applicable percentage bonuses; run-gold grant is immediate and separate.,approved
+GH-16,verdant,Sovereign Tithe,Single,Every 6th player piece settlement in a battle grants +8 run gold; uses shared battle-wide settlement counter reset at battle end.,GH-12;GH-14,false,golden_harvest,Run-gold reward using shared battle-wide player settlement counter.,approved
+GH-17,verdant,Cornucopia Core,Single,+15% permanent-currency gain and +12% run gold.,GH-09,false,golden_harvest,First convergence route from internal lane A.,approved
+GH-18,verdant,Golden Dominion,Single,+18% run gold and +10% permanent-currency gain.,GH-12,false,golden_harvest,Second convergence route from internal lane B.,approved
+GH-19,verdant,Heart of the Harvest,Single,+20% permanent-currency gain and +20% run gold.,GH-17;GH-18;GH-21,false,golden_harvest,Three prerequisite arms GH-17/GH-18/GH-21 converge before GH-20.,approved
+GH-20,verdant,Capstone: Sovereign Harvest,Single,"+25% permanent-currency gain and +25% run gold; on battle victory apply both +25% global and +15% victory bonuses additively (+40%) once to eligible battle-victory permanent-currency base reward, then flat grants; gain +20 run gold.",GH-19,false,golden_harvest,Victory reward uses +40% once before flat permanent-currency grants; +20 is run gold; non-recursive.,approved
+GH-21,verdant,Harvest Ledger,Single,"When a node is cleared, gain +8 run gold; every 4th node cleared in a run grants another +6 percentage points permanent-currency gain for the rest of the run; milestones accumulate and reset with counter/bonuses on new run.",GH-16,false,golden_harvest,Third prerequisite arm from GH-16 into GH-19; permanent-currency sources only; +8 is run gold.,approved
+ER-01,verdant,Deep Root,Single,+15 Max HP and +5% reaction-healing HP restoration.,eternal_roots,false,eternal_roots,Healing percentage adds before floor and flat bonuses; clamp to missing HP.,approved
+ER-02,verdant,Spring Sap,Single,"When a reaction heals the player, add +3 flat HP after percentage bonuses and flooring; clamp to missing HP using shared pre_reaction_hp snapshot; once per event; no recursion.",ER-01,false,eternal_roots,Reaction-healing flat bonus; non-recursive.,approved
+ER-03,verdant,Verdant Renewal,Single,"At Wave 2+ start, heal +6 HP using shared pre_wave_hp snapshot; aggregate wave-start healing clamps to missing HP.",ER-01,false,eternal_roots,Wave-start healing; after prior settlement boundary.,approved
+ER-04,verdant,Vital Flow,Single,"When a node is cleared, heal +6 HP; clamp to missing HP; non-recursive.",ER-02,false,eternal_roots,Node-clear healing.,approved
+ER-05,verdant,Tidal Roots,Single,"When a reaction grants Shield, also heal +4 HP once per reaction event; clamp to missing HP; no recursion.",ER-03,false,eternal_roots,Secondary reaction heal does not recursively trigger healing effects.,approved
+ER-06,verdant,Living Canopy,Single,+20 Max HP and +10% reaction-healing HP restoration.,ER-04;ER-05,false,eternal_roots,Requires both initial specialization lanes.,approved
+ER-07,verdant,Sap Conduit,Single,"When a reaction heals and shared pre_reaction_hp is below 60% Max HP, add +4 flat HP after percentage bonuses and flooring; clamp to missing HP.",ER-06,false,eternal_roots,Threshold uses shared pre_reaction_hp snapshot; non-recursive.,approved
+ER-08,verdant,Flourishing Pulse,Single,+12% reaction-healing HP restoration.,ER-07,false,eternal_roots,Percentage bonus before floor and flat bonuses.,approved
+ER-09,verdant,Lifebloom Surge,Single,"When a reaction heals and shared pre_reaction_hp is below 40% Max HP, add +6 flat HP after percentage bonuses and flooring; clamp to missing HP.",ER-08,false,eternal_roots,Threshold uses shared pre_reaction_hp snapshot; non-recursive.,approved
+ER-10,verdant,Bough Bulwark,Single,"At Wave 2+ start, grant +6 flat Shield; aggregate with simultaneous wave-start Shield grants into one grant; expires after next single enemy attack action.",ER-06,false,eternal_roots,Wave-start Shield grant; previous-wave Shield expires before new wave grants are applied.,approved
+ER-11,verdant,Verdant Refuge,Single,"At Wave 2+ start, if shared pre_wave_hp is below 50% Max HP, heal +8 HP; aggregate wave-start healing clamps to missing HP.",ER-10,false,eternal_roots,Threshold uses shared pre_wave_hp snapshot.,approved
+ER-12,verdant,Heartwood Guard,Single,"At Wave 2+ start, if Shield is active after previous-wave Shield expiration and before new wave grants, amplify current Shield by 15% using S_new = S_current + floor(S_current * 15 / 100); no effect at 0.",ER-11,false,eternal_roots,Current-Shield amplification is distinct from grants; apply only if Shield exists at its defined resolution point.,approved
+ER-13,verdant,Ancient Vigour,Single,+25 Max HP.,ER-07,false,eternal_roots,Max HP increase.,approved
+ER-14,verdant,Verdant Bastion,Single,"When a node is cleared while current HP is below 50% Max HP, heal +10 HP; clamp to missing HP; non-recursive.",ER-10,false,eternal_roots,Conditional node-clear heal.,approved
+ER-15,verdant,Rooted Sanctuary,Single,"At Wave 2+ start, heal +8 HP using shared pre_wave_hp snapshot and grant +6 flat Shield; aggregate simultaneous wave-start Shield grants into one grant.",ER-09;ER-13,false,eternal_roots,Wave-start healing and Shield; prior-wave Shield expires before aggregate new grants.,approved
+ER-16,verdant,Elderwood Boon,Single,"When a reaction heals while Shield is already active, add +5 flat Shield to current Shield (S_new = S_current + 5) without replacing it; once per reaction event; preserve existing expiration; non-recursive.",ER-12;ER-14,false,eternal_roots,"Current Shield additive modification, distinct from replacement and percentage amplification.",approved
+ER-17,verdant,Primeval Sap,Single,+25 Max HP and +15% reaction-healing HP restoration.,ER-09,false,eternal_roots,First convergence route into ER-19.,approved
+ER-18,verdant,World-Tree Aegis,Single,+25 Max HP; at Wave 2+ start grant +8 flat Shield aggregated with simultaneous wave-start Shield grants.,ER-12,false,eternal_roots,Second convergence route into ER-19; previous-wave Shield expires before new grants.,approved
+ER-19,verdant,Heart of the Verdant,Single,+30 Max HP and +15% reaction-healing HP restoration.,ER-17;ER-18;ER-21,false,eternal_roots,Three prerequisite arms ER-17/ER-18/ER-21 converge before ER-20.,approved
+ER-20,verdant,Capstone: Eternal World-Tree,Single,"+35 Max HP; at Wave 2+ start heal +12 HP using shared pre_wave_hp snapshot and grant +10 flat Shield aggregated with simultaneous wave-start Shield grants; when a reaction heals, add +5 flat HP after percentage bonuses and flooring; clamp to missing HP; non-recursive.",ER-19,false,eternal_roots,Wave-start Shield combines ER-10/ER-15/ER-18/ER-20; prior-wave Shield expires first; reaction heal is non-recursive.,approved
+ER-21,verdant,Deep-Bough Sanctuary,Single,"+20 Max HP; when a node is cleared while current HP is below 75% Max HP, heal +8 HP; clamp to missing HP; non-recursive.",ER-16,false,eternal_roots,Third prerequisite arm from ER-16 into ER-19.,approved
 ```
 
 ## Unified validation snapshot
@@ -344,9 +455,10 @@ SD-20,ember,Capstone: Sovereign Spark,Single,Critical hits gain +35% critical da
 - Tides: 57 nodes.
 - Tempest: 57 nodes.
 - Ember: 64 nodes (3 prerequisites, 1 Grand Keystone, 18 shared post-Keystone nodes, 2 exclusive forks and 20 nodes in each specialization).
-- **Total: 229 nodes across 4 documented branches.**
-- One shared header and 10 columns; all 229 node IDs are unique.
-- Branch order in the table: Central Hub → Tides → Tempest → Ember.
+- Verdant: 69 nodes (4 prerequisites, 1 Grand Keystone, 20 shared post-Keystone nodes, 2 exclusive forks and 21 nodes in each specialization).
+- **Total: 298 nodes across 5 documented branches.**
+- One shared header and 10 columns; all 298 node IDs are unique.
+- Branch order in the table: Central Hub → Tides → Tempest → Ember → Verdant.
 - This document records design only. It does not claim Godot implementation, gameplay integration, CI validation, or Android testing.
 
 
